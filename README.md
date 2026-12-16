@@ -1,56 +1,67 @@
 # GUFLIX
 
-**Turn a question, a source and a few lines of JSON into a vertical video.**
+![GUFLIX by GUSHORT. Create vertical videos locally. Three columns show frames from the observatory demo.](docs/media/hero.png)
 
-[Project website](https://gushort.com) · Created by [Master Kim](https://masterkim.io.vn) · [@masterkimdp](https://x.com/masterkimdp)
+**[Watch demo](docs/media/demo.gif) · [Browse templates](#browse-templates) · [Quick start](#quick-start) · [Design a template](#design-a-template)**
 
-Free, open-source toolkit for creating vertical videos with reusable motion templates. Create your own templates and render 9:16 MP4s locally. No subscriptions, API keys, or paid APIs. Built by GUSHORT.
+Create vertical videos locally. Pick scenes in an offline gallery, write the story in JSON and render a **1080 × 1920 MP4**. Keep each template for the next episode.
 
-[MIT license](LICENSE) for first-party work · [Third-party notices](NOTICE.md) · [Maintainer checklist](READINESS.md)
+**[MIT](LICENSE) · 214 runnable choices · No API keys · No export watermark**
 
-![Eight frames from a fictional observatory visit showing the venue, a street route, opening hours, a ticket, a prism, a seating chart, a constellation and a snow plan](docs/showcase.png)
+## Quick start
 
-The [showcase brief](examples/showcase.json) uses an original illustration, synthetic chimes and fictional data. Its eight shots run for 22.1 seconds. Swap the content or bring your own local narration and photos. The renderer adds no watermark, author credit or backlink.
-
-## Render your first cut
-
-Clone this repository or extract its source archive. Run the commands from the directory containing package.json.
+Use Linux with Node 24, npm, Chromium, FFmpeg 7 with ffprobe and H.264/AAC support, and a system font such as Liberation Sans. Rendering uses two CPU workers. No discrete GPU or paid service is required.
 
 ```sh
 git clone https://github.com/masterkimvn/guflix.git
 cd guflix
-```
-
-For Linux development, use Node 24 with npm, Chromium, FFmpeg 7 with ffprobe and H.264/AAC support, and a sans-serif system font such as Liberation Sans. The renderer uses two local workers and CPU capture. Allow memory for Chromium and disk space for intermediate files. No discrete GPU is required. Linux is the tested platform. Other systems and minimum hardware limits remain unverified.
-
-```sh
 npm ci --ignore-scripts --no-audit --no-fund
 npm start
 ```
 
-Open [the MP4](dist/episode.mp4) and [the review sheet](dist/review.png) locally after rendering. Each run replaces these outputs. Copy them before the next run. The npm private flag prevents accidental registry publication. It does not restrict use of this source. Run `npm run setup` to diagnose missing programs. Set HYPERFRAMES_BROWSER_PATH if Chromium is outside PATH. Use a writable home directory and npm cache. Installation needs registry access or a populated cache. In an isolated container that cannot launch the Chromium sandbox, STUDIO_CONTAINER=1 disables it for gallery and seek tests. Use only trusted local files.
+Open `dist/episode.mp4` and `dist/review.png`. Copy them before rendering again. Each run replaces both files.
 
-## Pick a sequence visually
+**What you’ll see** — [Night at the observatory](docs/media/demo.gif) follows a fictional visit in eight shots. The linked GIF is a silent, reduced-size preview of the full 22.1 seconds. The local MP4 plays at 30 fps with synthesized chimes. Compare [the brief](examples/showcase.json) with [eight exported frames](docs/showcase.png).
+
+<details>
+<summary>Setup and troubleshooting</summary>
+
+Run `npm run setup` to check installed programs. Set `HYPERFRAMES_BROWSER_PATH` if Chromium is outside PATH. Use a writable home directory and npm cache. Installation needs registry access or a populated cache. The npm private flag prevents accidental registry publication.
+
+Linux is the tested platform. Minimum hardware requirements and other operating systems remain unverified. Allow memory for Chromium and disk space for temporary frames. Only in an isolated, trusted container without Chromium sandbox support, `STUDIO_CONTAINER=1` disables the sandbox for gallery and seek tests.
+
+</details>
+
+## Browse templates
+
+![Eight gallery crops showing prism, speed-gauge, gear-train, city-block, proof-sheet, popcorn, base-steal and dna-ladder.](docs/media/sampler.webp)
+
+Generate a searchable gallery with three sampled frames per choice.
 
 ```sh
 npm run gallery
 ```
 
-Open [dist/gallery.html](dist/gallery.html) locally after generation. Search a purpose, switch between First, Mid and Last, then tick **Add to cut** on 2–40 boards in playback order. Copy the displayed command. For example, try a photo reveal, directions and a seating plan.
+Open `dist/gallery.html` locally. Search for a purpose such as **sports**. Use **First**, **Mid** and **Last** to compare the motion. Select **Add to cut** on 2–40 boards in playback order. The gallery writes a command you can copy into your terminal.
+
+![Screenshot of the offline scene picker filtered to sports. Finish line and formation are selected, with the generated mix command above them.](docs/media/gallery.webp)
+
+Try the two boards selected above.
 
 ```sh
-npm run studio -- mix my-cut proof-sheet city-block seat-plan
+npm run studio -- mix my-cut finish-line formation
 npm run studio -- preview local/my-cut/cut.json
 ```
 
-The mix command creates a working draft with placeholder questions and the sample drawing. Edit the brief to tell your story. Choose a fresh folder name for a different sequence. The gallery runs from disk, makes no uploads and uses the original example illustration.
+Edit the placeholder questions, answers and labels in `local/my-cut/cut.json`. Choose a fresh folder name to assemble a different sequence. For terminal search, try `npm run studio -- list evidence`.
 
-## Choose among 214 runnable layouts
+<details>
+<summary>How the 214 choices are counted</summary>
 
 | Board family | Choices | Examples |
 |---|---:|---|
 | Evidence | 20 | Transcript, redaction |
-| Comparison | 20 | Tradeoff, shared area |
+| Comparison | 20 | Tradeoff, equal areas |
 | Data | 20 | Seat plan, speed gauge |
 | Process | 20 | Conveyor, decision gate |
 | Photo | 20 | Proof sheet, jigsaw |
@@ -62,28 +73,48 @@ The mix command creates a working draft with placeholder questions and the sampl
 | Maps | 10 | City block, inset map |
 | Timeline | 10 | Interval, deadline |
 
-The 200 boards share a drawing engine. Three configurable motion presets (lens, relay, dial) and 11 native layouts in [the sampler](examples/demo.json) bring the total to 214. On Linux, all 214 choices passed three sampled stage frames and a backward replay check. Full MP4 tests cover representative compositions only. The [catalog](catalog.json) also lists 22 reference-only ideas. Zero external registry scenes count toward the total. The adapted accent is a separate component.
+The 200 boards share a drawing engine. Three configurable presets (lens, relay and dial) and 11 native layouts in [the sampler](examples/demo.json) bring the total to 214. The [catalog](catalog.json) lists another 22 reference ideas outside that count.
 
-## Make a reusable template
+On Linux, all 214 choices passed sampled-frame and backward replay checks. Full MP4 tests cover representative compositions only.
+
+</details>
+
+## Design a template
+
+A template controls how a shot moves. An episode supplies what it says. Change the opening shape once and use the same reveal in several stories.
+
+![Four real frame crops from the lens preset at scene frames 6, 16, 26 and 57. A diamond opens onto the observatory illustration and settles into a full image.](docs/media/frames.webp)
+
+Create a reusable lens and render its first episode.
 
 ```sh
-npm run studio -- list evidence
 npm run studio -- new night-lens lens
 npm run studio -- preview local/night-lens/starter.json
 ```
 
-Change shape to "diamond", direction to "left" and zoom to 24 in local/night-lens/templates/night-lens.json. The next episode reads that same definition with a new story.
+In `local/night-lens/templates/night-lens.json`, change `shape` to `"diamond"`, `direction` to `"left"` and `zoom` to `24`. Keep the remaining fields. Render the second brief with the first as a history check.
 
 ```sh
 npm run studio -- preview local/night-lens/encore.json local/night-lens/starter.json
-npm run studio -- new my-prism prism
-npm run studio -- preview local/my-prism/starter.json
 ```
 
-Use [the authoring contract](TEMPLATES.md) for timing and slots. For a factual episode remove demo mode and supply public HTTPS citations. Check each source yourself. Provide a local image beside the brief with credit, context and rights. Add an optional caption per scene. Set VOICE_PATH to a trusted WAV, M4A, MP3 or FLAC that fits the cut. Place pauses in the audio to match the scene frames. No automatic transcription or speech generation is included.
+![Workflow diagram showing the changed lens settings, the preview command and a vertical frame from the rendered workshop episode.](docs/media/workflow.webp)
 
-## How it works
+The diagram shows a settings excerpt and the shorter command without history checking. Use the [authoring guide](TEMPLATES.md) for timing, allowed fields and additional presets.
 
-The CLI validates the brief and local files. Handwritten Canvas painters calculate poses from the absolute frame. A small local clock exposes absolute time to HyperFrames, which captures Chromium frames and FFmpeg assembles the final audio and picture. The verifier checks stream timing and generates a review sheet. Inspect text, cuts, data interpretation and audio before use. Schematic maps and illustrative diagrams do not establish real measurements.
+## Bring your own story
 
-Run `npm run ci` for local validation, template round trips, ordered assembly and browser gallery tests. Use `CHECK_SEEK=1 npm start` for an additional timeline replay check. See [contributing](CONTRIBUTING.md), [the issue form](.github/ISSUE_TEMPLATE/bug.md) and [maintenance checklist](READINESS.md).
+- **Evidence** — Remove demo mode for factual episodes. Provide a public HTTPS citation per scene and verify the claim yourself. Treat maps and explanatory diagrams as schematic.
+- **Images** — Store a cleared image beside the brief. Include credit, context and rights. The sample [observatory drawing](examples/dome.svg) is original artwork.
+- **Narration** — Point `VOICE_PATH` to a trusted WAV, M4A, MP3 or FLAC that fits the cut. Time the pauses to scene lengths and add optional captions manually.
+- **Playback** — Canvas computes each pose from the absolute frame. HyperFrames captures Chromium frames and FFmpeg assembles the MP4. Review cuts, timing, credits and legibility on a phone.
+
+## Contribute
+
+Have a story that needs a different visual explanation? [Propose a scene](CONTRIBUTING.md) with two example briefs, or [report a reproducible issue](.github/ISSUE_TEMPLATE/bug.md). Run `npm run ci` for validation, template reuse, ordered assembly and browser gallery tests. Run `CHECK_SEEK=1 npm start` to check timeline replay. See the [maintenance checklist](READINESS.md).
+
+## Credits and licenses
+
+Built by [GUSHORT](https://gushort.com) · Created by [Master Kim](https://masterkim.io.vn) · [@masterkimdp](https://x.com/masterkimdp)
+
+The [MIT license](LICENSE) covers first-party code, templates, documentation and original examples. The [GUFLIX logo](docs/media/guflix.svg) and GUSHORT tile appear here with permission from their respective owners. Both marks, including their use in the cover, are excluded from the MIT grant. Ownership remains with the respective owners. No logo or backlink is required in your videos. See [third-party notices](NOTICE.md).
