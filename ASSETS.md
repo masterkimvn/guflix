@@ -1,6 +1,6 @@
 # Pick a model, then render a shot
 
-The 214 motion choices work without installing any models. The optional catalog is a separate collection of 3,107 GLB files and seven GeoJSON layers. Search on disk with Python 3.11+ from the repository root. The current pack set is staged for review. ZIPs are separate from Git and may be unavailable until their maintainer publishes them. No automatic downloads.
+The 214 motion choices work without installing any models. The optional catalog is a separate collection of 3,107 GLB files and seven GeoJSON layers. Search on disk with Python 3.11+ from the repository root. The catalog and the ZIP archives are separate. A manifest entry does not mean the ZIP is publicly downloadable or installed. GUFLIX does not download optional packs automatically.
 
 ```sh
 npm run assets -- packs
@@ -11,6 +11,20 @@ npm run assets -- browse
 ```
 
 Open `dist/assets.html` locally. The snapshot has 24 results per page, shows verified installation status and paths, and requires no network or thumbnail renderer. Refresh with the same command after installation. The CLI shows 20 results per page. Use exact facet values including case. Other filters include `--tags` and `--author`.
+
+## Check pack availability
+
+From the repository root:
+
+```sh
+npm run assets -- release-status
+npm run assets -- verify-zips ./downloads
+npm run assets -- verify-zips ./downloads --pack table
+```
+
+`release-status` makes an explicit, read-only request to the public GitHub Releases API. It reports the best matching published release and distinguishes a matching SHA-256 field from a size-only match. It cannot see drafts, download payloads, or confirm installation. If the expected archives are missing or mismatched, it exits nonzero.
+
+`verify-zips` checks local archive sizes and SHA-256 digests without installing anything. It exits nonzero for missing or mismatched archives. The installer still verifies individual members before writing.
 
 ## Try the table pack
 

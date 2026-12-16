@@ -9,6 +9,7 @@ import stat
 import tempfile
 import time
 import zipfile
+from urllib.request import Request, urlopen
 
 started = time.perf_counter()
 root = Path(__file__).resolve().parents[1]
@@ -100,11 +101,94 @@ def browse():
     print(dest)
 
 
+
+RELEASES_URL = "https://api.github.com/repos/masterkimvn/guflix/releases?per_page=100"
+
+
+def check_release(releases):
+    """Return the published release with the most manifest-compatible assets."""
+    best, matched = None, {}
+    for release in releases:
+        if release["draft"]:
+            continue
+        names = {}
+        for asset in release["assets"]:
+            if asset["state"] == "uploaded":
+                names.setdefault(asset["name"], []).append(asset)
+        current = {}
+        for key, spec in packs.items():
+            candidates = names.get(spec["file"], [])
+            if len(candidates) != 1:
+                continue
+            asset = candidates[0]
+            provided = asset.get("digest")
+            if asset["size"] == spec["bytes"] and (
+                not provided or provided.lower() == "sha256:" + spec["sha256"]
+            ):
+                current[key] = "sha256 metadata matched" if provided else "size matched only"
+        if len(current) > len(matched):
+            best, matched = release["tag_name"], current
+    return best, matched
+
+
+def release_status():
+    # Explicit public read only. No credentials, automatic downloads or writes.
+    req = Request(RELEASES_URL, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "GUFLIX-asset-check",
+    })
+    with urlopen(req, timeout=15) as response:
+        raw = response.read(16_000_001)
+        truncated = 'rel="next"' in response.headers.get("Link", "")
+    require(len(raw) <= 16_000_000, "Release response exceeded the read limit")
+    release_list = json.loads(raw)
+    require(isinstance(release_list, list), "Unexpected GitHub releases response")
+    tag, found = check_release(release_list)
+    print("Public ZIPs compatible with manifest: {}/{}".format(len(found), len(packs)))
+    if tag is None:
+        print("No matching published release in the checked results. Drafts are not visible.")
+    else:
+        print("Best matching release:", tag)
+    if truncated:
+        print("Only the latest 100 releases were checked.")
+    for key, spec in packs.items():
+        print(spec["file"], "|", found.get(key, "missing or mismatched"))
+    print("GitHub metadata checked; run verify-zips to check actual downloaded bytes.")
+    return 0 if len(found) == len(packs) else 1
+
+
+def verify_zips(directory, pack=None):
+    require(directory.is_dir(), "Choose an existing archive directory")
+    expected = {pack: packs[pack]} if pack else packs
+    count = 0
+    for spec in expected.values():
+        path = directory / spec["file"]
+        verified = False
+        if path.is_symlink():
+            status = "symlink refused"
+        elif not path.is_file():
+            status = "missing"
+        elif path.stat().st_size != spec["bytes"]:
+            status = "size mismatch"
+        else:
+            with path.open("rb") as f:
+                verified = hashlib.file_digest(f, "sha256").hexdigest() == spec["sha256"]
+            status = "verified" if verified else "sha256 mismatch"
+        count += verified
+        print(spec["file"], "|", status)
+    print("Verified archive bytes: {}/{}".format(count, len(expected)))
+    return 0 if count == len(expected) else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="op", required=True)
     sub.add_parser("browse")
     sub.add_parser("packs")
+    sub.add_parser("release-status")
+    zips = sub.add_parser("verify-zips")
+    zips.add_argument("directory", type=Path)
+    zips.add_argument("--pack", choices=packs)
     sub.add_parser("install").add_argument("file", type=Path)
     sub.add_parser("path").add_argument("id")
     search = sub.add_parser("search")
@@ -115,6 +199,10 @@ def main():
     bench = sub.add_parser("bench")
     bench.add_argument("term")
     a = parser.parse_args()
+    if a.op == "release-status":
+        return release_status()
+    if a.op == "verify-zips":
+        return verify_zips(a.directory, a.pack)
     if a.op == "install":
         return install(a.file)
     if a.op == "browse":
@@ -155,6 +243,6 @@ def main():
 
 if __name__ == "__main__":
     try:
-        main()
+        raise SystemExit(main())
     except (ValueError, OSError, zipfile.BadZipFile) as error:
         raise SystemExit(str(error))
