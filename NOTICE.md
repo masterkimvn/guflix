@@ -20,3 +20,13 @@ The npm lock records tarball origins, integrity hashes and declared terms. No de
 GUFLIX is a command-line video renderer with JSON inputs and an offline gallery. The project implements its own frame clock. It does not bundle or directly depend on GSAP. Upstream packages may include other tools or integrations under separate terms. Review [Webflow product terms](https://webflow.com/legal/product-terms) before adding GSAP or visual animation editing. No clearance for future builders is implied.
 
 Transitive declarations include MIT, Apache-2.0, 0BSD, BSD-3-Clause, ISC, CC0 and LGPL-3.0-or-later, including combined declarations for native image libraries. Review the exact installed platform set and obligations before shipping any dependency. External Chromium, FFmpeg builds, codecs and system fonts have independent licensing. Inspect enabled FFmpeg options, applicable patent terms and rights to render typefaces. This inventory records metadata and does not certify clearance.
+
+## Optional models and map data
+
+The MIT code license does not relicense third-party media. See [packs.json](packs.json) for individual authors, source paths, transformations, hashes and license fields. Each separate ZIP includes an inventory. No endorsement, trademark or identity rights are implied.
+
+- **Kenney**, 3,055 models under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). [Creator FAQ](https://kenney.nl/support) and [mirror-wide declaration](https://github.com/shorepine/kenney/blob/3694c6879e487c108f55677be7dd2ca75b07cc3b/README.md). The snapshot's [sample notice](https://github.com/shorepine/kenney/blob/3694c6879e487c108f55677be7dd2ca75b07cc3b/LICENSE.txt) specifically names Castle Kit. Some PNGs were packed into the model buffer and identity parent nodes restored to the scene root. Fictional signs are props only.
+- **Quaternius**, 15 CC0 1.0 models. Ten animals from [Ultimate Animated Animals](https://quaternius.com/packs/ultimateanimatedanimals.html) and [Farm Animals](https://quaternius.com/packs/farmanimal.html), with glTF buffers packaged as GLBs where needed. Five medieval models carry individual CC0 declarations on Mint. Check the page field.
+- **Mint**, 37 CC0 1.0 illustrations identified as AI-generated. The source page for each model is recorded. Review cultural details and any incidental signage in context.
+- **Made with Natural Earth**, seven [public domain](https://www.naturalearthdata.com/about/terms-of-use/) vector extracts. Rounded, clipped or simplified coordinates with properties removed. Use for contemporary reference only.
+- The optional still adapter uses [Three.js](https://github.com/mrdoob/three.js/blob/r187/LICENSE) under MIT, installed separately. No Three.js distribution is included in the ZIPs.

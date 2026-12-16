@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'">
+<title>GUFLIX • Asset shelf</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f3eb;color:#221936;margin:0 auto;padding:4vw;max-width:1480px;font:16px system-ui}
+header{border-top:6px solid #fb6129;padding-top:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+h1{letter-spacing:-.055em;font-size:clamp(30px,5vw,56px);margin:.3em 0}
+input,select,button{border:1px solid #bdb6bf;border-radius:8px;background:white;padding:12px;font:inherit;max-width:100%}
+input{width:100%;margin:14px 0}select{max-width:230px}nav,section{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+nav{margin:20px 0}button{color:white;background:#33234d;cursor:pointer}button:disabled{opacity:.4;cursor:auto}
+main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr));gap:14px}
+article{background:#fff;border-radius:12px;padding:20px;overflow-wrap:anywhere;border-bottom:3px solid #e0d9d1}
+h2{font-size:18px;margin:10px 0}code{font-size:13px;color:#675376}strong{color:#a23a13}.ok{color:#146749}
+</style>
+<header><b>GUFLIX / ASSETS</b><span>Offline snapshot · Run npm run assets -- browse to refresh</span></header>
+<h1>Find a scene ingredient.</h1>
+<input type="search" id="q" aria-label="Search assets" placeholder="Try apple, orbit or animated">
+<section id="filters"></section>
+<nav><button id="prev">Previous</button><button id="next">Next</button><span id="total" aria-live="polite"></span></nav>
+<main></main>
+<script>
+const rows=/*ROWS*/, $=id=>document.getElementById(id),size=24
+let page=0
+const fields=['pack','kind','use','tags','format','author','license','status']
+const opts=fields.map(k=>{
+ const opt=document.createElement('select')
+ opt.setAttribute('aria-label',k)
+ opt.add(new Option('All · '+k,''))
+ for(const value of [...new Set(rows.flatMap(x=>x[k]))].sort()) opt.add(new Option(value,value))
+ $('filters').append(opt)
+ opt.onchange=reset
+ return opt
+})
+const text=rows.map(x=>[x.id,...fields.map(k=>x[k])].join(' ').toLowerCase())
+function reset(){page=0;show()}
+function show(){
+ const tokens=$('q').value.toLowerCase().split(/\s+/)
+ const values=opts.map(x=>x.value)
+ const hits=rows.filter((r,i)=>tokens.every(t=>text[i].includes(t))&&fields.every((k,j)=>!values[j]||[r[k]].flat().includes(values[j])))
+ const main=document.querySelector('main')
+ main.replaceChildren()
+ $('total').textContent=hits.length+' assets · Page '+(page+1)+' / '+Math.max(1,Math.ceil(hits.length/size))
+ $('prev').disabled=!page
+ $('next').disabled=(page+1)*size>=hits.length
+ for(const r of hits.slice(page*size,(page+1)*size)){
+  const card=document.createElement('article')
+  function add(tag,str){const el=document.createElement(tag);el.textContent=str;card.append(el);return el}
+  add('strong',r.pack.toUpperCase()+' · '+r.status).className=r.status==='installed'?'ok':''
+  add('h2',r.id)
+  add('small',[r.kind,r.format,r.use,...r.tags].join(' / '))
+  add('p',r.author+' · '+r.license)
+  add('code',r.path)
+  main.append(card)
+ }
+}
+$('q').oninput=reset
+$('prev').onclick=()=>{page--;show()}
+$('next').onclick=()=>{page++;show()}
+show()
+</script>
+</html>

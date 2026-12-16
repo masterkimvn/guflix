@@ -8,6 +8,8 @@ Create vertical videos locally. Pick scenes in an offline gallery, write the sto
 
 **[MIT](LICENSE) · 214 runnable choices · No API keys · No export watermark**
 
+[Optional offline library](ASSETS.md) · 3,107 GLBs and seven map layers. Search with `npm run assets -- search apple`. No pack downloads during setup.
+
 ## Quick start
 
 Use Linux with Node 24, npm, Chromium, FFmpeg 7 with ffprobe and H.264/AAC support, and a system font such as Liberation Sans. Rendering uses two CPU workers. No discrete GPU or paid service is required.

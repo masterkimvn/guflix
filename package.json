@@ -17,7 +17,8 @@
     "demo": "node scripts/studio.js demo",
     "gallery": "node scripts/render.js --gallery",
     "ci": "npm run check && npm test && npm run gallery",
-    "start": "npm run studio -- preview examples/showcase.json"
+    "start": "npm run studio -- preview examples/showcase.json",
+    "assets": "python3 scripts/assets.py"
   },
   "dependencies": {
     "hyperframes": "0.10.46",
