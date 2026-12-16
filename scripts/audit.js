@@ -17,7 +17,7 @@ const forbidden = [
 ]
 for (const f of files) {
   assert(
-    /^(LICENSE|\.github\/ISSUE_TEMPLATE\/bug.md|docs\/showcase\.png|examples\/(demo.json|template.json|dome.svg|dome.png|starter.json|encore.json|showcase.json|templates\/[a-z-]+\.json)|src\/[a-z]+\.(html|js)|scripts\/[a-z]+\.js|licenses\/[\w.-]+\.txt|[\w-]+\.(md|json)|\.gitignore)$/.test(
+    /^(LICENSE|\.github\/ISSUE_TEMPLATE\/bug.md|docs\/(showcase\.png|media\/(demo\.gif|guflix\.svg|hero\.png|(frames|gallery|sampler|workflow)\.webp))|examples\/(demo.json|template.json|dome.svg|dome.png|starter.json|encore.json|showcase.json|templates\/[a-z-]+\.json)|src\/[a-z]+\.(html|js)|scripts\/[a-z]+\.js|licenses\/[\w.-]+\.txt|[\w-]+\.(md|json)|\.gitignore)$/.test(
       f,
     ),
     'Unexpected file ' + f,
