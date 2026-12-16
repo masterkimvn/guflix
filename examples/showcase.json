@@ -1,0 +1,83 @@
+{
+  "title": "Night at the observatory",
+  "date": "FICTIONAL DEMO",
+  "demo": true,
+  "tones": true,
+  "scenes": [
+    {
+      "layout": "board:proof-sheet",
+      "frames": 99,
+      "question": "Where is tonight’s sky watch?",
+      "answer": "At the observatory",
+      "image": "dome.png",
+      "context": "Illustrated venue",
+      "credit": "Original artwork",
+      "rights": "Project-owned",
+      "source": "Night guide",
+      "left": "Sky watch",
+      "right": "Hilltop"
+    },
+    {
+      "layout": "board:city-block",
+      "frames": 75,
+      "question": "How do we get there?",
+      "answer": "Walk east from the harbor",
+      "left": "Harbor",
+      "right": "Dome",
+      "source": "Route illustration"
+    },
+    {
+      "layout": "board:interval",
+      "frames": 78,
+      "question": "When is the night session?",
+      "answer": "Two hours after dark",
+      "left": "8 pm",
+      "right": "10 pm",
+      "source": "Sample schedule"
+    },
+    {
+      "layout": "board:ticket-tear",
+      "frames": 84,
+      "question": "What gets us in?",
+      "answer": "Keep the ticket stub",
+      "left": "Night watch",
+      "right": "Admit one",
+      "source": "Sample admission"
+    },
+    {
+      "layout": "board:prism",
+      "frames": 78,
+      "question": "What can a prism reveal?",
+      "answer": "A spectrum of colors",
+      "left": "White light",
+      "right": "Spectrum",
+      "source": "Simplified model"
+    },
+    {
+      "layout": "board:seat-plan",
+      "frames": 78,
+      "question": "How many signed up?",
+      "answer": "72 of 100 seats",
+      "value": 72,
+      "source": "Sample bookings"
+    },
+    {
+      "layout": "board:constellation",
+      "question": "What will we draw?",
+      "answer": "Patterns in the stars",
+      "left": "Find stars",
+      "right": "Join dots",
+      "frames": 81,
+      "source": "Illustrative sky"
+    },
+    {
+      "layout": "board:crystal",
+      "question": "What if it snows?",
+      "answer": "Move to the indoor lab",
+      "left": "Snow",
+      "right": "Lab",
+      "frames": 90,
+      "source": "Sample weather plan"
+    }
+  ]
+}

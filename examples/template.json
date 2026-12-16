@@ -1,0 +1,25 @@
+{
+  "title": "Evening workshop",
+  "demo": true,
+  "date": "SAMPLE",
+  "scenes": [
+    {
+      "layout": "underline",
+      "question": "What should I bring?",
+      "answer": "A notebook",
+      "source": "Example invitation",
+      "frames": 90,
+      "caption": "Bring a notebook."
+    },
+    {
+      "layout": "timeline",
+      "question": "When does it start?",
+      "left": "6 pm • Doors",
+      "right": "7 pm • Class",
+      "answer": "Class starts at seven",
+      "source": "Example schedule",
+      "frames": 120,
+      "quiet": true
+    }
+  ]
+}

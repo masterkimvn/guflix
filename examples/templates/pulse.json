@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "preset": "dial",
+  "enter": 40,
+  "hold": 30,
+  "easing": "out",
+  "direction": "left",
+  "rings": 3
+}

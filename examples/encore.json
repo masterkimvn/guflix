@@ -1,0 +1,28 @@
+{
+  "title": "Dome workshop",
+  "date": "SAMPLE  /  MORNING",
+  "demo": true,
+  "neutral": true,
+  "scenes": [
+    {
+      "layout": "timeline",
+      "frames": 75,
+      "question": "When is the workshop?",
+      "answer": "Saturday morning",
+      "left": "9 am • Sign in",
+      "right": "10 am • Class",
+      "source": "Sample calendar"
+    },
+    {
+      "layout": "custom:moonrise",
+      "frames": 99,
+      "question": "Which building hosts us?",
+      "answer": "The observatory",
+      "image": "dome.png",
+      "context": "Illustration • Workshop site",
+      "credit": "Original studio artwork",
+      "rights": "Project-owned illustration",
+      "source": "Sample invitation"
+    }
+  ]
+}

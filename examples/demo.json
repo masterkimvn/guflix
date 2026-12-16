@@ -1,0 +1,104 @@
+{
+  "title": "Star Camp • motion sampler",
+  "date": "DEMO  /  JUL 12",
+  "demo": true,
+  "neutral": true,
+  "tones": true,
+  "scenes": [
+    {
+      "layout": "photo",
+      "question": "Where do we meet?",
+      "answer": "The hilltop dome",
+      "image": "dome.png",
+      "context": "Original illustration",
+      "credit": "Studio",
+      "rights": "Project-owned illustration",
+      "source": "Camp guide",
+      "frames": 60
+    },
+    {
+      "layout": "map",
+      "question": "Which trail gets us there?",
+      "answer": "Follow the ridge",
+      "left": "Base camp",
+      "right": "Summit",
+      "source": "Illustrative route",
+      "frames": 54
+    },
+    {
+      "layout": "timeline",
+      "question": "When do the doors open?",
+      "answer": "After sunset",
+      "left": "7 pm • Arrival",
+      "right": "8 pm • Doors",
+      "source": "Sample schedule",
+      "frames": 54
+    },
+    {
+      "layout": "underline",
+      "question": "What keeps the sky dark?",
+      "answer": "Lights out at nine",
+      "source": "Sample camp rules",
+      "frames": 48
+    },
+    {
+      "layout": "counter",
+      "question": "How busy is camp?",
+      "answer": "A full house",
+      "value": 240,
+      "unit": "visitors",
+      "source": "Mock check-in log",
+      "frames": 51
+    },
+    {
+      "layout": "grid",
+      "question": "How many are new?",
+      "answer": "First visit",
+      "value": 64,
+      "source": "Illustrative sample of 100",
+      "frames": 54
+    },
+    {
+      "layout": "split",
+      "question": "Which lens won the vote?",
+      "answer": "Wide over zoom",
+      "value": 72,
+      "source": "Sample lens poll",
+      "frames": 54
+    },
+    {
+      "layout": "compare",
+      "question": "What changes with zoom?",
+      "answer": "A narrower view",
+      "left": "Wide • 60°",
+      "right": "Zoom • 20°",
+      "source": "Example fields of view",
+      "frames": 54
+    },
+    {
+      "layout": "orbit",
+      "question": "What crosses the sky?",
+      "answer": "An orbiting satellite",
+      "source": "Illustration • not to scale",
+      "frames": 54
+    },
+    {
+      "layout": "match",
+      "question": "Who won the sky quiz?",
+      "answer": "Comets by two",
+      "left": "Comets • 8",
+      "right": "Moons • 6",
+      "source": "Fictional scoreboard",
+      "frames": 54
+    },
+    {
+      "layout": "verdict",
+      "question": "Is the forecast certain?",
+      "answer": "Check before leaving",
+      "left": "Gates open",
+      "right": "Clear sky",
+      "source": "Sample event bulletin",
+      "frames": 60
+    }
+  ]
+}

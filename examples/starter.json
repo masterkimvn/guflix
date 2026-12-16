@@ -1,0 +1,47 @@
+{
+  "title": "After dark",
+  "date": "FIELD NOTES  /  DEMO",
+  "demo": true,
+  "neutral": true,
+  "tones": true,
+  "scenes": [
+    {
+      "layout": "custom:moonrise",
+      "frames": 99,
+      "question": "Where does the night begin?",
+      "answer": "At the hilltop dome",
+      "image": "dome.png",
+      "context": "Illustration • Hilltop",
+      "credit": "Original studio artwork",
+      "rights": "Project-owned illustration",
+      "source": "Fictional trail guide",
+      "caption": "Meet here at sunset."
+    },
+    {
+      "layout": "custom:crossing",
+      "frames": 96,
+      "question": "How do we get there?",
+      "answer": "Take the ridge path",
+      "left": "South gate",
+      "right": "Hilltop",
+      "source": "Schematic route"
+    },
+    {
+      "layout": "custom:pulse",
+      "frames": 93,
+      "question": "How full is tonight’s tour?",
+      "answer": "A quarter still open",
+      "value": 75,
+      "unit": "booked",
+      "source": "Illustrative booking data"
+    },
+    {
+      "layout": "underline",
+      "frames": 75,
+      "question": "What should we bring?",
+      "answer": "A warm jacket",
+      "source": "Fictional camp notes",
+      "caption": "See you after dark."
+    }
+  ]
+}

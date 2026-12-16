@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "preset": "relay",
+  "enter": 38,
+  "hold": 32,
+  "easing": "smooth",
+  "direction": "right",
+  "bend": 134
+}

@@ -1,0 +1,37 @@
+{
+  "name": "guflix",
+  "private": true,
+  "version": "0.3.0-rc.1",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.js",
+    "check": "node scripts/check.js",
+    "render": "node scripts/render.js",
+    "verify": "node scripts/verify.js",
+    "audit:staged": "node scripts/audit.js",
+    "studio": "node scripts/studio.js",
+    "test": "node scripts/test.js",
+    "demo": "node scripts/studio.js demo",
+    "gallery": "node scripts/render.js --gallery",
+    "ci": "npm run check && npm test && npm run gallery",
+    "start": "npm run studio -- preview examples/showcase.json"
+  },
+  "dependencies": {
+    "hyperframes": "0.10.46",
+    "puppeteer-core": "25.19.0"
+  },
+  "description": "Create vertical videos with reusable motion templates. Design your own templates and render 9:16 MP4s locally without subscriptions or paid APIs.",
+  "license": "MIT",
+  "author": "Master Kim (https://masterkim.io.vn)",
+  "homepage": "https://gushort.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/masterkimvn/guflix.git"
+  },
+  "bugs": {
+    "url": "https://github.com/masterkimvn/guflix/issues"
+  }
+}

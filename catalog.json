@@ -1,0 +1,233 @@
+[
+  {
+    "id": "photo",
+    "topic": "Documentary",
+    "use": "Iris into a credited archival crop",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "map",
+    "topic": "Documentary",
+    "use": "Trace two points on a schematic route",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "timeline",
+    "topic": "Documentary",
+    "use": "Connect two dated milestones",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "underline",
+    "topic": "Documentary",
+    "use": "Isolate a line of evidence",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "counter",
+    "topic": "Statistics",
+    "use": "Count toward a measured quantity",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "grid",
+    "topic": "Statistics",
+    "use": "Reveal a share of 100",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "split",
+    "topic": "Statistics",
+    "use": "Proportional split with complementary share",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "compare",
+    "topic": "Science",
+    "use": "Compare two observations side by side",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "orbit",
+    "topic": "Science",
+    "use": "Show a satellite following an elliptical path",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "match",
+    "topic": "Sports",
+    "use": "Reveal two scores on a match board",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "verdict",
+    "topic": "Entertainment",
+    "use": "Separate confirmation from a theory",
+    "status": "tested native",
+    "origin": "First party"
+  },
+  {
+    "id": "before-after-wipe",
+    "topic": "Documentary",
+    "use": "Compare two archive dates",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "camera-dolly-zoom",
+    "topic": "Documentary",
+    "use": "Push into a document margin",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "grid-pixelate-wipe",
+    "topic": "Documentary",
+    "use": "Reveal a scanned cover",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "lower-third-bild",
+    "topic": "Documentary",
+    "use": "Identify an interview subject",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "flowchart-vertical",
+    "topic": "Documentary",
+    "use": "Explain a public process",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "bar-chart-race",
+    "topic": "Sports",
+    "use": "Show changing standings",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "beat-freeze-cut",
+    "topic": "Sports",
+    "use": "Freeze a licensed finish",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "animated-bar-chart",
+    "topic": "Sports",
+    "use": "Compare team streaks",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "camcorder-hud",
+    "topic": "Sports",
+    "use": "Label training footage",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "decision-tree",
+    "topic": "Science",
+    "use": "Branch a hypothesis",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "flowchart",
+    "topic": "Science",
+    "use": "Show a cycle",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "cosmic-orb",
+    "topic": "Science",
+    "use": "Introduce an astronomy question",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "thin-film",
+    "topic": "Science",
+    "use": "Describe interference",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "exploded-stack",
+    "topic": "Science",
+    "use": "Separate material layers",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "chart-story",
+    "topic": "Statistics",
+    "use": "Zoom from trend to exception",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "decline-chart",
+    "topic": "Statistics",
+    "use": "Disclose a change in baseline",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "count-up",
+    "topic": "Statistics",
+    "use": "Total a sample",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "data-chart",
+    "topic": "Statistics",
+    "use": "Plot a distribution",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "kinetic-type",
+    "topic": "Entertainment",
+    "use": "Emphasize an attributed quote",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "parallax-zoom",
+    "topic": "Entertainment",
+    "use": "Move into a program cover",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "shutter-slam",
+    "topic": "Entertainment",
+    "use": "Match a clapper to a title",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  },
+  {
+    "id": "morph-text",
+    "topic": "Entertainment",
+    "use": "Change one title word",
+    "status": "reference / adapt",
+    "origin": "HyperFrames registry"
+  }
+]
