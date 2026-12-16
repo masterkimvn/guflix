@@ -1,0 +1,534 @@
+{
+  "version": 1,
+  "profiles": {
+    "science": {
+      "title": "Science and mechanisms",
+      "goal": "Reveal a hidden mechanism rather than list definitions.",
+      "evidence": "Start with a textbook, university instrument note or primary literature. Mark extrapolated scale and any omitted layers.",
+      "review": "Mute the first three shots. Can someone identify what changed inside the object, without reading a label?",
+      "shots": [
+        {
+          "beat": "Establish a familiar object; cut on a shared contour.",
+          "scene": {
+            "layout": "board:zoom-inset",
+            "frames": 105,
+            "question": "What disappears inside the fruit?",
+            "answer": "Follow the cut surface",
+            "left": "Whole",
+            "right": "Cut face",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "food/apple-half",
+            "food/apple"
+          ]
+        },
+        {
+          "beat": "Reveal a cutaway; annotate only the layer being discussed.",
+          "scene": {
+            "layout": "board:layers",
+            "frames": 105,
+            "question": "Which layer should we inspect?",
+            "answer": "Separate the layers",
+            "left": "Surface",
+            "right": "Inside",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "Only use a mixing diagram if it matches the mechanism.",
+          "scene": {
+            "layout": "board:diffusion",
+            "frames": 105,
+            "question": "Where does the sample spread?",
+            "answer": "From one region to both",
+            "left": "Start",
+            "right": "Mixed",
+            "source": "Illustrative demo"
+          }
+        }
+      ]
+    },
+    "space": {
+      "title": "Space and astronomy",
+      "goal": "Anchor a change of scale or point of view to one recognizable object.",
+      "evidence": "Use a space agency or observatory source for dimensions and times. Record the reference frame and whether sizes/distances are to scale.",
+      "review": "Can a viewer tell a radius from an orbital distance? Reject decorative ellipses presented as observations.",
+      "shots": [
+        {
+          "beat": "Start close to a familiar planet shape.",
+          "scene": {
+            "layout": "board:diptych",
+            "frames": 105,
+            "question": "What is above the blue curve?",
+            "answer": "A change of viewpoint",
+            "left": "Surface",
+            "right": "Above",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "illustrations/planet-earth-globe",
+            "illustrations/modular-space-station"
+          ]
+        },
+        {
+          "beat": "Follow one marker; label schematic orbit or cited scale.",
+          "scene": {
+            "layout": "orbit",
+            "frames": 105,
+            "question": "What does the path represent?",
+            "answer": "A schematic orbit",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "Move the occluding body, then hold the shadow state.",
+          "scene": {
+            "layout": "board:eclipse",
+            "frames": 105,
+            "question": "What blocks the light?",
+            "answer": "An intervening body",
+            "left": "Light",
+            "right": "Shadow",
+            "source": "Illustrative demo"
+          }
+        }
+      ]
+    },
+    "history": {
+      "title": "History and places",
+      "goal": "Explain how a place or object changed over time.",
+      "evidence": "Use archive, museum or archaeological sources. Verify each date, identify approximate reconstructions, and never use modern borders as historical ones.",
+      "review": "Could someone mistake the model for an archaeological scan or the outline for a period border? Label them in the scene.",
+      "shots": [
+        {
+          "beat": "Open with a dated trace or explicitly labeled reconstruction.",
+          "scene": {
+            "layout": "board:archive-tab",
+            "frames": 105,
+            "question": "What structure survives here?",
+            "answer": "An aqueduct model",
+            "left": "Object",
+            "right": "Context",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "illustrations/roman-aqueduct",
+            "illustrations/roman-colosseum"
+          ]
+        },
+        {
+          "beat": "Put dates in the visual field; mark unknown intervals.",
+          "scene": {
+            "layout": "timeline",
+            "frames": 105,
+            "question": "What changed between periods?",
+            "answer": "Different use over time",
+            "left": "Earlier phase",
+            "right": "Later phase",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "Move from region to site without inventing a route.",
+          "scene": {
+            "layout": "board:inset-map",
+            "frames": 105,
+            "question": "Where is the surviving trace?",
+            "answer": "In a regional context",
+            "left": "Region",
+            "right": "Site",
+            "source": "Illustrative demo"
+          }
+        }
+      ],
+      "referenceAssets": [
+        "earth/italy",
+        "earth/coastline"
+      ]
+    },
+    "travel": {
+      "title": "Travel and geography",
+      "goal": "Lead viewers through one route or geographic relationship.",
+      "evidence": "Use the local operator or mapping authority for contemporary route claims. Date-stamp schedules, boundaries and closures.",
+      "review": "Can a viewer separate a real route from a schematic? Check orientation and avoid treating a decorative cue as a road.",
+      "shots": [
+        {
+          "beat": "Set a landmark first and distinguish illustration from footage.",
+          "scene": {
+            "layout": "board:postcard",
+            "frames": 105,
+            "question": "What makes this streetscape?",
+            "answer": "A narrow canal frontage",
+            "left": "Place",
+            "right": "Landmark",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "illustrations/dutch-canal-house",
+            "illustrations/kyoto-machiya-townhouse"
+          ]
+        },
+        {
+          "beat": "Draw the crossing only as a verified or clearly schematic path.",
+          "scene": {
+            "layout": "board:coast",
+            "frames": 105,
+            "question": "What separates the two stops?",
+            "answer": "A water crossing",
+            "left": "Start",
+            "right": "Other shore",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "Match the endpoint to the opening landmark or explicitly change place.",
+          "scene": {
+            "layout": "board:inset-map",
+            "frames": 105,
+            "question": "Where does the path end?",
+            "answer": "Zoom to the destination",
+            "left": "Region",
+            "right": "Arrival",
+            "source": "Illustrative demo"
+          }
+        }
+      ],
+      "referenceAssets": [
+        "earth/worldland",
+        "earth/coastline"
+      ]
+    },
+    "compare": {
+      "title": "Comparisons and choices",
+      "goal": "Compare two alternatives on the same meaningful dimension.",
+      "evidence": "Collect one comparable source set: identical units, dates and conditions, and note when numbers cannot be compared.",
+      "review": "Can the viewer state the trade-off without being told which choice to make? Avoid scale changes between sides.",
+      "shots": [
+        {
+          "beat": "Establish the first subject and the comparison axis; use two true views for production.",
+          "scene": {
+            "layout": "board:diptych",
+            "frames": 105,
+            "question": "What should we compare first?",
+            "answer": "Start with the footprint",
+            "left": "Option A",
+            "right": "Detail",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "illustrations/vietnamese-tube-house",
+            "illustrations/dutch-canal-house"
+          ]
+        },
+        {
+          "beat": "Keep same camera angle and units; label unequal scales.",
+          "scene": {
+            "layout": "compare",
+            "frames": 105,
+            "question": "What changes across the pair?",
+            "answer": "Compare the same dimension",
+            "left": "Option A",
+            "right": "Option B",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "End with the condition that changes the choice, not a generic ranking.",
+          "scene": {
+            "layout": "board:fork-choice",
+            "frames": 105,
+            "question": "Which constraint decides it?",
+            "answer": "Space and access differ",
+            "left": "Space",
+            "right": "Access",
+            "source": "Illustrative demo"
+          }
+        }
+      ]
+    },
+    "nature": {
+      "title": "Nature and field guides",
+      "goal": "Identify an observable trait and connect it to function without inferring behavior from the model.",
+      "evidence": "Use a field guide, museum specimen record or ecological study. Keep ranges, seasons and species distinctions explicit.",
+      "review": "Can the viewer distinguish wildlife footage from an illustrative 3D pose? A model cannot establish species behavior.",
+      "shots": [
+        {
+          "beat": "Use a genuine, credited observation for identification when possible.",
+          "scene": {
+            "layout": "board:zoom-inset",
+            "frames": 105,
+            "question": "Which feature is distinctive?",
+            "answer": "Look at the silhouette",
+            "left": "Whole",
+            "right": "Trait",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "animals/deer",
+            "animals/fox"
+          ]
+        },
+        {
+          "beat": "Remove ambiguity with a second visible trait, not an unsupported label.",
+          "scene": {
+            "layout": "compare",
+            "frames": 105,
+            "question": "What looks similar from afar?",
+            "answer": "Check a second feature",
+            "left": "First trait",
+            "right": "Second trait",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "Give a trustworthy verification cue.",
+          "scene": {
+            "layout": "board:source-chain",
+            "frames": 105,
+            "question": "What supports the ID?",
+            "answer": "Two independent traits",
+            "left": "Observation",
+            "right": "Field guide",
+            "source": "Illustrative demo"
+          }
+        }
+      ]
+    },
+    "data": {
+      "title": "Data and charts",
+      "goal": "Show a meaningful denominator, then explain what the number does not prove.",
+      "evidence": "Check the original dataset, unit, cohort, date interval and revision. Use exactly 0–100 only for genuine percentage graphics.",
+      "review": "Could someone infer a trend from one sample, or divide by the wrong denominator? Show both checks in the story.",
+      "shots": [
+        {
+          "beat": "Set the subject without presenting a model as evidence.",
+          "scene": {
+            "layout": "board:scanner",
+            "frames": 105,
+            "question": "What are we counting here?",
+            "answer": "First define the sample",
+            "left": "Sample",
+            "right": "Unit",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "hexagon/building-market",
+            "hexagon/building-port"
+          ]
+        },
+        {
+          "beat": "Use each square only after confirming the denominator.",
+          "scene": {
+            "layout": "grid",
+            "frames": 105,
+            "question": "What share is illustrated?",
+            "answer": "24 out of a mock 100",
+            "source": "Illustrative demo",
+            "value": 24
+          }
+        },
+        {
+          "beat": "End on scope and one important uncertainty.",
+          "scene": {
+            "layout": "board:footnote",
+            "frames": 105,
+            "question": "What does the chart omit?",
+            "answer": "No wider trend is shown",
+            "left": "Cohort",
+            "right": "Limits",
+            "source": "Illustrative demo"
+          }
+        }
+      ]
+    },
+    "process": {
+      "title": "Process and how it works",
+      "goal": "Use a change in state, not a static list of steps.",
+      "evidence": "Check the manufacturer documentation or an authoritative introductory source. Do not imply the mock-up is a real part.",
+      "review": "Do adjacent frames show which part moved and what changed? Do not put two critical actions behind one transition.",
+      "shots": [
+        {
+          "beat": "Establish the part and one readable movement axis.",
+          "scene": {
+            "layout": "board:zoom-inset",
+            "frames": 105,
+            "question": "Which part is the input?",
+            "answer": "Find the first component",
+            "left": "Before",
+            "right": "Part",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "factory/cog-a",
+            "factory/box-small"
+          ]
+        },
+        {
+          "beat": "Show approach, contact and a stable resulting state.",
+          "scene": {
+            "layout": "board:assembly",
+            "frames": 105,
+            "question": "What happens at contact?",
+            "answer": "Parts align and join",
+            "left": "Loose parts",
+            "right": "Assembly",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "Use a cycle only if the mechanism actually repeats.",
+          "scene": {
+            "layout": "board:loop-back",
+            "frames": 105,
+            "question": "What starts the next cycle?",
+            "answer": "The system resets",
+            "left": "Output",
+            "right": "Next input",
+            "source": "Illustrative demo"
+          }
+        }
+      ]
+    },
+    "culture": {
+      "title": "Architecture and culture",
+      "goal": "Connect form to a documented use without turning style into stereotype.",
+      "evidence": "Use a museum, heritage register, architectural survey or community source. Mark stylized models and distinguish individual sites from types.",
+      "review": "Is a stylized model labeled as one explanation of form rather than proof of a whole culture?",
+      "shots": [
+        {
+          "beat": "Give the object its own form before comparing it to another.",
+          "scene": {
+            "layout": "board:darkroom",
+            "frames": 105,
+            "question": "What is this building type?",
+            "answer": "A stylized courtyard view",
+            "left": "Structure",
+            "right": "Detail",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "illustrations/chinese-temple-pavilion",
+            "illustrations/japanese-tea-house"
+          ]
+        },
+        {
+          "beat": "Use a real section or deliberately schematic view.",
+          "scene": {
+            "layout": "board:layers",
+            "frames": 105,
+            "question": "How is space arranged?",
+            "answer": "Separate roof and interior",
+            "left": "Roof",
+            "right": "Interior",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "Show one feature in context; use a different subject only with an explicit comparison.",
+          "scene": {
+            "layout": "board:diptych",
+            "frames": 105,
+            "question": "Which feature serves a use?",
+            "answer": "Focus on the entrance",
+            "left": "Context",
+            "right": "Entrance",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "illustrations/vietnamese-tube-house",
+            "illustrations/bahay-kubo-nipa-hut"
+          ]
+        }
+      ]
+    },
+    "evidence": {
+      "title": "Q&A and evidence checks",
+      "goal": "Answer one question with a specific artifact, then separate confirmed facts from unknowns.",
+      "evidence": "Find the primary notice, document, measurement or authorized still and note when it was issued. Do not present contextual or generated imagery as proof.",
+      "review": "If the title and source label were hidden, would the sequence still reveal the evidence? Use quiet layouts for sensitive topics.",
+      "shots": [
+        {
+          "beat": "Open on a specific verified observation; replace the contextual placeholder.",
+          "scene": {
+            "layout": "photo",
+            "frames": 105,
+            "question": "What can we see directly?",
+            "answer": "A context illustration",
+            "source": "Illustrative demo",
+            "image": "dome.png",
+            "context": "Placeholder illustration",
+            "credit": "GUFLIX",
+            "rights": "Project-owned illustration"
+          },
+          "posters": [
+            "city-commercial/building-a",
+            "city-commercial/building-b"
+          ]
+        },
+        {
+          "beat": "Highlight a claim-sized extract or paraphrase; keep the source visible.",
+          "scene": {
+            "layout": "underline",
+            "frames": 105,
+            "question": "Which phrase supports it?",
+            "answer": "Isolate the relevant line",
+            "source": "Illustrative demo"
+          }
+        },
+        {
+          "beat": "End at what the sources support; no sensational embellishment.",
+          "scene": {
+            "layout": "timeline",
+            "frames": 105,
+            "question": "What remains unconfirmed?",
+            "answer": "Separate report and proof",
+            "left": "Initial report",
+            "right": "Verified later",
+            "source": "Illustrative demo"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -10,6 +10,8 @@ Create vertical videos locally. Pick scenes in an offline gallery, write the sto
 
 [Optional offline library](ASSETS.md) · [Download 21 verified ZIPs](https://guflix-asset-packs.pages.dev/) containing 3,107 GLBs and seven map layers. Search with `npm run assets -- search apple`. Setup does not download packs.
 
+**Pick a video profile.** [Ten production playbooks](docs/video/README.md) show how to combine render layouts, vetted optional asset IDs and a distinct story structure. Try `npm run studio -- profiles plan science`, then `npm run studio -- profiles draft science fruit-demo`. Read [AGENTS.md](AGENTS.md) for agent workflow and review gates.
+
 ## Quick start
 
 Use Linux with Node 24, npm, Chromium, FFmpeg 7 with ffprobe and H.264/AAC support, and a system font such as Liberation Sans. Rendering uses two CPU workers. No discrete GPU or paid service is required.

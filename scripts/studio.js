@@ -14,6 +14,7 @@ const [op, name, preset = 'lens', ...extra] = process.argv.slice(2)
 const help = `npm run studio -- new my-lens [lens|dial|relay|DESIGN]
 npm run studio -- mix my-cut proof-sheet city-block seat-plan
 npm run studio -- list [group or search term]
+npm run studio -- profiles [list|check|plan PROFILE|draft PROFILE NAME [--posters]]
 npm run gallery
 npm run studio -- demo
 npm run studio -- preview local/my-lens/starter.json
@@ -25,7 +26,10 @@ function run(task, ...args) {
 }
 try {
   if (!op || op === 'help' || op === '--help') console.log(help)
-  else if (op === 'list') {
+  else if (op === 'profiles') {
+    const { runProfiles } = await import('./profiles.js')
+    await runProfiles(process.argv.slice(3))
+  } else if (op === 'list') {
     const search = process.argv.slice(3).join(' ').toLowerCase()
     const matches = (x) => x.toLowerCase().includes(search)
     console.log('Authoring presets: lens, dial, relay')

@@ -13,7 +13,7 @@
     "verify": "node scripts/verify.js",
     "audit:staged": "node scripts/audit.js",
     "studio": "node scripts/studio.js",
-    "test": "node scripts/test.js",
+    "test": "node scripts/test.js && node scripts/profiletest.js",
     "demo": "node scripts/studio.js demo",
     "gallery": "node scripts/render.js --gallery",
     "ci": "npm run check && npm test && npm run gallery",

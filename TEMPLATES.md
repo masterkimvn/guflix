@@ -7,6 +7,10 @@ Use npm run studio -- help to see commands. Use npm run studio -- list followed 
     npm run studio -- new my-route relay
     npm run studio -- new my-stage clapper
 
+## Start with a video profile
+
+See the [ten genre playbooks](docs/video/README.md) and run `npm run studio -- profiles plan history` for a shot sequence and compatible model IDs. The [profile catalog](video-profiles.json) references registered layouts; it does not add paint code or loosen the brief schema. Optional model stills only feed photo slots. Reference map layers are not render inputs.
+
 ## Folder and timing
 
 Each new folder under local holds starter.json, encore.json, a templates directory and an owned sample image. The command refuses existing directories. Names are lowercase, start with a letter and take 2–32 letters, digits or hyphens. A scene with layout "custom:my-window" loads templates/my-window.json relative to its brief. The same file can serve many briefs. Use "board:prism" for a registered design without customizing it.
