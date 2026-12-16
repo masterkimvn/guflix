@@ -8,7 +8,7 @@ Create vertical videos locally. Pick scenes in an offline gallery, write the sto
 
 **[MIT](LICENSE) · 214 runnable choices · No API keys · No export watermark**
 
-[Optional offline library](ASSETS.md) · Catalog of 3,107 GLBs and seven map layers. Search with `npm run assets -- search apple`. Check public ZIP availability with `npm run assets -- release-status`. Setup does not download packs.
+[Optional offline library](ASSETS.md) · [Download 21 verified ZIPs](https://guflix-asset-packs.pages.dev/) containing 3,107 GLBs and seven map layers. Search with `npm run assets -- search apple`. Setup does not download packs.
 
 ## Quick start
 

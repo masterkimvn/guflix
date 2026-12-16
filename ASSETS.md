@@ -12,6 +12,10 @@ npm run assets -- browse
 
 Open `dist/assets.html` locally. The snapshot has 24 results per page, shows verified installation status and paths, and requires no network or thumbnail renderer. Refresh with the same command after installation. The CLI shows 20 results per page. Use exact facet values including case. Other filters include `--tags` and `--author`.
 
+## Download the version 1.0.0 packs
+
+The [GUFLIX downloads mirror](https://guflix-asset-packs.pages.dev/) serves all 21 optional ZIPs without an account. Keep the original filenames. Use the [mirrored SHA-256 list](https://guflix-asset-packs.pages.dev/v1.0.0/SHA256SUMS.txt) for convenience and the version-controlled [pack manifest](packs.json) as the source of truth.
+
 ## Check pack availability
 
 From the repository root:
@@ -22,13 +26,13 @@ npm run assets -- verify-zips ./downloads
 npm run assets -- verify-zips ./downloads --pack table
 ```
 
-`release-status` makes an explicit, read-only request to the public GitHub Releases API. It reports the best matching published release and distinguishes a matching SHA-256 field from a size-only match. It cannot see drafts, download payloads, or confirm installation. If the expected archives are missing or mismatched, it exits nonzero.
+`release-status` makes an explicit, read-only request to the public GitHub Releases API. It reports the best matching published release and distinguishes a matching SHA-256 field from a size-only match. It cannot see drafts or the Pages mirror, download payloads, or confirm installation. If the expected archives are missing or mismatched, it exits nonzero.
 
 `verify-zips` checks local archive sizes and SHA-256 digests without installing anything. It exits nonzero for missing or mismatched archives. The installer still verifies individual members before writing.
 
 ## Try the table pack
 
-Obtain the exact ZIP from the maintainer's GUFLIX asset release or an offline handoff. Keep its original filename. The trusted, version-controlled [manifest](packs.json) pins sizes and SHA-256 for the file and its contents. Run in a checkout you control. The installer accepts only local files, checks every member before writing, and stages under `local/packs/1.0.0/`. An existing destination is refused. Do not run concurrent installers in the same checkout. Different pack versions have separate directories.
+Download the [table ZIP](https://guflix-asset-packs.pages.dev/v1.0.0/guflix-table-1.0.0.zip) or obtain the same file through an offline handoff. Keep its original filename. The trusted, version-controlled [manifest](packs.json) pins sizes and SHA-256 for the file and its contents. Run in a checkout you control. The installer accepts only local files, checks every member before writing, and stages under `local/packs/1.0.0/`. An existing destination is refused. Do not run concurrent installers in the same checkout. Different pack versions have separate directories.
 
 ```sh
 npm run assets -- install ./guflix-table-1.0.0.zip
