@@ -1,6 +1,6 @@
 # Pick a model, then render a shot
 
-Looking for audio rather than models? [Search, audition and choose sound effects](SOUND_EFFECTS.md).
+Looking for audio rather than models? [Search, audition and choose sound effects](SOUND_EFFECTS.md), or [download the full 218-sound pack](SOUND_EFFECTS.md#download-the-full-guflix-sfx-v2-pack).
 
 The 214 motion choices work without installing any models. The optional catalog is a separate collection of 3,107 GLB files and seven GeoJSON layers. Search on disk with Python 3.11+ from the repository root. The catalog and the ZIP archives are separate. A manifest entry does not mean the ZIP is publicly downloadable or installed. GUFLIX does not download optional packs automatically.
 

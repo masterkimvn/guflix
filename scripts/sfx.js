@@ -1,6 +1,7 @@
 import { readFileSync as read, writeFileSync as write, mkdirSync as mkdir } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 const root = fileURLToPath(new URL('../', import.meta.url));
@@ -20,7 +21,11 @@ const matches = query => {
   const tokens=norm(query).trim().split(/\s+/).filter(Boolean);
   return rows.filter(x=>tokens.every(t=>indexed(x).includes(t)));
 };
-if (cmd==='search') {
+if (cmd==='pack') {
+  const child=spawnSync('python3',[resolve(root,'scripts/sfxpack.py'),...args],{stdio:'inherit'});
+  if(child.error) console.error('Python 3.11+ is required for the optional SFX v2 pack.');
+  process.exitCode=child.status??1;
+} else if (cmd==='search') {
   const hits = matches(args.join(' '));
   for (const x of hits) console.log(x.id+'\t'+x.title+'\t'+x.category+'\t'+x.duration_s+'s\t'+x.path);
   if (!hits.length) { console.error('No matches. Try rain, metal, hand or npm run sfx -- browse.'); process.exitCode=1; }
@@ -53,6 +58,6 @@ if (cmd==='search') {
   mkdir(resolve(root,'dist'),{recursive:true});write(resolve(root,'dist/sound-effects.html'),html);
   console.log('Open dist/sound-effects.html (works offline)');
 } else {
-  console.log('npm run sfx -- search QUERY | browse | scenes | plan SCENE | check');
+  console.log('npm run sfx -- search QUERY | browse | scenes | plan SCENE | check | pack --help');
   if(cmd!=='help')process.exitCode=1;
 }

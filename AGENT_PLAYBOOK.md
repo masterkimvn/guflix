@@ -14,7 +14,7 @@ npm run discover -- search "mưa" --kind sound --json
 npm run sfx -- plan workshop
 ```
 
-Kinds: **profile, layout, model, map, sound, sound-scene**. JSON output returns exact IDs, next guide, source or local path when available, and availability. Discovery is offline, makes no changes, and does not verify optional installation. `reference / adapt` is a starting reference, not a runnable layout; confirm against the renderer. Use [the model browser and pack verification](ASSETS.md) for local install state and [the audio browser](SOUND_EFFECTS.md) to hear candidate sounds. Search literal keywords; if there are no hits, try a shorter phrase or a related noun. Do not invent IDs.
+Kinds: **profile, layout, model, map, sound, sound-scene**. JSON output returns exact IDs, next guide, source or local path when available, and availability. Discovery is offline, makes no changes, and does not verify optional installation. `reference / adapt` is a starting reference, not a runnable layout; confirm against the renderer. Use [the model browser and pack verification](ASSETS.md) for local install state and [the audio browser](SOUND_EFFECTS.md) to hear candidate sounds. When the optional full SFX v2 pack is installed, use `npm run sfx -- pack search QUERY --json` for all 218 sounds; `npm run sfx -- pack scenes` reads its 22 scene recipes. Search literal keywords; if there are no hits, try a shorter phrase or a related noun. Do not invent IDs.
 
 ## Choose the production route
 

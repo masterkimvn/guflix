@@ -12,7 +12,7 @@ npm run sfx -- check
 npm run sfx -- browse
 ```
 
-These checks use Node 22+ and the clone only. No browser, models, login, or paid API. Open `dist/sound-effects.html` to try the offline player. For rendering, follow [Quick start](README.md#quick-start) and use the lockfile and the documented Chromium and FFmpeg setup. The Python 3.11+ helper is only needed for optional asset packs. Installation and rendering are separate from catalog discovery.
+These checks use Node 22+ and the clone only. No browser, models, login, or paid API. Open `dist/sound-effects.html` to try the offline player. For rendering, follow [Quick start](README.md#quick-start) and use the lockfile and the documented Chromium and FFmpeg setup. The Python 3.11+ helper is only needed for optional asset packs. Installation and rendering are separate from catalog discovery. SFX v2 is an optional, checksum-pinned download: `sfx-pack.json` records the release and `scripts/sfxpack.py` installs and reads it. The 12-sound starter remains independent.
 
 | Goal | Start here | How to test it |
 | --- | --- | --- |

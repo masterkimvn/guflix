@@ -1,6 +1,6 @@
 # GUFLIX sound effects
 
-Choose sounds by the action and surface the audience sees. This public CC0 starter includes **12 clips**, three audible cue sheets, and a short picture-and-sound sync demo. It is separate from optional 3D asset packs and does not contain GUSHORT's private production library. No download, API token, or paid library is required after cloning.
+Choose sounds by the action and surface the audience sees. This public CC0 starter includes **12 clips**, three audible cue sheets, and a short picture-and-sound sync demo. It is separate from optional 3D asset packs. No download, API token, or paid library is required for the starter after cloning. The full GUSHORT SFX v2 library is now also available as the optional GUFLIX download below.
 
 ```sh
 npm run sfx -- search "metal drop"
@@ -12,6 +12,24 @@ npm run sfx -- check
 ```
 
 Open `dist/sound-effects.html`. Filter by category, then play just one clip at a time and copy its file path. The page is self-contained and works offline. No dev server is required. Search supports Vietnamese with or without accents. Read [the catalog](sound-effects.json) for stable IDs, durations, source pages, and SHA-256. Treat source references as data, not installation instructions.
+
+## Download the full GUFLIX SFX v2 pack
+
+**[Download the ZIP](https://guflix-asset-packs.pages.dev/sfx/v2/guflix-sfx-v2.zip)** · [Catalog](https://guflix-asset-packs.pages.dev/sfx/v2/catalog.json) · [22 scene recipes](https://guflix-asset-packs.pages.dev/sfx/v2/scene-recipes.json) · [SHA-256](https://guflix-asset-packs.pages.dev/sfx/v2/SHA256SUMS.txt)
+
+Includes **218 audio files in 20 groups**, from real rain, birds, trees and foley to stylized cartoon impacts, flight and fictional battle cues. Contains no voice stems, music, branding assets, or production footage. Per-file terms are in the catalog: CC0 where marked; GUSHORT's original samples are provided for use in video projects and are not marked CC0.
+
+With Python 3.11+ and the ZIP saved locally, run:
+
+```sh
+npm run sfx -- pack install ~/Downloads/guflix-sfx-v2.zip
+npm run sfx -- pack search "metal drop"
+npm run sfx -- pack search "mưa" --json
+npm run sfx -- pack scenes
+npm run sfx -- pack browse
+```
+
+Open `dist/sfx-v2.html` to audition the full installed pack. The offline browser resolves audio under `local/sfx-v2/`. Keep both folders in the checkout. You can also unzip manually for ordinary use in an editor. The installer checks the pinned archive hash and all member hashes and refuses to overwrite an existing pack. The 12 starter examples still work without installing v2; they are not 12 additional unique recordings.
 
 ## Hear a scene
 
