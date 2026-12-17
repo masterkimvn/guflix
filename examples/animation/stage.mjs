@@ -102,13 +102,20 @@ for(let i=0;i<2;i++){
  const f=new T.Mesh(clothGeo.clone(),new T.MeshStandardMaterial({color:i?(winter?0x81a0a5:0x65aace):(winter?0xcd9566:0xe77872),side:T.DoubleSide,roughness:.86}))
  g.add(f);flags.push({g,f})
 }
-const lanterns=[];
+// One lantern, two hand anchors. Animate the transfer without detaching it mid-shot.
+let lantern;
 if(winter){
- for(const p of pieces.filter(p=>p.isHero)){
-  const l=chain(p.arms[1].b,0,-.21,.06);
-  mesh('box',wood,0,-.097,0,.20,.048,.20,l);mesh('box',lightM,0,-.015,0,.13,.15,.133,l);mesh('cone',wood,0,.097,0,.14,.1,.14,l);
-  const L=new T.PointLight(0xffa951,12,5.1,1.7);l.add(L);lanterns.push({l,L});
- }
+ const heroes=pieces.filter(p=>p.isHero);
+ const prop=new T.Group();scene.add(prop);
+ const w=1.04;
+ mesh('box',wood,0,-.17,0,.24*w,.05,.25*w,prop);
+ mesh('box',lightM,0,-.055,0,.15*w,.18,.15*w,prop);
+ mesh('cone',wood,0,.073,0,.154,.10,.154,prop);
+ for(const x of [-.082,.082])for(const z of [-.082,.082])mesh('box',wood,x,-.05,z,.023,.22,.023,prop);
+ const L=new T.PointLight(0xffac58,28,5.7,1.75);L.position.set(0,-.05,0);prop.add(L);
+ const from=chain(heroes[0].arms[1].b,0,-.089,.11);
+ const to=chain(heroes[1].arms[0].b,0,-.089,.11);
+ lantern={prop,from,to,L};
 }
 const particlesMat=new T.PointsMaterial({color:winter?0xe6eaff:0xffd7a5,size:winter?.075:.105,transparent:true,opacity:winter?.73:.72,depthWrite:false,sizeAttenuation:true})
 const pp=new T.BufferGeometry(), a=new Float32Array(360*3)
@@ -118,14 +125,20 @@ function pose(p,t){
  const {parent,root,arms,legs,shield,side,i,isHero}=p, j=i%rows,sign=side?1:-1
  if(winter){
   let w=S(isHero?4.5:5.4,11.6,t);if(!isHero)w*=.53
-  parent.position.set(sign*(3.85+j*.8-(isHero?3.01:1.70)*w),0,j===0?0:-j*1.550)
+  const close=isHero?.31*(S(11.73,13.20,t)-S(14.55,16.35,t)):0;
+  parent.position.set(sign*(3.85+j*.8-(isHero?3.01:1.70)*w-close),0,j===0?0:-j*1.550)
   parent.rotation.y=-sign*(Math.PI/2-.15*S(9,13,t))
   const walk=(S(4.5,5.25,t)-S(10.95,11.64,t))*(isHero?1:.41);
   const beat=Math.sin(t*9.5+i*1.29)*walk
   root.position.y=.083*Math.abs(beat);root.rotation.x=.075*walk
   legs[0].rotation.x=.55*beat;legs[1].rotation.x=-.55*beat
-  arms[0].a.rotation.x=-.30*beat-.7*(S(12.1,13.3,t)-S(15.5,16.7,t))
-  arms[1].a.rotation.x=-.6-.17*Math.sin(t*3+i)*walk
+  const offer=S(11.7,13.65,t)-S(14.13,15.04,t)
+  const reach=S(12.05,13.74,t)-S(14.47,16.0,t)
+  const received=S(13.94,14.53,t)
+  arms[0].a.rotation.x=-.30*beat-(isHero&&side?1.24*reach+.40*received:0)
+  arms[1].a.rotation.x=isHero&&!side?-.62-.17*Math.sin(t*3+i)*walk-1.02*offer+.42*received:-.30*beat
+  if(isHero&&!side)arms[1].a.rotation.z=.17*offer
+  if(isHero&&side)arms[0].a.rotation.z=-.16*reach
  }else{
   const wait=.012*Math.sin(i*3.5+t)
   const approach=S(3.25+j*.022,8.97+j*.04,t), rebound=S(9.0,9.44,t)-S(9.48,11.6,t)
@@ -198,7 +211,15 @@ function composite(t){
  }
 }
 window.draw=(t)=>{for(const f of pieces)pose(f,t);camAt(t);flagsAt(t);pAt(t);
- for(const {L} of lanterns)L.intensity=14+.68*Math.sin(t*8)+.31*Math.sin(t*16);
+ if(lantern){
+   scene.updateMatrixWorld(true);
+   const a=lantern.from.getWorldPosition(new T.Vector3()), b=lantern.to.getWorldPosition(new T.Vector3());
+   const mix=S(13.68,14.32,t);
+   lantern.prop.position.copy(a.lerp(b,mix));
+   lantern.prop.rotation.z=.12*Math.sin(t*7)*(S(4.6,5.2,t)-S(10.9,11.7,t))+.11*Math.sin(Math.PI*mix);
+   lantern.L.intensity=27+1.15*Math.sin(t*8)+.52*Math.sin(t*16);
+ }
+
  renderer.render(scene,cam);composite(t);return screen.toDataURL('image/jpeg',.94).split(',')[1];
 }
 window.demoReady=true

@@ -1,6 +1,6 @@
 # Share and contribute a GUFLIX example
 
-Use a real rendered result when presenting a feature. The [animation showcase](DEMOS.md) has three complete short clips, including two editable 3D scenes. The [quick-start GIF](docs/media/demo.gif) is a separate sampler, not a rigged 3D movie. A sample still from a GLB should be described as a 3D-model still. Keep unpublished videos, prompts with private assets and credentials out of PRs or public posts.
+Use a real rendered result when presenting a feature. The [animation showcase](DEMOS.md) leads with a short Mina–Gio loop, puts the lantern story next, and keeps the crowd experiment in a separate [Motion Lab](DEMOS.md#motion-lab). Two clips have editable 3D source. The [quick-start GIF](docs/media/demo.gif) is a separate sampler, not a rigged 3D movie. A sample still from a GLB should be described as a 3D-model still. Keep unpublished videos, prompts with private assets and credentials out of PRs or public posts.
 
 ## Ready-to-copy promotion
 

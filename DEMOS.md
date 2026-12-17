@@ -1,16 +1,24 @@
 # GUFLIX animation showcase
 
-Three short exports to show what moves, not just what a template looks like. Clip links point to the versioned MP4 files in this public repository.
+## Stories
 
-| Demo | Watch | Type |
-| --- | --- | --- |
-| **The Planet No One Could See** | [18.8 s · MP4](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/exoplanets-opener.mp4) | GUWHAT story opening: a 2D girl troubleshoots a lamp, a 3D guide arrives, and the lamp becomes a star. Public cut has spoken English and English captions. |
-| **A Christmas Pause** | [21 s · MP4](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/christmas-truce.mp4) | Historical dramatization. Independently made, stylized 3D scene; no archive footage. In parts of the Western Front, unofficial local truces took place at Christmas 1914, not a front-wide armistice. [National Army Museum timeline](https://ww1.nam.ac.uk/timeline/christmas-truce/). |
-| **The Two Banners** | [21 s · MP4](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/two-banners.mp4) | Entirely fictional, non-graphic miniature clash. Procedural characters, animated banners, camera changes, and dust. No real army, battle map, or tactical reconstruction. |
+### The Planet No One Could See
 
-![Rendered stills from the three short animation demos.](docs/media/demos/showcase.webp)
+[![Mina, Gio and the observatory lamp in a silent preview.](docs/media/demos/exoplanets-loop.webp)](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/exoplanets-opener.mp4)
 
-The two 21-second studies include a synthesized original instrumental bed. All three are **16:9 showcase clips**. The default GUFLIX template CLI still renders **9:16** videos. The two editable landscape scenes use a separate local Three.js example; they don't imply that the standard JSON brief renders skeletal animation or full films automatically.
+**[Watch with sound · 18.8 seconds](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/exoplanets-opener.mp4)**. Mina reaches for the lamp. Gio arrives, they change their viewpoint, and the lamp becomes a star. A custom GUWHAT opening with 2D acting and a moving 3D character. English dialogue and captions. The loop above is a silent, shorter cut.
+
+### A Christmas Pause
+
+[![Two small characters approach to pass a lantern in a stylized winter field.](docs/media/demos/christmas-pause.webp)](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/christmas-truce.mp4)
+
+**[Watch · 21 seconds](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/christmas-truce.mp4)**. One character carries the light into the shot. The other takes it, and the warm pool of light moves with the prop. Watch the hands and faces, not how many figures are in the background. The lantern exchange is an imagined action, not a documented incident. Unofficial local truces did occur in parts of the Western Front at Christmas 1914. [National Army Museum timeline](https://ww1.nam.ac.uk/timeline/christmas-truce/). No archival footage.
+
+## Motion Lab
+
+**[The Two Banners · 21 seconds](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/two-banners.mp4)** is a fictional, non-graphic crowd-motion study, not a historical reconstruction. Watch the groups enter, make brief contact, recoil and separate, with cloth and camera following different rhythms. This is the technical sample, not the lead story.
+
+All three are **16:9 showcase clips**; the bundled GUFLIX template workflow still renders **9:16**. The Christmas and Banners scenes are editable custom Three.js examples, with synthesized original instrumental beds. The GUWHAT opening is export-only.
 
 ## Run the two custom 3D scenes
 
