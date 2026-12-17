@@ -1,0 +1,89 @@
+name: Publish GUFLIX 1.0.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+concurrency:
+  group: guflix-release-1-0-0
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  build:
+    if: github.repository == 'masterkimvn/guflix' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - name: Validate and pack
+        run: |
+          test "$(node -p 'require("./package.json").version')" = "1.0.0"
+          npm test
+          npm run audit:staged
+          mkdir release
+          npm pack --pack-destination release
+          (cd release && sha256sum masterkimvn-guflix-1.0.0.tgz > SHA256SUMS.txt)
+          tar -xzf release/masterkimvn-guflix-1.0.0.tgz -C "$RUNNER_TEMP"
+          test "$(node "$RUNNER_TEMP/package/scripts/cli.js" --version)" = "1.0.0"
+          node "$RUNNER_TEMP/package/scripts/cli.js" sfx check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: guflix-v1-distribution
+          path: release/
+          if-no-files-found: error
+  github-release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: guflix-v1-distribution
+          path: release
+      - name: Publish public release without replacing existing assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          if gh release view v1.0.0 >/dev/null 2>&1; then
+            echo 'Release already exists; no existing release or assets were changed.'
+          else
+            gh release create v1.0.0 release/masterkimvn-guflix-1.0.0.tgz release/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'GUFLIX 1.0.0' --notes-file CHANGELOG.md
+          fi
+  github-package:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+          registry-url: https://npm.pkg.github.com
+          scope: '@masterkimvn'
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: guflix-v1-distribution
+          path: release
+      - name: Publish scoped npm package on GitHub Packages
+        env:
+          NODE_AUTH_TOKEN: ${{ github.token }}
+        run: |
+          (cd release && sha256sum --check SHA256SUMS.txt)
+          if npm view @masterkimvn/guflix@1.0.0 version --registry=https://npm.pkg.github.com >/dev/null 2>&1; then
+            echo 'Version already exists; no existing registry package was changed.'
+          else
+            npm publish ./release/masterkimvn-guflix-1.0.0.tgz --registry=https://npm.pkg.github.com
+          fi
+          test "$(npm view @masterkimvn/guflix@1.0.0 version --registry=https://npm.pkg.github.com)" = "1.0.0"

@@ -1,7 +1,6 @@
 {
-  "name": "guflix",
-  "private": true,
-  "version": "0.3.0-rc.1",
+  "name": "@masterkimvn/guflix",
+  "version": "1.0.0",
   "type": "module",
   "engines": {
     "node": ">=22"
@@ -36,5 +35,26 @@
   },
   "bugs": {
     "url": "https://github.com/masterkimvn/guflix/issues"
+  },
+  "bin": {
+    "guflix": "scripts/cli.js"
+  },
+  "files": [
+    "*.md",
+    "LICENSE",
+    "catalog.json",
+    "packs.json",
+    "sfx-pack.json",
+    "sound-effects.json",
+    "video-profiles.json",
+    "src",
+    "scripts",
+    "docs",
+    "examples",
+    "licenses",
+    "npm-shrinkwrap.json"
+  ],
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
   }
 }

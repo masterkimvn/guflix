@@ -8,6 +8,8 @@
 
 **[Find assets](#find-an-asset-before-rendering) · [AI agent playbook](AGENT_PLAYBOOK.md) · [Developer guide](DEVELOPING.md) · [Demos](DEMOS.md)**
 
+**[GUFLIX 1.0.0 distribution](RELEASE.md) · [Changelog](CHANGELOG.md)**
+
 ### Prompt → brief → MP4
 
 Copy this into your dot chat:
