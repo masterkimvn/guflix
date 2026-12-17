@@ -2,7 +2,7 @@
 
 Contributions to first-party code and templates use the [MIT license](LICENSE). Only submit work you have permission to license. Reproduce issues with synthetic fixtures using the [report form](.github/ISSUE_TEMPLATE/bug.md).
 
-Start with [the JSON contract](TEMPLATES.md). Propose one editorial purpose, a reason existing layouts fall short, a unique ID and two example briefs. Explain where the visualization would mislead. Keep the inputs declarative and offline. Separate trusted engine patches from user templates.
+Start with [the JSON contract](TEMPLATES.md). See [example PR outlines](SHOWCASE.md#three-useful-pull-request-outlines) and [creator use cases](USE_CASES.md). Propose one editorial purpose, a reason existing layouts fall short, a unique ID and two example briefs. Explain where the visualization would mislead. Keep the inputs declarative and offline. Separate trusted engine patches from user templates.
 
 For a painter, implement deterministic movement against absolute frames. Add a readable hold and honor the safe area. Check the shortest and longest supported labels, percentages at both bounds, forward and reverse seeks, and silent captions. Update tests and catalog counts. Keep generated builds out of Git. Supply provenance for every input.
 

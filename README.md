@@ -2,7 +2,7 @@
 
 ![GUFLIX by GUSHORT. Create vertical videos locally. Three columns show frames from the observatory demo.](docs/media/hero.png)
 
-**[Watch demo](docs/media/demo.gif) · [Browse templates](#browse-templates) · [Quick start](#quick-start) · [Design a template](#design-a-template)**
+**[Watch demo](docs/media/demo.gif) · [Start with Dot](#start-with-dot) · [Browse templates](#browse-templates) · [Quick start](#quick-start) · [Design a template](#design-a-template)**
 
 Create vertical videos locally. Pick scenes in an offline gallery, write the story in JSON and render a **1080 × 1920 MP4**. Keep each template for the next episode.
 
@@ -11,6 +11,14 @@ Create vertical videos locally. Pick scenes in an offline gallery, write the sto
 [Optional offline library](ASSETS.md) · [Download 21 verified ZIPs](https://guflix-asset-packs.pages.dev/) containing 3,107 GLBs and seven map layers. Search with `npm run assets -- search apple`. Setup does not download packs.
 
 **Pick a video profile.** [Ten production playbooks](docs/video/README.md) show how to combine render layouts, vetted optional asset IDs and a distinct story structure. Try `npm run studio -- profiles plan science`, then `npm run studio -- profiles draft science fruit-demo`. Read [AGENTS.md](AGENTS.md) for agent workflow and review gates.
+
+## Start with Dot
+
+Give your dot [this repo](https://github.com/masterkimvn/guflix) and one idea. Ask for a short script and shot list first; if a render computer is available, ask it to build one scene you can watch. No GUFLIX subscription or paid API is required.
+
+**[Copy the starter prompt](DOT.md#copy-this-into-your-dot-chat) · [See ten use cases](USE_CASES.md) · [Share a demo or contribute](SHOWCASE.md)**
+
+GUFLIX renders vertical motion-layout videos locally. Optional 3D models can become illustrated stills in the cut; a fully animated 3D film needs a separate rig and render workflow. Access and limits for your dot and its computer are separate.
 
 ## Quick start
 
