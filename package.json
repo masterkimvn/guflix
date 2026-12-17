@@ -13,13 +13,14 @@
     "verify": "node scripts/verify.js",
     "audit:staged": "node scripts/audit.js",
     "studio": "node scripts/studio.js",
-    "test": "node scripts/test.js && node scripts/profiletest.js && node scripts/sfx.js check",
+    "test": "node scripts/test.js && node scripts/profiletest.js && node scripts/sfx.js check && node scripts/discover.js check",
     "demo": "node scripts/studio.js demo",
     "gallery": "node scripts/render.js --gallery",
     "ci": "npm run check && npm test && npm run gallery",
     "start": "npm run studio -- preview examples/showcase.json",
     "assets": "python3 scripts/assets.py",
-    "sfx": "node scripts/sfx.js"
+    "sfx": "node scripts/sfx.js",
+    "discover": "node scripts/discover.js"
   },
   "dependencies": {
     "hyperframes": "0.10.46",

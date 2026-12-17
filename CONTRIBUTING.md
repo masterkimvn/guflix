@@ -1,4 +1,6 @@
-# Contributing during review
+# Contributing to GUFLIX
+
+Follow [the module map and developer walkthrough](DEVELOPING.md). It covers one profile change and one sound contribution from lookup to validation.
 
 Contributions to first-party code and templates use the [MIT license](LICENSE). Only submit work you have permission to license. Reproduce issues with synthetic fixtures using the [report form](.github/ISSUE_TEMPLATE/bug.md).
 

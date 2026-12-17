@@ -4,6 +4,8 @@
 
 GUFLIX is free, MIT-licensed software. It has no GUFLIX subscription, paid API requirement or forced export watermark. The optional model packs are free to download and carry their own licenses. Access to a dot, its computer and any usage limits are separate from GUFLIX. Read [OpenAI's computer and app guide](https://learn.chatgpt.com/docs/dots/computers-and-apps) for access and setup.
 
+Start with the [complete AI agent playbook](AGENT_PLAYBOOK.md) for production routes, asset search, and review gates.
+
 ## Copy this into your dot chat
 
 ```text

@@ -6,6 +6,8 @@
 
 **[▶ Watch the opening with sound](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/exoplanets-opener.mp4) · [Try with Dot](DOT.md#copy-this-into-your-dot-chat) · [Star on GitHub](https://github.com/masterkimvn/guflix)**
 
+**[Find assets](#find-an-asset-before-rendering) · [AI agent playbook](AGENT_PLAYBOOK.md) · [Developer guide](DEVELOPING.md) · [Demos](DEMOS.md)**
+
 ### Prompt → brief → MP4
 
 Copy this into your dot chat:
@@ -148,3 +150,16 @@ Have a story that needs a different visual explanation? [Propose a scene](CONTRI
 Built by [GUSHORT](https://gushort.com) · Created by [Master Kim](https://masterkim.io.vn) · [@masterkimdp](https://x.com/masterkimdp)
 
 The [MIT license](LICENSE) covers first-party code, templates, documentation and original examples. The [GUFLIX logo](docs/media/guflix.svg) and GUSHORT tile appear here with permission from their respective owners. Both marks, including their use in the cover, are excluded from the MIT grant. Ownership remains with the respective owners. No logo or backlink is required in your videos. See [third-party notices](NOTICE.md).
+
+## Find an asset before rendering
+
+One offline index spans profiles, layouts, optional 3D models, maps, sounds, and sound-scene demos.
+
+```sh
+npm run discover -- search apple --kind model
+npm run discover -- search "mưa" --kind sound --json
+npm run discover -- show profile space
+npm run sfx -- browse
+```
+
+No setup beyond Node and a clone for these commands. Optional models still need their verified packs. See the [AI agent playbook](AGENT_PLAYBOOK.md) for exact-ID handoff and the [developer guide](DEVELOPING.md) to extend the studio.

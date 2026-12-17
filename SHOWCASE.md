@@ -35,3 +35,19 @@ Copy the relevant outline into a PR **after** making and testing the change. One
 | Add a motion template | A movement the current gallery can't show; two example briefs; entry, payoff and hold frames; deterministic replay checks; limitations. |
 
 Before opening a PR, follow [contribution guidance](CONTRIBUTING.md). Don’t open multiple PRs to advertise the same change, and don’t upload a video that someone has not cleared for public reuse.
+
+## Launch kit: one workflow, three audiences
+
+**Creator, X or Facebook**
+
+> Can an open-source video toolkit make one tiny scene feel real? Watch a metal part hit the floor, then search the actual sound cues and reuse them. GUFLIX has offline asset discovery, motion layouts, optional 3D packs and no paid API requirement. https://github.com/masterkimvn/guflix
+
+**Developer, GitHub or community discussion**
+
+> Try `npm run discover -- search "metal drop" --kind sound` and `npm run sfx -- browse`. GUFLIX searches model, map, layout, profile and sound catalogs offline and returns stable IDs or JSON. The workshop demo links search, a cue sheet and a visible contact. We welcome one small, reproducible layout, sound scene or catalog improvement per PR. https://github.com/masterkimvn/guflix
+
+**Agent users**
+
+> Give your agent one link and ask it to find assets for a single shot. It can read the GUFLIX agent playbook, search exact IDs and return a cue sheet even before a render computer is available. https://github.com/masterkimvn/guflix/blob/main/AGENT_PLAYBOOK.md
+
+Share the actual result first: a short clip with sound, a few seconds showing the search, then the repository link. Use the relevant community's self-promotion rules. Invite a star or a useful test; do not exchange stars or create promotional issues in unrelated repositories. Track demo clicks, genuine test feedback and first contributions, not link count.
