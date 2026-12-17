@@ -1,0 +1,242 @@
+{
+  "version": 1,
+  "sounds": [
+    {
+      "id": "rain-window",
+      "title": "Rain on a window",
+      "category": "ambience",
+      "tags": "rain window storm indoor weather mưa cửa kính",
+      "path": "docs/media/sfx/rain-window.ogg",
+      "duration_s": 6.0,
+      "sha256": "1e3d6147e4296b60fa87b005b2ab289361b16c619856fa88237e297bb2ebc021",
+      "author": "SignatureSoundsOrg",
+      "source": "https://freesound.org/people/SignatureSoundsOrg/sounds/869851/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "birds-dawn",
+      "title": "Morning birds",
+      "category": "ambience",
+      "tags": "birds dawn forest garden chim sáng rừng",
+      "path": "docs/media/sfx/birds-dawn.ogg",
+      "duration_s": 6.0,
+      "sha256": "24e00bc84b2df0cbd0d49004966d85f40033b6966a2dfa1701966e3444e7174a",
+      "author": "taman21",
+      "source": "https://freesound.org/people/taman21/sounds/518612/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "dry-leaves",
+      "title": "Dry leaves rustle",
+      "category": "foley",
+      "tags": "leaves forest foliage footstep lá cây xào xạc",
+      "path": "docs/media/sfx/dry-leaves.ogg",
+      "duration_s": 6.0,
+      "sha256": "4ed37ce79b00dab1a5011398a306b715f02e9b72decea2fefbe07f1ea4b97c80",
+      "author": "Shain_T",
+      "source": "https://freesound.org/people/Shain_T/sounds/352963/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "hand-tap",
+      "title": "Finger taps on a table",
+      "category": "foley",
+      "tags": "finger hand tap table touch ngón tay gõ bàn",
+      "path": "docs/media/sfx/hand-tap.ogg",
+      "duration_s": 1.879,
+      "sha256": "c64c713ccb221698b67d19d5e3c797e1dd3648c3b0e4f89d784bee92267541a5",
+      "author": "Pixel_Stick",
+      "source": "https://freesound.org/people/Pixel_Stick/sounds/838083/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "hand-slide",
+      "title": "Hand slides along a table",
+      "category": "foley",
+      "tags": "palm hand slide scrape tay chạm trượt",
+      "path": "docs/media/sfx/hand-slide.ogg",
+      "duration_s": 3.906,
+      "sha256": "fcaae1047ed05bd4aa2ee04e28b50f240ff1db38673408be7cae61562ac1d5b9",
+      "author": "theshuggie",
+      "source": "https://freesound.org/people/theshuggie/sounds/371032/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "metal-drop",
+      "title": "Metal object dropped",
+      "category": "impact",
+      "tags": "metal drop garage object kim loại rơi",
+      "path": "docs/media/sfx/metal-drop.ogg",
+      "duration_s": 5.719,
+      "sha256": "b7623694c8b33f9d670ed1f65b50ec40236e820060fac569f6dbc34351c28971",
+      "author": "loganzsound",
+      "source": "https://freesound.org/people/loganzsound/sounds/874472/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "metal-rattle",
+      "title": "Metal container rattling",
+      "category": "foley",
+      "tags": "rattle metal shake vibration lắc rung",
+      "path": "docs/media/sfx/metal-rattle.ogg",
+      "duration_s": 6.0,
+      "sha256": "b4da8ba41e491ab0187a95e5a69961c05b5a8fa7ddbcc1782f5b5edf7d5c7af0",
+      "author": "qubodup",
+      "source": "https://freesound.org/people/qubodup/sounds/189323/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "wood-step",
+      "title": "Footstep on wood",
+      "category": "foley",
+      "tags": "walk step wood foot bước chân gỗ",
+      "path": "docs/media/sfx/wood-step.ogg",
+      "duration_s": 0.274,
+      "sha256": "eab5463ece4ee925f866ea34cfd4d0e52416ee1cf03cc062669866ccb57ff896",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "bell",
+      "title": "Bell strike",
+      "category": "alert",
+      "tags": "ring bell metal signal chuông",
+      "path": "docs/media/sfx/bell.ogg",
+      "duration_s": 1.48,
+      "sha256": "e382b6d914d3fa0112ad5c75a119ee465b59b7b68ae9690a432c089a6dad4f68",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/impact-sounds",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "engine",
+      "title": "Small sci-fi engine",
+      "category": "motion",
+      "tags": "engine space launch fly bay động cơ",
+      "path": "docs/media/sfx/engine.ogg",
+      "duration_s": 5.0,
+      "sha256": "a3e1b23cb46b93d6fa07dcc93f9fdd7f0583d93fbe740cad5e3e3719a5e2889d",
+      "author": "Kenney",
+      "source": "https://kenney.nl/assets/sci-fi-sounds",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "swing",
+      "title": "Air whoosh",
+      "category": "motion",
+      "tags": "swing whoosh fly air chuyển cảnh vút gió",
+      "path": "docs/media/sfx/swing.ogg",
+      "duration_s": 6.0,
+      "sha256": "cf977a041e1c92c2db59996bebdce9cd2975d4b4dc994f91a03432a86469964d",
+      "author": "Sadiquecat",
+      "source": "https://freesound.org/people/Sadiquecat/sounds/855840/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    },
+    {
+      "id": "thunder",
+      "title": "Distant thunder and rain",
+      "category": "ambience",
+      "tags": "thunder rain storm distance sấm mưa",
+      "path": "docs/media/sfx/thunder.ogg",
+      "duration_s": 6.0,
+      "sha256": "ed1f521606d2e22edbb1ca818bd8b278e3beb2ce064508c5e334b7a39952a4e6",
+      "author": "BlondPanda",
+      "source": "https://freesound.org/people/BlondPanda/sounds/778362/",
+      "license": "CC0-1.0",
+      "edit": "Transcoded to Ogg Vorbis; first six seconds maximum."
+    }
+  ],
+  "scenes": [
+    {
+      "id": "forest",
+      "title": "At the forest edge",
+      "description": "Birds establish morning. Leaves rustle as someone steps out.",
+      "duration": 5.5,
+      "cues": [
+        {
+          "id": "birds-dawn",
+          "at": 0,
+          "gain": 0.42
+        },
+        {
+          "id": "dry-leaves",
+          "at": 2.05,
+          "gain": 0.64
+        }
+      ],
+      "path": "docs/media/sfx/demo-forest.ogg",
+      "demo": {
+        "path": "docs/media/sfx/demo-forest.ogg",
+        "sha256": "d62ce2fe70145dde2887670f406b70e391022686cc4cde03d44cc4a9c16352b2"
+      }
+    },
+    {
+      "id": "workshop",
+      "title": "The dropped part",
+      "description": "A finger brushes the table, then a metal part falls.",
+      "duration": 5.5,
+      "cues": [
+        {
+          "id": "hand-slide",
+          "at": 0.3,
+          "gain": 0.52
+        },
+        {
+          "id": "metal-drop",
+          "at": 2.05,
+          "gain": 0.66
+        },
+        {
+          "id": "metal-rattle",
+          "at": 3.15,
+          "gain": 0.31
+        }
+      ],
+      "path": "docs/media/sfx/demo-workshop.ogg",
+      "demo": {
+        "path": "docs/media/sfx/demo-workshop.ogg",
+        "sha256": "a8db850d022c6c4b263a9c2353930eaf22b4416a1ee87cd3e267082ff83558c4"
+      }
+    },
+    {
+      "id": "storm",
+      "title": "Shelter from rain",
+      "description": "Rain stays outside the window; distant thunder interrupts the quiet.",
+      "duration": 5.5,
+      "cues": [
+        {
+          "id": "rain-window",
+          "at": 0,
+          "gain": 0.44
+        },
+        {
+          "id": "hand-tap",
+          "at": 1.6,
+          "gain": 0.43
+        },
+        {
+          "id": "thunder",
+          "at": 2.55,
+          "gain": 0.56
+        }
+      ],
+      "path": "docs/media/sfx/demo-storm.ogg",
+      "demo": {
+        "path": "docs/media/sfx/demo-storm.ogg",
+        "sha256": "5ff8221edeca939adcca529b44b73c9d72ab08c01b82dbcf2e367a0e88234bd4"
+      }
+    }
+  ]
+}

@@ -7,6 +7,9 @@ Scope: this public GUFLIX repository. Keep user media, private brand assets, ren
 - Check [TEMPLATES.md](TEMPLATES.md) for allowed fields and timing. Identify whether each shot needs an annotated still, a directly supported board, or a separate custom animation. Do not pass raw GLBs, GeoJSON or remote files into the brief's image field.
 - Draft under `local/` with `npm run studio -- profiles draft PROFILE NAME`. Add `--posters` only after installing the required, verified local packs and optional renderer per [ASSETS.md](ASSETS.md). Use existing models only if they add a visible explanation and preserve credits. A 3D still is not footage, animation, or evidence.
 
+## Sound effects
+- Read [the SFX guide](SOUND_EFFECTS.md). Search by action and surface; use `npm run sfx -- browse` to audition alternatives. Record cue ID, contact time, gain and why that sound belongs. Distinguish a real recording from a substitute. Check a cut with dialogue and music muted, then check the final mix. Never import private or unverified audio into this public repo.
+
 ## Editorial and render gates
 1. Write the spoken answer and verify its dated primary source before choosing motion. Compare questions, payoffs and opening layouts with the last two available briefs. If history is missing say so. Rewording alone does not count as a new story. Vary at least two shots.
 2. Design the opening to show the question or its surprising evidence immediately. Each subsequent shot should change what a viewer understands. For a tight preview, use one short sequence that still communicates the action when muted. Use quiet mode for sensitive subjects; label reconstructions, schematic diagrams and archival context.

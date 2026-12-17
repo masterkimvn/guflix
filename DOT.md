@@ -16,6 +16,8 @@ Start with a character doing something familiar. Let a question arise
 from an action, then use two or three shots to show the answer.
 Pick a matching profile from docs/video/README.md. List the local
 assets needed and label models and diagrams as illustrations.
+Read SOUND_EFFECTS.md. For each visible contact or change of setting,
+search for a short effect and include its ID and time in the shot list.
 
 Give me a short script and a shot list first. Check if you can render
 on an available Linux computer. If you can, show me one 5–10 second

@@ -18,6 +18,12 @@ const forbidden = [
 for (const f of files) {
   const animationExample = /^examples\/animation\/(stage\.mjs|render\.mjs|sound\.py|index\.html)$/.test(f)
   const animationMedia = /^docs\/media\/demos\/(exoplanets-opener\.mp4|christmas-truce\.mp4|two-banners\.mp4|(?:showcase|exoplanets-loop|christmas-pause)\.webp)$/.test(f)
+  const soundMedia = /^docs\/media\/sfx\/(?:[a-z-]+\.ogg|workshop-contact\.mp4)$/.test(f)
+  if (soundMedia) {
+    const data = run('git', ['show', ':' + f], { maxBuffer: 1000000 })
+    assert(data.length <= 400_000 && (f.endsWith('.ogg') ? data.toString('ascii',0,4) === 'OggS' : data.toString('ascii',4,8) === 'ftyp'), 'Unexpected SFX media: ' + f)
+    continue
+  }
   assert(
     animationExample || animationMedia ||
     /^(scripts\/assets\.py|LICENSE|\.github\/ISSUE_TEMPLATE\/bug.md|docs\/(video\/(README|science|space|history|travel|compare|nature|data|process|culture|evidence)\.md|showcase\.png|media\/(demo\.gif|guflix\.svg|hero\.png|(frames|gallery|sampler|workflow)\.webp))|examples\/(demo.json|template.json|dome.svg|dome.png|starter.json|encore.json|showcase.json|templates\/[a-z-]+\.json)|src\/[a-z]+\.(html|js)|scripts\/[a-z]+\.js|licenses\/[\w.-]+\.txt|[\w-]+\.(md|json)|\.gitignore)$/.test(

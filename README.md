@@ -19,7 +19,7 @@ is available, show me a local preview. Don't publish it.
 
 [Pick a profile and get an editable brief](DOT.md#what-runs-where) → [Preview your MP4 with the local renderer](#quick-start). New briefs start with replaceable demo content. The featured 16:9 opener above is a custom production export; this quick start makes a separate **9:16** clip.
 
-**[MIT](LICENSE) · 214 motion choices · 10 playbooks · [3,107 optional 3D models](ASSETS.md)**
+**[MIT](LICENSE) · 214 motion choices · 10 playbooks · [3,107 optional 3D models](ASSETS.md) · [Sound library and demos](SOUND_EFFECTS.md)**
 Reuse layouts and assets across hundreds of possible stories. No GUFLIX subscription, paid API key or forced watermark.
 
 ## Animation showcase

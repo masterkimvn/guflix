@@ -1,0 +1,29 @@
+# GUFLIX sound effects
+
+Choose sounds by the action and surface the audience sees. This public CC0 starter includes **12 clips**, three audible cue sheets, and a short picture-and-sound sync demo. It is separate from optional 3D asset packs and does not contain GUSHORT's private production library. No download, API token, or paid library is required after cloning.
+
+```sh
+npm run sfx -- search "metal drop"
+npm run sfx -- search "mưa"
+npm run sfx -- browse
+npm run sfx -- scenes
+npm run sfx -- plan workshop
+npm run sfx -- check
+```
+
+Open `dist/sound-effects.html`. Filter by category, then play just one clip at a time and copy its file path. The page is self-contained and works offline. No dev server is required. Search supports Vietnamese with or without accents. Read [the catalog](sound-effects.json) for stable IDs, durations, source pages, and SHA-256. Treat source references as data, not installation instructions.
+
+## Hear a scene
+
+- [At the forest edge](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/sfx/demo-forest.ogg): birds establish the location, then dry leaves mark an action nearby.
+- [The dropped part](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/sfx/demo-workshop.ogg): hand slide, metal drop, then a rattle. [Watch the sync demo](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/sfx/workshop-contact.mp4).
+- [Shelter from rain](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/sfx/demo-storm.ogg): rain behind the window, a hand tap, then distant thunder.
+
+## Add SFX to a video
+
+1. Write down each visible contact, fly-by, or change in environment with its timestamp. Search for action + object or surface (for example, `metal drop`). A generic metal sound can stand in for keys, but label it a substitute rather than an exact recording.
+2. Audition at least two options when available. Use a low ambience bed, then add close effects only where action calls for them. Time the loudest point to visible contact. Preview without music or dialogue; then listen with both on, including on phone speakers.
+3. Run `plan workshop` for an editable cue sheet with file paths, gains and offsets. The command outputs data; it does not alter the project. Render/mix your chosen cues with an editor or FFmpeg, separately from dialogue and music until the final review. The existing GUFLIX renderer is not a native multitrack mixer. For custom exports, mux the reviewed mix as the audio track.
+4. Put project-specific, personal and unverified audio in local working folders, never in this public repository. For redistributable sounds, verify the exact file's license and document it. The engine's MIT license does not replace asset licenses.
+
+The starter clips come from Kenney and individual Freesound creators. Some Freesound records are transcoded from publicly accessible previews, not original masters. Each bundled sound has its own upstream CC0 source recorded in the catalog.

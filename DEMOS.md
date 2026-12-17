@@ -42,3 +42,7 @@ Try a larger change after one shot works: change the camera path in `stage.mjs`,
 - **Build:** Pick one reusable character move, a slow camera reveal, a set or a new story prompt. Follow [CONTRIBUTING.md](CONTRIBUTING.md), add a clean example, state the rights and dependencies, and show one before/after or a reproducible preview command. Use the [three PR outlines](SHOWCASE.md#three-useful-pull-request-outlines) if you want a starting point.
 
 The open-source license applies to the first-party code and original neutral examples. Reserved GUSHORT/GUWHAT marks and the Gio character in the GUWHAT video remain the owners' property; the public cut does not distribute the source model, private portrait, or owner soundtrack. See [LICENSE](LICENSE) and [NOTICE](NOTICE.md).
+
+## Sound design lab
+
+[Watch *The Dropped Part* (5.5 s)](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/sfx/workshop-contact.mp4): a hand slides, a metal part falls, and it rattles. No narration or music. Use [the audio guide](SOUND_EFFECTS.md#hear-a-scene) for the three audible location demos and their editable cue sheets.
