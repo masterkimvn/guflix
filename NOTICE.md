@@ -30,3 +30,9 @@ The MIT code license does not relicense third-party media. See [packs.json](pack
 - **Mint**, 37 CC0 1.0 illustrations identified as AI-generated. The source page for each model is recorded. Review cultural details and any incidental signage in context.
 - **Made with Natural Earth**, seven [public domain](https://www.naturalearthdata.com/about/terms-of-use/) vector extracts. Rounded, clipped or simplified coordinates with properties removed. Use for contemporary reference only.
 - The optional still adapter uses [Three.js](https://github.com/mrdoob/three.js/blob/r187/LICENSE) under MIT, installed separately. No Three.js distribution is included in the ZIPs.
+
+## Public animation showcase
+
+- **A Christmas Pause** and **The Two Banners** use original procedural character meshes, scenery, keyframed camera paths and synthesized instrumental beds. The Christmas scene is a fictionalized illustration based on a documented historical event; no archival visual or audio was reused. See [historical attribution and demo instructions](DEMOS.md).
+- The public **The Planet No One Could See** MP4 includes the reserved Gio character and GUSHORT/GUWHAT marks in the rendered picture. It does not distribute the private model, portrait or owner music. The demo version uses externally generated synthetic dialogue from [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx); no voice engine or weights are distributed here.
+- The runnable horizontal examples use the separately installed [Three.js r187](https://github.com/mrdoob/three.js/blob/r187/LICENSE). Generated build bundles are not committed.

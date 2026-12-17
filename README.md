@@ -2,7 +2,7 @@
 
 ![GUFLIX by GUSHORT. Create vertical videos locally. Three columns show frames from the observatory demo.](docs/media/hero.png)
 
-**[Watch demo](docs/media/demo.gif) · [Start with Dot](#start-with-dot) · [Browse templates](#browse-templates) · [Quick start](#quick-start) · [Design a template](#design-a-template)**
+**[Watch animation demos](#animation-showcase) · [Watch quick start](docs/media/demo.gif) · [Start with Dot](#start-with-dot) · [Browse templates](#browse-templates) · [Quick start](#quick-start) · [Design a template](#design-a-template)**
 
 Create vertical videos locally. Pick scenes in an offline gallery, write the story in JSON and render a **1080 × 1920 MP4**. Keep each template for the next episode.
 
@@ -11,6 +11,20 @@ Create vertical videos locally. Pick scenes in an offline gallery, write the sto
 [Optional offline library](ASSETS.md) · [Download 21 verified ZIPs](https://guflix-asset-packs.pages.dev/) containing 3,107 GLBs and seven map layers. Search with `npm run assets -- search apple`. Setup does not download packs.
 
 **Pick a video profile.** [Ten production playbooks](docs/video/README.md) show how to combine render layouts, vetted optional asset IDs and a distinct story structure. Try `npm run studio -- profiles plan science`, then `npm run studio -- profiles draft science fruit-demo`. Read [AGENTS.md](AGENTS.md) for agent workflow and review gates.
+
+## Animation showcase
+
+[![Three GUFLIX shorts: a girl and orange 3D guide in an observatory, a lantern-lit historical diorama, and two fictional miniature armies.](docs/media/demos/showcase.webp)](DEMOS.md)
+
+| Play the clip | What it shows |
+| --- | --- |
+| [The Planet No One Could See](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/exoplanets-opener.mp4) | An 18.8-second story opening: 2D character acting, a moving 3D guide, and a lamp-to-star match cut. |
+| [A Christmas Pause](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/christmas-truce.mp4) | A 21-second historical vignette: a moving 3D camera, lanterns and snowfall in a dramatized Christmas 1914 scene. |
+| [The Two Banners](https://raw.githubusercontent.com/masterkimvn/guflix/main/docs/media/demos/two-banners.mp4) | A 21-second fictional miniature: two animated armies meet, bump and recoil, with moving banners and crowd motion. |
+
+**Make hundreds of different videos, not hundreds of copies of one template.** GUFLIX has 214 reusable layout and motion choices, 10 production playbooks, and optional packs with 3,107 3D models and seven map layers. Recombine shots, assets and stories, or use the [editable 3D demos](DEMOS.md#run-the-two-custom-3d-scenes) as a starting point for custom movement. These landscape examples extend the workflow; the core template renderer still exports vertical 9:16.
+
+**Help GUFLIX reach more makers:** [give it a Star](https://github.com/masterkimvn/guflix) using **Star** at the top of the repo, [share the demo gallery](https://github.com/masterkimvn/guflix/blob/main/DEMOS.md), or [contribute one useful scene, translation or bug report](CONTRIBUTING.md).
 
 ## Start with Dot
 

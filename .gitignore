@@ -31,3 +31,10 @@ IMG_*
 *.p12
 *.jsonl
 !docs/showcase.png
+
+# Curated public demo exports, not working renders.
+!docs/media/demos/exoplanets-opener.mp4
+!docs/media/demos/christmas-truce.mp4
+!docs/media/demos/two-banners.mp4
+!docs/media/demos/showcase.webp
+examples/animation/bundle.js

@@ -60,4 +60,4 @@ npm run studio -- preview local/fruit-model/brief.json
 
 The built-in output is **vertical 9:16**. Photo slots animate the placement or reveal of a **PNG rendered from the 3D model**, not the underlying 3D character. A full 3D animation, lip sync, 16:9 film or long-form pipeline is custom work and is not a one-prompt feature of the bundled renderer. Set those expectations before spending time on a full render.
 
-See [copyable use cases](USE_CASES.md) and [how to share or contribute a demo](SHOWCASE.md).
+Watch the [animation showcase](DEMOS.md) to see what the custom 3D examples actually produce before asking for a full film. See [copyable use cases](USE_CASES.md) and [how to share or contribute a demo](SHOWCASE.md).

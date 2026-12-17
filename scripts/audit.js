@@ -16,12 +16,21 @@ const forbidden = [
   /https?:\/\/[^/\s]+:[^/\s]+@/,
 ]
 for (const f of files) {
+  const animationExample = /^examples\/animation\/(stage\.mjs|render\.mjs|sound\.py|index\.html)$/.test(f)
+  const animationMedia = /^docs\/media\/demos\/(exoplanets-opener\.mp4|christmas-truce\.mp4|two-banners\.mp4|showcase\.webp)$/.test(f)
   assert(
+    animationExample || animationMedia ||
     /^(scripts\/assets\.py|LICENSE|\.github\/ISSUE_TEMPLATE\/bug.md|docs\/(video\/(README|science|space|history|travel|compare|nature|data|process|culture|evidence)\.md|showcase\.png|media\/(demo\.gif|guflix\.svg|hero\.png|(frames|gallery|sampler|workflow)\.webp))|examples\/(demo.json|template.json|dome.svg|dome.png|starter.json|encore.json|showcase.json|templates\/[a-z-]+\.json)|src\/[a-z]+\.(html|js)|scripts\/[a-z]+\.js|licenses\/[\w.-]+\.txt|[\w-]+\.(md|json)|\.gitignore)$/.test(
       f,
     ),
     'Unexpected file ' + f,
   )
+  if (animationMedia) {
+    const data = run('git', ['show', ':' + f], { maxBuffer: 8000000 })
+    assert(data.length > 0 && data.length <= 3_000_000, 'Review showcase file size: ' + f)
+    assert(f.endsWith('.mp4') ? data.toString('ascii', 4, 8) === 'ftyp' : data.toString('ascii', 8, 12) === 'WEBP', 'Unexpected showcase encoding: ' + f)
+    continue
+  }
   const s = run('git', ['show', ':' + f], { maxBuffer: 8000000 }).toString(
     'latin1',
   )

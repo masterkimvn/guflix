@@ -1,6 +1,6 @@
 # Share and contribute a GUFLIX example
 
-Use a real rendered result when presenting a feature. The [public observatory demo](docs/media/demo.gif) is a short sampler, not a rigged 3D movie. A sample still from a GLB should be described as a 3D-model still. Keep unpublished videos, prompts with private assets and credentials out of PRs or public posts.
+Use a real rendered result when presenting a feature. The [animation showcase](DEMOS.md) has three complete short clips, including two editable 3D scenes. The [quick-start GIF](docs/media/demo.gif) is a separate sampler, not a rigged 3D movie. A sample still from a GLB should be described as a 3D-model still. Keep unpublished videos, prompts with private assets and credentials out of PRs or public posts.
 
 ## Ready-to-copy promotion
 
@@ -19,6 +19,10 @@ Use a real rendered result when presenting a feature. The [public observatory de
 **Educator or creator pitch**
 
 > Try one 20-second explanation: show a shadow, record its effect, reveal the answer. GUFLIX gives you the shot structure and local renderer. Your dot can help with the script and, when it has a render computer, the MP4. Start with the science or history playbook. https://github.com/masterkimvn/guflix/blob/main/DOT.md
+
+**Animation showcase pitch**
+
+> Three open-tool animation demos: a 3D guide enters a 2D observatory, a winter history diorama comes to life, and two fictional miniature armies clash. Try the editable 3D scenes, then star GUFLIX and share your own shot. https://github.com/masterkimvn/guflix/blob/main/DEMOS.md
 
 ## Three useful pull request outlines
 
