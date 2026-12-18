@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import {execFileSync,spawnSync} from 'node:child_process'
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {dirname,resolve} from 'node:path'
 
@@ -27,9 +27,34 @@ function fixture(carry) {
       sounds:i===0?[{...cue,bus:'environment'},{bus:'foley',at:24,db:-6,catalog:'bell',carry}]
         :i===2?[{...cue,bus:'foley'}]:[]}
   })
+  if(carry){
+    scenes[0].anchor={source:'test',quote:'Synthetic'}
+    scenes[2].anchor={source:'test',quote:'fixture'}
+  }
   save('draft.json',{title:'Sweep',scenes})
   cli('compile','.')
   cli('bind','.','--approved')
+  if(carry){
+    const single=id=>cli('review','.','--sources','--scene',id).toString()
+    assert.equal(single('start'),'start | test | Synthetic\n')
+    assert.equal(single('receive'),'receive | unanchored\n')
+    assert.equal(single('stop'),'stop | test | fixture\n')
+    const reject=(...args)=>{
+      const result=spawnSync(process.execPath,[resolve('scripts/cli.js'),'scene','review','.',...args],{cwd,encoding:'utf8'})
+      assert.equal(result.status,1)
+      assert.equal(result.stdout,'')
+      assert.doesNotMatch(result.stderr,/Synthetic|fixture/)
+      return result.stderr
+    }
+    reject('--sources','--scene')
+    reject('--sources','--scene','../start')
+    reject('--sources','--scene','stop','--scene','start')
+    reject('--text','--scene','stop')
+    assert.match(reject('--sources','--scene','absent'),/Unknown scene ID/)
+    writeFileSync(cwd+'/note.txt','Synthetic timing changed')
+    assert.match(reject('--sources','--scene','start'),/No exact anchor match.*stop/)
+    writeFileSync(cwd+'/note.txt','Synthetic timing fixture')
+  }
   const schedule=cli('review','.','--sounds').toString().trim().split('\n').slice(1)
   const onward=carry?' -> receive':''
   assert.deepEqual(schedule,[

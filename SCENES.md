@@ -149,6 +149,8 @@ Start from the generated folder or the [worked draft generator](scripts/scenedem
 
 ### Point a claim to a local passage
 
+To limit terminal output to one scene, run `node scripts/cli.js scene review local/harbor --sources --scene count`. Use one exact scene ID after `--sources`. Approval and freshness checks still cover the entire project. A stale scene anywhere blocks output. The selected row may contain sensitive text.
+
 For a bound project, run `node scripts/cli.js scene review local/harbor --sources` in a private terminal. Each row prints the scene ID, source ID and only the anchored passage, or the scene ID and `unanchored`. The command checks approval and the SHA-256 of each UTF-8 byte range before printing. Terminal control characters, bidi controls and line separators appear as �. Keep stdout out of shared logs. This local view leaves the default report and exports unchanged. Read the surrounding context yourself to judge relevance and accuracy.
 
 Both prompt profiles describe optional `anchor` in the instructions while keeping `sceneFields` unchanged. Use one anchor for a factual claim when a unique passage supports it. Omit it for fictional bridges or when only unrelated passages match. Flag unsupported claims for review. For example, if the local note registered as `harbor` contains the exact sentence below, these fields belong alongside the scene's other fields:

@@ -270,7 +270,12 @@ function terminalLine(value){
   return value.replace(/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu,'�')
 }
 
-function sourceText({rows},refs){
+function sourceText({rows},refs,selected){
+  if(selected!==undefined){
+    const key=id(selected)
+    rows=rows.filter(row=>row.scene===key)
+    assert(rows.length===1,'Unknown scene ID')
+  }
   const notes=new Map(refs.map(({id,notes})=>[id,Buffer.from(notes)]))
   return rows.map(({scene,anchor})=>{
     if(anchor.status==='unanchored') return scene+' | unanchored'
@@ -501,8 +506,9 @@ function candidates(data,dimensions){
   })
 }
 try {
-  assert(op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds|--gaps|--sources] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  const singleSource=op==='review' && option==='--sources' && extra.length===2 && extra[0]==='--scene'
+  assert(singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory,extra[0]==='--dimensions'))
@@ -532,7 +538,7 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds' || option==='--gaps' || option==='--sources','Expected review DIR [--text|--pace|--captions|--sounds|--gaps|--sources]')
+          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds' || option==='--gaps' || option==='--sources','Expected review DIR [--text|--pace|--captions|--sounds|--gaps|--sources [--scene ID]]')
           const gaps=option==='--gaps' ? [] : undefined
           const report=review(m,gaps)
           if(option==='--text') console.log(reviewText(report))
@@ -540,7 +546,7 @@ try {
           else if(option==='--captions') console.log(captionText(report))
           else if(option==='--sounds') console.log(soundText(m))
           else if(gaps) console.log(gapText(report,gaps))
-          else if(option==='--sources') console.log(sourceText(report,refs))
+          else if(option==='--sources') console.log(sourceText(report,refs,extra[1]))
           else show(report)
         }else if(op==='render'||op==='still') render(m,process.argv.slice(4),op==='still')
         else throw Error('Unknown scene command')
