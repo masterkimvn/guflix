@@ -313,7 +313,7 @@ function reviewText({fps,rows}){
   return ['Absolute frames at '+fps+' fps [start, end) | Speech and relevance unchecked',...blocks].join('\n\n')
 }
 
-function picture(v,output){
+function picture(v,output,frame=0){
   const size=output.width+':'+output.height
   const contain=v.fit==='contain'
   // Account for source sample aspect in portrait. Keep the original landscape graph.
@@ -324,13 +324,15 @@ function picture(v,output){
   const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
     ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
   return [...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
-       ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1']
+       ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1'+(frame?',trim=start_frame='+frame+',setpts=PTS-STARTPTS':'')]
 }
 
 function render(project,args,still=false) {
-  const {values}=parseArgs({args,options:{portrait:{type:'boolean',multiple:true},scene:{type:'string',multiple:true}}})
+  const options={portrait:{type:'boolean',multiple:true},scene:{type:'string',multiple:true}}
+  if(still) options.frame={type:'string',multiple:true}
+  const {values}=parseArgs({args,options})
   const flag=values.portrait?.length
-  assert((flag??0)<=1 && (values.scene?.length??0)<=1,'Duplicate render option')
+  assert((flag??0)<=1 && (values.scene?.length??0)<=1 && (values.frame?.length??0)<=1,'Duplicate render option')
   const selected=values.scene?.[0]
   const index=selected===undefined ? -1 : project.scenes.findIndex(s=>s.id===selected)
   assert(selected===undefined || index>=0,'Unknown scene ID')
@@ -338,10 +340,15 @@ function render(project,args,still=false) {
     ? {profile:'portrait',width:540,height:960,aspect:'9:16'}
     : {profile:'landscape',width:960,height:540,aspect:'16:9'}
   if(still){
-    assert(index>=0,'Expected still DIR --scene ID [--portrait]')
+    assert(index>=0,'Expected still DIR --scene ID [--frame N] [--portrait]')
+    const scene=project.scenes[index]
+    const raw=values.frame?.[0]??'0'
+    assert(/^(0|[1-9][0-9]*)$/.test(raw),'Expected --frame as a nonnegative decimal integer without leading zeros')
+    const frame=Number(raw)
+    assert(frame<scene.end-scene.start,'Frame outside scene. Last frame: '+(scene.end-scene.start-1))
     review(project)
-    const png=ff(...picture(project.scenes[index].visual,output),'-frames:v','1','-c:v','png','-f','image2pipe','pipe:1')
-    assert(png.length,'No frame at the visual in-point')
+    const png=ff(...picture(scene.visual,output,frame),'-frames:v','1','-c:v','png','-f','image2pipe','pipe:1')
+    assert(png.length,'No source picture for requested frame')
     process.stdout.write(png)
     return
   }
@@ -426,7 +433,7 @@ function candidates(data){
 }
 try {
   assert(op==='render'||op==='still'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions] | still DIR --scene ID [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))

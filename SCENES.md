@@ -55,12 +55,12 @@ Use this read-only view on a bound project instead of `--text`. It uses the same
 
 For example, if one take ends at frame 16 and the next begins at 33 across a cut at 30, review those 17 frames (0.567 s at 30 fps) with sound on. Effects or action can carry the transition. A long interval alone says nothing about silence or whether an edit feels slow. Pauses inside a WAV stay inside its take. The command neither detects speech nor changes timing.
 
-## Inspect the first frame
+## Inspect a scene frame
 
 From the checkout, use a bound project and its scene ID. Pipe the PNG to a viewer such as ffplay if available. For example, check the sample handoff in portrait.
 
 ```sh
-node scripts/cli.js scene still local/line --scene pass --portrait | ffplay -loglevel error -i -
+node scripts/cli.js scene still local/line --scene pass --frame 14 --portrait | ffplay -loglevel error -i -
 ```
 
 The command writes one PNG to stdout and diagnostics to stderr. It creates no files. To keep the image, redirect stdout to a fresh filename with shell overwrite protection, for example in Bash:
@@ -69,7 +69,9 @@ The command writes one PNG to stdout and diagnostics to stderr. It creates no fi
 (set -C && node scripts/cli.js scene still local/line --scene pass > local/pass.png)
 ```
 
-Check the exit status before opening a redirected file. The shell may leave an empty file on failure. The command rechecks the entire approved project as in review, including audio validation. It skips audio mixing and video encoding. It takes the first output frame after the animation in-point (`visual.in` in 30 fps frames), using the render's contain or focal crop at 960×540 or 540×960 with `--portrait`. Color and fine edges may differ after H.264 compression. Inspect faces and lettering yourself. Audition the clip to check later motion and duration.
+Check the exit status before opening a redirected file. The shell may leave an empty file on failure. The command rechecks the entire approved project as in review, including audio validation. It skips audio mixing and video encoding. Omit `--frame` for the first picture, identical to `--frame 0`. Use a decimal integer without signs or leading zeros, from 0 through scene length in frames minus one. A 30-frame scene ends at index 29.
+
+The index counts 30 fps output frames from the scene start after applying the animation in-point (`visual.in` in 30 fps units). It is independent of the film start and source frame rate. Later frames require decoding earlier pictures and can take longer. Static images repeat. An unavailable source frame fails without a PNG. The command samples using the render's contain or focal crop at 960×540 or 540×960 with `--portrait`. Color and fine edges may differ after H.264 compression. Inspect faces and lettering yourself. Audition the clip to check later motion and duration.
 
 ## Audition one scene
 

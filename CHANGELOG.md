@@ -50,3 +50,6 @@ Selected changes by Git commit date. Links identify the implementation, not hist
 | 2026-12-18 | Main · unreleased | Reproduce Two Lights with local illustrations and scratch speech in both orientations. | [3cdf85b](https://github.com/masterkimvn/guflix/commit/3cdf85b8f54623a7642a5322382bc77af4db98c6) |
 | 2026-12-18 | Main · unreleased | Check the Two Lights voice and codecs offline before creating files. | [ae089aa](https://github.com/masterkimvn/guflix/commit/ae089aa86f451145f0c2ce58fd97d28d6eab8e34) |
 | 2026-12-18 | Main · unreleased | Read approved storyboard and audio warnings in the terminal with scene review --text. | [11c96cc](https://github.com/masterkimvn/guflix/commit/11c96ccece80db3485b968cf80b48ac93cb0bdb0) |
+| 2026-12-18 | Main · unreleased | Inspect the first framed picture of an approved scene as PNG. | [ccc32fb](https://github.com/masterkimvn/guflix/commit/ccc32fb03660073a569f15877ca9f034392349f9) |
+| 2026-12-18 | Main · unreleased | Rank gaps between takes and review picture time around each take. | [a25161c](https://github.com/masterkimvn/guflix/commit/a25161c8cbe9e45aaf7b25948cba7c40a951c22f) |
+| 2026-12-18 | Main · unreleased | Review subtitle length and density over rounded SRT display windows. | [ce97e59](https://github.com/masterkimvn/guflix/commit/ce97e596cce5676b60fe09f17233945e2c5d93b6) |

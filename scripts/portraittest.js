@@ -78,9 +78,13 @@ try {
   failStill(/Expected still/)
   failStill(/Unknown scene ID/,'--scene','absent')
   failStill(/Duplicate/,'--scene','crop','--portrait','--portrait')
-  function compare(id,width,height,reference){
+  for(const value of ['-1','1.5','01','1e1','+1',''])
+    failStill(/decimal integer/,'--scene','crop','--frame='+value)
+  failStill(/Last frame: 29/,'--scene','crop','--frame','30')
+  failStill(/Duplicate/,'--scene','crop','--frame','0','--frame','1')
+  function compare(id,width,height,reference,...args){
     const files=readdirSync(cwd)
-    const r=still('--scene',id,...(width<height?['--portrait']:[]))
+    const r=still('--scene',id,...args,...(width<height?['--portrait']:[]))
     assert.equal(r.status,0,r.stderr.toString())
     assert.deepEqual(readdirSync(cwd),files)
     assert.equal(r.stdout.toString('hex',0,8),'89504e470d0a1a0a')
@@ -149,8 +153,8 @@ try {
   assert.deepEqual(renders[0],renders[1])
   writeFileSync(cwd+'/detail.png',read('bars.png'))
   failStill(/Stale media/,'--scene','contain')
-  // The first second is red. The selected second starts blue.
-  ff('-f','lavfi','-i','color=red:s=320x180:r=30:d=2','-vf',"drawbox=color=blue:t=fill:enable='gte(t,1)'",'-c:v','libx264','switch.mp4')
+  // 60 fps input. After the red lead-in, only output frame 14 is yellow and 29 is lime.
+  ff('-f','lavfi','-i','color=red:s=320x180:r=60:d=2','-vf',"drawbox=color=blue:t=fill:enable='gte(n,60)',drawbox=color=yellow:t=fill:enable='between(n,88,89)',drawbox=color=lime:t=fill:enable='gte(n,118)'",'-c:v','libx264','switch.mp4')
   for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)
   Object.assign(scenes[1].visual,{kind:'animation',file:'switch.mp4',in:30})
   scenes[1].line='  🌊 e\u0301  '
@@ -165,6 +169,17 @@ try {
   const blue=ff('-i',preview,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
   assert(blue[2]>220)
   compare('crop',540,960,blue)
+  const first=still('--scene','crop','--portrait')
+  assert.equal(first.status,0)
+  assert.deepEqual(still('--scene','crop','--portrait','--frame','0').stdout,first.stdout)
+  const landscape=JSON.parse(cli('scene','render','.','--scene','crop')).preview
+  for(const [file,w,h] of [[landscape,960,540],[preview,540,960]]){
+    for(const n of [14,29]){
+      const ref=ff('-i',file,'-vf',"select='eq(n,"+n+")'",'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
+      assert(ref[1]>220 && ref[2]<30 && (n===14?ref[0]>220:ref[0]<30))
+      compare('crop',w,h,ref,'--frame',String(n))
+    }
+  }
   writeFileSync(cwd+'/contain.wav',read('crop.wav'))
   reject('crop',/Stale voice/)
   failStill(/Stale voice/,'--scene','crop')
