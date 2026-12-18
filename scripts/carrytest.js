@@ -46,6 +46,9 @@ function fixture(carry) {
       assert.doesNotMatch(result.stderr,/Synthetic|fixture/)
       return result.stderr
     }
+    reject('--check-carry')
+    reject('--sounds','--check-carry','--check-carry')
+    reject('--text','--check-carry')
     reject('--sources','--scene')
     reject('--sources','--scene','../start')
     reject('--sources','--scene','stop','--scene','start')
@@ -66,6 +69,13 @@ function fixture(carry) {
     ]:['receive | no scheduled sounds']),
     'stop | foley | file sweep.wav | local 24 | absolute 84 | authored'
   ])
+  const checked=()=>cli('review','.','--sounds','--check-carry').toString().trim().split('\n').slice(1)
+  const expected=schedule.slice()
+  if(carry){
+    expected[2]+=' | duration remains'
+    expected[3]+=' | duration unchecked'
+  }
+  assert.deepEqual(checked(),expected)
   const full=dirname(JSON.parse(cli('render','.')).film)
   const slice=(audio,start,end)=>audio.subarray(start*4,end*4)
   const env=pcm(full+'/environment.wav'), foley=pcm(full+'/foley.wav'), sweep=pcm('sweep.wav')
@@ -90,6 +100,20 @@ function fixture(carry) {
       assert.equal(a.skipSamples,9600)
       assert.equal(a.sha256,credits(full)[0].sounds[i].sha256)
       assert.match(a.sha256,/^[0-9a-f]{64}$/)
+    }
+    for(const [seconds,status] of [[0.1,'duration exhausted'],[0.2,'boundary uncertain']]){
+      ff('-y','-f','lavfi','-i','sine=r=48000:d='+seconds,'sweep.wav')
+      const stale=spawnSync(process.execPath,[resolve('scripts/cli.js'),'scene','review','.','--sounds','--check-carry'],{cwd,encoding:'utf8'})
+      assert.equal(stale.status,1)
+      assert.match(stale.stderr,/Stale media/)
+      assert.equal(stale.stdout,'')
+      rmSync(cwd+'/takes.json')
+      cli('bind','.','--approved')
+      expected[2]=schedule[2]+' | '+status
+      assert.deepEqual(checked(),expected)
+      assert.deepEqual(cli('review','.','--sounds').toString().trim().split('\n').slice(1),schedule)
+      const dir=dirname(JSON.parse(cli('render','.','--scene','receive')).preview)
+      assert(pcm(dir+'/environment.wav').equals(Buffer.alloc(48000*4)))
     }
   }
   return [pcm(full+'/dialogue.wav'),readFileSync(cwd+'/'+full+'/film.srt')]

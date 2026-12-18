@@ -39,9 +39,12 @@ Use the warnings to choose takes to audition. Deliberate pauses and quiet voices
 
 ```sh
 node scripts/cli.js scene review local/harbor --sounds
+node scripts/cli.js scene review local/harbor --sounds --check-carry
 ```
 
 On a bound project this read-only view checks approvals and lists environment, Foley and music by bus and local WAV name or catalog ID. Local and absolute frames count from zero at the scene and film starts respectively. An arrow marks a cue eligible to continue into the named next scene. The receiving row gives the origin scene, original local start and source samples skipped at 48 kHz.
+
+Add `--check-carry` to compare each incoming offset with the approved local WAV duration reported by ffprobe. A source ending more than 1 ms before the offset shows `duration exhausted`. More than 1 ms left shows `duration remains`. Within ±1 ms the result is `boundary uncertain`, a conservative margin for rounding and resampling. Catalog cues and unavailable durations show `duration unchecked`. This read-only check keeps the schedule intact and cannot tell whether the remaining samples contain audible sound.
 
 In Two Lights the rain starts at frame 210. At frame 270 the next scene starts at local frame zero, skipping 96,000 samples of that rain. This is a schedule only. A source may already have ended or be masked in the mix. Listen across the cut. Dialogue has its own `--pace` view.
 

@@ -243,7 +243,7 @@ function timedCues(m,takes) {
 
 function review(m,gaps) {
   const diagnostics={signals:[],gaps}
-  const {allTakes}=checkApproval(m,diagnostics)
+  const {allTakes,approved}=checkApproval(m,diagnostics)
   const {cues,subtitles}=timedCues(m,allTakes)
   const rows=m.scenes.map((s,i)=>{
     for(const a of s.sounds.filter(a=>a.catalog)){
@@ -263,7 +263,7 @@ function review(m,gaps) {
         ...(evidence && {evidence})}
     }
   })
-  return {fps:m.fps,speechContent:'unchecked',rows}
+  return {report:{fps:m.fps,speechContent:'unchecked',rows},media:approved.media}
 }
 
 function terminalLine(value){
@@ -305,14 +305,22 @@ function gapText({rows},gaps){
     ...lines].map(terminalLine).join('\n')
 }
 
-function soundText(project){
+function carryDuration(cue){
+  if(cue.catalog || !Number.isFinite(cue.seconds)) return 'duration unchecked'
+  const deltaUs=Math.round(cue.seconds*1e6)-Math.round(cue.skipSamples*1e6/48000)
+  if(Math.abs(deltaUs)<=1000) return 'boundary uncertain'
+  return deltaUs<0?'duration exhausted':'duration remains'
+}
+
+function soundText(project,media,checkCarry){
   const lines=['Scheduled sounds only. Audibility unchecked. Frames at '+project.fps+' fps, source offsets at 48000 Hz.']
   for(const [i,scene] of project.scenes.entries()){
-    const cues=scheduledSounds(project,i,project.scenes)
+    const cues=scheduledSounds(project,i,media)
     if(!cues.length) lines.push(scene.id+' | no scheduled sounds')
     for(const cue of cues){
       const origin=cue.fromScene
         ? 'from '+cue.fromScene+' at '+cue.originalAt+', skip '+cue.skipSamples+' samples'
+          +(checkCarry?' | '+carryDuration(cue):'')
         : 'authored'+(cue.carry && project.scenes[i+1]?' -> '+project.scenes[i+1].id:'')
       lines.push([scene.id,cue.bus,cue.catalog?'catalog '+cue.catalog:'file '+cue.file,
         'local '+cue.at,'absolute '+(scene.start+cue.at),origin].join(' | '))
@@ -507,8 +515,9 @@ function candidates(data,dimensions){
 }
 try {
   const singleSource=op==='review' && option==='--sources' && extra.length===2 && extra[0]==='--scene'
-  assert(singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  const checkCarry=op==='review' && option==='--sounds' && extra.length===1 && extra[0]==='--check-carry'
+  assert(checkCarry||singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory,extra[0]==='--dimensions'))
@@ -538,13 +547,13 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds' || option==='--gaps' || option==='--sources','Expected review DIR [--text|--pace|--captions|--sounds|--gaps|--sources [--scene ID]]')
+          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds' || option==='--gaps' || option==='--sources','Expected review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]]')
           const gaps=option==='--gaps' ? [] : undefined
-          const report=review(m,gaps)
+          const {report,media}=review(m,gaps)
           if(option==='--text') console.log(reviewText(report))
           else if(option==='--pace') console.log(paceText(report))
           else if(option==='--captions') console.log(captionText(report))
-          else if(option==='--sounds') console.log(soundText(m))
+          else if(option==='--sounds') console.log(soundText(m,media,checkCarry))
           else if(gaps) console.log(gapText(report,gaps))
           else if(option==='--sources') console.log(sourceText(report,refs,extra[1]))
           else show(report)
