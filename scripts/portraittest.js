@@ -153,6 +153,32 @@ try {
   assert.deepEqual(renders[0],renders[1])
   writeFileSync(cwd+'/detail.png',read('bars.png'))
   failStill(/Stale media/,'--scene','contain')
+  // A display circle stored at half width with 2:1 pixels.
+  ff('-f','lavfi','-i',"nullsrc=s=160x320:r=30:d=2,geq=lum='if(lte(4*(X-80)^2+(Y-160)^2,3600),235,16)':cb=128:cr=128,setsar=2",
+    '-c:v','libx264','circle.mp4')
+  for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)
+  const circles=structuredClone(scenes)
+  for(const s of circles) Object.assign(s.visual,{kind:'animation',file:'circle.mp4',in:15,x:0.5})
+  save('draft.json',{title:'Anamorphic',scenes:circles})
+  cli('scene','compile','.')
+  cli('scene','bind','.','--approved')
+  for(const {id} of scenes) for(const flags of [[],['--portrait']]){
+    const {preview}=JSON.parse(cli('scene','render','.','--scene',id,...flags))
+    const png=still('--scene',id,...flags)
+    assert.equal(png.status,0)
+    writeFileSync(cwd+'/circle.png',png.stdout)
+    const [w,h]=flags.length?[540,960]:[960,540]
+    for(const file of ['circle.png',preview]){
+      const gray=ff('-i',file,'-frames:v','1','-pix_fmt','gray','-f','rawvideo','-')
+      assert.equal(gray.length,w*h)
+      const dx=gray.subarray(w*h/2,w*h/2+w).filter(v=>v>128).length
+      let dy=0
+      for(let y=0;y<h;y++) if(gray[y*w+w/2]>128) dy++
+      console.log('Circle',id,w,h,file,dx,dy)
+      const diameter=(id==='contain'?540:960)*120/320
+      assert(Math.abs(dx-diameter)<5 && Math.abs(dy-diameter)<5)
+    }
+  }
   // 60 fps input. After the red lead-in, only output frame 14 is yellow and 29 is lime.
   ff('-f','lavfi','-i','color=red:s=320x180:r=60:d=2','-vf',"drawbox=color=blue:t=fill:enable='gte(n,60)',drawbox=color=yellow:t=fill:enable='between(n,88,89)',drawbox=color=lime:t=fill:enable='gte(n,118)'",'-c:v','libx264','switch.mp4')
   for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)

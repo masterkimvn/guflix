@@ -379,13 +379,22 @@ function reviewText({fps,rows}){
   return ['Absolute frames at '+fps+' fps [start, end) | Speech and relevance unchecked',...blocks].join('\n\n')
 }
 
+function anamorphicClip(v){
+  if(v.kind!=='animation') return false
+  const sar=execFileSync('ffprobe',['-v','error','-protocol_whitelist','file','-f','mov',
+    '-select_streams','v:0','-show_entries','stream=sample_aspect_ratio','-of','csv=p=0',v.file])
+  const [num,den]=sar.toString().trim().split(':').map(Number)
+  return num>0 && den>0 && num!==den
+}
+
 function picture(v,output,frame=0){
   const size=output.width+':'+output.height
   const contain=v.fit==='contain'
-  // Account for source sample aspect in portrait. Keep the original landscape graph.
+  // Keep legacy landscape rounding unless non-square MP4 pixels need display sizing.
+  const {width:w,height:h}=output
   const limit=contain?'min':'max'
-  const scale=output.profile==='portrait'
-    ? "scale='2*ceil("+limit+"(540,960*dar)/2)':'2*ceil("+limit+"(960,540/dar)/2)'"
+  const scale=output.profile==='portrait' || anamorphicClip(v)
+    ? `scale='2*ceil(${limit}(${w},${h}*dar)/2)':'2*ceil(${limit}(${h},${w}/dar)/2)'`
     : 'scale='+size+':force_original_aspect_ratio='+(contain?'decrease':'increase')+':force_divisible_by=2'
   const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
     ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
