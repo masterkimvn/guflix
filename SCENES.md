@@ -33,6 +33,16 @@ Each review row includes `voiceSignal` for the WAV alone, excluding the scene of
 
 Use the warnings to choose takes to audition. Deliberate pauses and quiet voices can trigger them, while noise or music can hide gaps. They never change approval, timing, subtitles or audio. The existing silent-take gate still applies. `speechContent` stays `unchecked` even with no warnings. Listen for missing or unclear words yourself.
 
+## Review scheduled sounds
+
+```sh
+node scripts/cli.js scene review local/harbor --sounds
+```
+
+On a bound project this read-only view checks approvals and lists environment, Foley and music by bus and local WAV name or catalog ID. Local and absolute frames count from zero at the scene and film starts respectively. An arrow marks a cue eligible to continue into the named next scene. The receiving row gives the origin scene, original local start and source samples skipped at 48 kHz.
+
+In Two Lights the rain starts at frame 210. At frame 270 the next scene starts at local frame zero, skipping 96,000 samples of that rain. This is a schedule only. A source may already have ended or be masked in the mix. Listen across the cut. Dialogue has its own `--pace` view.
+
 ## Review caption density
 
 ```sh

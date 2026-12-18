@@ -263,6 +263,32 @@ function terminalLine(value){
   return value.replace(/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu,'�')
 }
 
+function scheduledSounds(project,index,media){
+  // Carry only authored cues from the immediate predecessor, even in a preview.
+  const previous=project.scenes[index-1]
+  const incoming=previous ? media[index-1].sounds.filter(a=>a.carry).map(a=>({
+    ...a,fromScene:previous.id,originalAt:a.at,at:0,
+    skipSamples:(previous.end-previous.start-a.at)*1600
+  })) : []
+  return [...media[index].sounds,...incoming]
+}
+
+function soundText(project){
+  const lines=['Scheduled sounds only. Audibility unchecked. Frames at '+project.fps+' fps, source offsets at 48000 Hz.']
+  for(const [i,scene] of project.scenes.entries()){
+    const cues=scheduledSounds(project,i,project.scenes)
+    if(!cues.length) lines.push(scene.id+' | no scheduled sounds')
+    for(const cue of cues){
+      const origin=cue.fromScene
+        ? 'from '+cue.fromScene+' at '+cue.originalAt+', skip '+cue.skipSamples+' samples'
+        : 'authored'+(cue.carry && project.scenes[i+1]?' -> '+project.scenes[i+1].id:'')
+      lines.push([scene.id,cue.bus,cue.catalog?'catalog '+cue.catalog:'file '+cue.file,
+        'local '+cue.at,'absolute '+(scene.start+cue.at),origin].join(' | '))
+    }
+  }
+  return lines.map(terminalLine).join('\n')
+}
+
 function captionText({rows}){
   const lines=rows.map(({scene,dialogue,line},i)=>{
     const ms=subtitleMs(dialogue.end)-subtitleMs(dialogue.start)
@@ -390,14 +416,7 @@ function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,na
     const clip=out('video'+i+'.mp4')
     ff(...picture(v,output),'-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p',clip)
     assert(Number(execFileSync('ffprobe',['-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',clip]).toString().split(',')[0])===n,'Short visual '+s.id)
-    // Use authored cues from the full project, never tails inherited by the previous scene.
-    const previousIndex=(index<0?i:index)-1
-    const previous=project.scenes[previousIndex]
-    const incoming=previous ? approved.media[previousIndex].sounds.filter(a=>a.carry).map(a=>({
-      ...a,fromScene:previous.id,originalAt:a.at,at:0,
-      skipSamples:(previous.end-previous.start-a.at)*1600
-    })) : []
-    const sounds=[...mediaRows[i].sounds,...incoming].map(a=>{
+    const sounds=scheduledSounds(project,index<0?i:index,approved.media).map(a=>{
       if(!a.catalog) return a
       const item=catalog.find(x=>x.id===a.catalog)
       assert(mediaCatalog(item)===item.sha256,'Catalog hash mismatch')
@@ -450,7 +469,7 @@ function candidates(data){
 }
 try {
   assert(op==='render'||op==='still'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -476,15 +495,16 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions','Expected review DIR [--text|--pace|--captions]')
+          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds','Expected review DIR [--text|--pace|--captions|--sounds]')
           const report=review(m)
           if(option==='--text') console.log(reviewText(report))
           else if(option==='--pace') console.log(paceText(report))
           else if(option==='--captions') console.log(captionText(report))
+          else if(option==='--sounds') console.log(soundText(m))
           else show(report)
         }else if(op==='render'||op==='still') render(m,process.argv.slice(4),op==='still')
         else throw Error('Unknown scene command')
       }
     }
   }
-}catch(e){console.error(op==='review' && ['--text','--pace','--captions'].includes(option)?terminalLine(e.message):e.message);process.exitCode=1}
+}catch(e){console.error(op==='review' && ['--text','--pace','--captions','--sounds'].includes(option)?terminalLine(e.message):e.message);process.exitCode=1}

@@ -30,6 +30,17 @@ function fixture(carry) {
   save('draft.json',{title:'Sweep',scenes})
   cli('compile','.')
   cli('bind','.','--approved')
+  const schedule=cli('review','.','--sounds').toString().trim().split('\n').slice(1)
+  const onward=carry?' -> receive':''
+  assert.deepEqual(schedule,[
+    'start | environment | file sweep.wav | local 24 | absolute 24 | authored'+onward,
+    'start | foley | catalog bell | local 24 | absolute 24 | authored'+onward,
+    ...(carry?[
+      'receive | environment | file sweep.wav | local 0 | absolute 30 | from start at 24, skip 9600 samples',
+      'receive | foley | catalog bell | local 0 | absolute 30 | from start at 24, skip 9600 samples'
+    ]:['receive | no scheduled sounds']),
+    'stop | foley | file sweep.wav | local 24 | absolute 84 | authored'
+  ])
   const full=dirname(JSON.parse(cli('render','.')).film)
   const slice=(audio,start,end)=>audio.subarray(start*4,end*4)
   const env=pcm(full+'/environment.wav'), foley=pcm(full+'/foley.wav'), sweep=pcm('sweep.wav')
