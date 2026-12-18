@@ -40,6 +40,8 @@ try {
   reject('absent',/Unknown scene ID/)
   const before=readdirSync(cwd)
   const sheet=JSON.parse(cli('scene','review','.'))
+  const captions=cli('scene','review','.','--captions').trim().split('\n')
+  assert.equal(captions[1],'1 contain | 00:00:00,100 --> 00:00:00,533 | 433 ms | 7 code points | 16.17 CPS')
   const pace=cli('scene','review','.','--pace')
   assert(sheet.rows.every(r=>r.voiceSignal.activeFraction===1))
   assert.ok(pace.includes('contain | Before 3 frames (0.100 s) | After 14 frames (0.467 s)'))
@@ -104,6 +106,7 @@ try {
     for(const [i,{dialogue,line}] of sheet.rows.entries()){
       const cue=timeline.cues[i]
       assert.deepEqual([cue.start,cue.end],[dialogue.start,dialogue.end])
+      assert.ok(captions[i+1].includes(blocks[i].split('\n')[1]))
       assert.equal(blocks[i],[i+1,dialogue.srt,line].join('\n'))
     }
     const qa=JSON.parse(cli('qa',film,'--aspect',aspect,'--duration','2','--frames','60','--voice',dir+'dialogue.wav'))
@@ -150,10 +153,15 @@ try {
   ff('-f','lavfi','-i','color=red:s=320x180:r=30:d=2','-vf',"drawbox=color=blue:t=fill:enable='gte(t,1)'",'-c:v','libx264','switch.mp4')
   for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)
   Object.assign(scenes[1].visual,{kind:'animation',file:'switch.mp4',in:30})
+  scenes[1].line='  🌊 e\u0301  '
+  ff('-y','-f','lavfi','-i','sine=d=0.03','crop.wav')
   save('draft.json',{title:'Switch',scenes})
   cli('scene','compile','.')
   cli('scene','bind','.','--approved')
   const {preview}=JSON.parse(cli('scene','render','.','--scene','crop','--portrait'))
+  const short=cli('scene','review','.','--captions')
+  assert.ok(short.includes('2 crop | 00:00:01,100 --> 00:00:01,133 | 33 ms | 4 code points | 121.21 CPS | dense'))
+  assert.equal(read(preview.replace('.mp4','.srt')).toString().trim(),'1\n00:00:00,100 --> 00:00:00,133\n🌊 e\u0301')
   const blue=ff('-i',preview,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
   assert(blue[2]>220)
   compare('crop',540,960,blue)

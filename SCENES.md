@@ -33,6 +33,18 @@ Each review row includes `voiceSignal` for the WAV alone, excluding the scene of
 
 Use the warnings to choose takes to audition. Deliberate pauses and quiet voices can trigger them, while noise or music can hide gaps. They never change approval, timing, subtitles or audio. The existing silent-take gate still applies. `speechContent` stays `unchecked` even with no warnings. Listen for missing or unclear words yourself.
 
+## Review caption density
+
+```sh
+node scripts/cli.js scene review local/harbor --captions
+```
+
+On a bound project this read-only view lists full-film SRT windows. It counts Unicode code points after trimming outer whitespace, including internal spaces and punctuation. Combining marks count separately. CPS divides this count by displayed seconds, using the difference between the two frame-derived timestamps rounded individually to milliseconds. Zero-frame cues already fail cue validation.
+
+The local prompts `long` (over 80 code points) and `dense` (over 20 CPS before rounding) help prioritize inspection. Neither enforces a platform rule or changes an export. A long cue can wrap even at low CPS. The report cannot measure actual wrapping, intelligibility or word alignment.
+
+For a manual portrait check, open the 540×960 film in a player on the target phone, load its matching film.srt as external subtitles and disable other subtitle tracks. At normal speed, watch flagged cues with sound on. Check line breaks, clipped text, covered action and whether each cue arrives and clears with the spoken phrase. Record the player, text size and problem timecodes. Phones were not tested in the CLI checks.
+
 ## Review pacing across cuts
 
 ```sh

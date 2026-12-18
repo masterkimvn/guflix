@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { validateCues } from './cuetiming.js'
+import { subtitleMs,validateCues } from './cuetiming.js'
 import { demo } from './scenedemo.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -263,6 +263,22 @@ function terminalLine(value){
   return value.replace(/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu,'�')
 }
 
+function captionText({rows}){
+  const lines=rows.map(({scene,dialogue,line},i)=>{
+    const ms=subtitleMs(dialogue.end)-subtitleMs(dialogue.start)
+    const count=Array.from(line.trim()).length
+    const flags=[]
+    if(count>80) flags.push('long')
+    if(count*1000>20*ms) flags.push('dense')
+    return [
+      (i+1)+' '+scene,dialogue.srt,ms+' ms',count+' code points',
+      (count*1000/ms).toFixed(2)+' CPS',...flags
+    ].join(' | ')
+  })
+  return ['Sidecar review only. Long >80 code points. Dense >20 code points per second (CPS).',
+    ...lines].map(terminalLine).join('\n')
+}
+
 function paceText({fps,rows}){
   const duration=frames=>frames+' frames ('+(frames/fps).toFixed(3)+' s)'
   const scenes=rows.map(({scene,shot,dialogue})=>
@@ -410,7 +426,7 @@ function candidates(data){
 }
 try {
   assert(op==='render'||op==='still'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace] | still DIR --scene ID [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions] | still DIR --scene ID [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -436,14 +452,15 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined || option==='--text' || option==='--pace','Expected review DIR [--text|--pace]')
+          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions','Expected review DIR [--text|--pace|--captions]')
           const report=review(m)
           if(option==='--text') console.log(reviewText(report))
           else if(option==='--pace') console.log(paceText(report))
+          else if(option==='--captions') console.log(captionText(report))
           else show(report)
         }else if(op==='render'||op==='still') render(m,process.argv.slice(4),op==='still')
         else throw Error('Unknown scene command')
       }
     }
   }
-}catch(e){console.error(op==='review' && (option==='--text'||option==='--pace')?terminalLine(e.message):e.message);process.exitCode=1}
+}catch(e){console.error(op==='review' && ['--text','--pace','--captions'].includes(option)?terminalLine(e.message):e.message);process.exitCode=1}

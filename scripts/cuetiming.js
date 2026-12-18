@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict'
+export const subtitleMs = frame => Math.round(frame * 1000 / 30)
+
 function timestamp(frame) {
-  const ms = Math.round(frame * 1000 / 30)
+  const ms = subtitleMs(frame)
   const pad = (n, digits = 2) => String(n).padStart(digits, '0')
   return [Math.floor(ms / 3600000), Math.floor(ms / 60000) % 60, Math.floor(ms / 1000) % 60]
     .map(n => pad(n)).join(':') + ',' + pad(ms % 1000, 3)

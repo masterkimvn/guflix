@@ -169,6 +169,7 @@ try {
     assert.match(run(false,'review','.'),/Stale voice/)
     assert.match(run(false,'review','.','--text'),/Stale voice/)
     assert.match(run(false,'review','.','--pace'),/Stale voice/)
+    assert.match(run(false,'review','.','--captions'),/Stale voice/)
     scene.line='A different line.'
     saveDraft()
     assert.match(run(false,'render','.'),/Stale manifest/)
