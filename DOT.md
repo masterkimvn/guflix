@@ -6,6 +6,8 @@ GUFLIX is free, MIT-licensed software. It has no GUFLIX subscription, paid API r
 
 Start with the [complete AI agent playbook](AGENT_PLAYBOOK.md) for production routes, asset search, and review gates.
 
+For narrated scenes, run the [main checkout check](README.md#new-on-main--not-in-stable-100) first. Follow [the scene workflow](SCENES.md) to draft from local notes. Review claims, media rights, photo relevance and voice takes before binding. Preview one approved scene with sound before rendering the film.
+
 ## Copy this into your dot chat
 
 ```text

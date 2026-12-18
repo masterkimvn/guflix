@@ -1,5 +1,12 @@
 # GUFLIX changelog
 
+## Unreleased
+
+- **Plan and time narration.** Use the [production skills](docs/skills/README.md) to draft from local notes. Validate spoken cues against scene bounds and export SRT with [cues](REVIEW.md).
+- **Select and credit media.** Filter assets and sounds by license, request Commons candidates explicitly and review photo relevance separately from rights.
+- **Assemble and audition.** [Bind approved WAVs](SCENES.md), mix separate stems and carry environment or Foley across one cut. Preview one scene or render the film in landscape or portrait.
+- **Review the result.** Compare the lantern handoff from two cameras. Use [qa](REVIEW.md) to check decoded frames, aspect, duration and audio signal. Listen separately for missing words.
+
 ## 1.0.0
 
 First stable distribution of the local video toolkit by GUSHORT.

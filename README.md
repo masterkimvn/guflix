@@ -10,6 +10,19 @@
 
 **[GUFLIX 1.0.0 distribution](RELEASE.md) · [Changelog](CHANGELOG.md)**
 
+### New on main / not in stable 1.0.0
+
+For `scene`, `cues` and `qa`, use the source checkout below. Both builds report `1.0.0`. With Node.js 22+ and a POSIX shell, check for the specific render options before running the [scene walkthrough](SCENES.md).
+
+```sh
+git clone --branch main https://github.com/masterkimvn/guflix.git guflix-main
+cd guflix-main
+help_text=$(node scripts/cli.js scene help) &&
+  printf '%s\n' "$help_text" | grep -F -- 'render DIR [--scene ID] [--portrait]'
+```
+
+If the check fails or prints no matching line, verify your checkout. The walkthrough assembles an existing 3D clip with narration. Creating 3D animation is a [separate workflow](DEMOS.md). The demo requires a manually supplied Earthrise photo, ffprobe and FFmpeg with libx264 and Flite voices awb and slt.
+
 ### Prompt → brief → MP4
 
 Copy this into your dot chat:
