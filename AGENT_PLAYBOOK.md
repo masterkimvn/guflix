@@ -21,7 +21,7 @@ Kinds: **profile, layout, model, map, sound, sound-scene**. JSON output returns 
 | Task | Route |
 | --- | --- |
 | Evidence-based vertical explainer | Choose a profile, verify the source, draft a local brief. |
-| Character-led animated story | Write scene beats and a silent animatic. Build original acting, camera and timing in the custom animator; reuse only cleared art and sound. Do not present motion templates as rigged character performances. |
+| Character-led animated story | For narration, time each action to a voice beat. For motion alone, start with a silent animatic. Build original acting, camera and timing in the custom animator; reuse only cleared art and sound. Do not present motion templates as rigged character performances. |
 | Historical or scientific material | Preserve evidence and provenance. Label reconstruction, symbolic diagrams and fictional action explicitly. |
 | Develop a tool, test or new reusable asset | Follow [DEVELOPING.md](DEVELOPING.md), produce a minimal patch and test it end-to-end. |
 
@@ -30,7 +30,7 @@ Kinds: **profile, layout, model, map, sound, sound-scene**. JSON output returns 
 1. Capture audience, language, duration, aspect ratio, goal and requested output. Use the user's known choices instead of repeating questions. Establish what visibly happens in the first seconds. Draft three beats: start, turning point, payoff.
 2. Specify each shot's action, camera, character/prop(s), exact asset IDs and rights, duration, sound cues and visible contact frame. Is the sound heard in the world, a transition accent, or an ambience bed? No single loud effect on every cut.
 3. Write working files below `local/`. Save a shot list and source sheet. For educational profiles run `npm run studio -- profiles plan PROFILE` and `npm run studio -- profiles draft PROFILE CHOSEN-NAME`. Output brief is illustrative; replace sample language before presenting it as real.
-4. Render and review one key scene first. Test with sound off for action clarity, then listen without music for cue timing. For dialogue, finalize the recorded line first, map mouth poses from it, and review the actual animation rather than inferring sync from caption times.
+4. Use the [production skills](docs/skills/README.md) to review one key scene first. For speech, listen to the dry take against picture before music, then mute for action clarity. A scratch read can guide blocking. Finalize the recording before mapping mouth poses and check the performance by ear and eye. For motion-only work, review silently first and add effects only if requested.
 5. Validate artifacts, summarize what ran, and distinguish a script from a brief, a preview from a final, and a tracked manifest from downloaded/verified assets. If the computer is missing, deliver the script, shots, cues, and handoff commands; don't claim an export. Do not publicly post unless requested.
 
 ## Copy into an agent

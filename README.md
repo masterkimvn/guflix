@@ -42,6 +42,10 @@ Give your dot [this repo](https://github.com/masterkimvn/guflix) and one idea. A
 
 GUFLIX renders vertical motion-layout videos locally. Optional 3D models can become illustrated stills in the cut; a fully animated 3D film needs a separate rig and render workflow. Access and limits for your dot and its computer are separate.
 
+## Video production skills
+
+[Choose a practical skill](docs/skills/README.md) for storyboarding, hand contact, camera moves, asset research, sound or phone review. Try the six-second ferry exercise with a silent preview or your own scratch narration.
+
 ## Quick start
 
 Use Linux with Node 24, npm, Chromium, FFmpeg 7 with ffprobe and H.264/AAC support, and a system font such as Liberation Sans. Rendering uses two CPU workers. No discrete GPU or paid service is required.

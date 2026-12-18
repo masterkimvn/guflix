@@ -1,0 +1,25 @@
+{
+  "title": "The last ferry",
+  "demo": true,
+  "date": "FICTIONAL DEMO",
+  "scenes": [
+    {
+      "layout": "map",
+      "frames": 90,
+      "question": "Where did the courier run?",
+      "left": "Market",
+      "right": "Pier",
+      "answer": "From market to pier",
+      "source": "Fictional route"
+    },
+    {
+      "layout": "timeline",
+      "frames": 90,
+      "question": "Did she catch the ferry?",
+      "left": "Ferry 6:00",
+      "right": "Courier 6:01",
+      "answer": "She missed it by a minute",
+      "source": "Fictional timetable"
+    }
+  ]
+}

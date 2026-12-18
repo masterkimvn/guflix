@@ -1,0 +1,21 @@
+{
+  "fps": 30,
+  "cues": [
+    {
+      "layout": "map",
+      "start": 0,
+      "end": 90,
+      "line": "She ran from the market to the pier.",
+      "picture": "Trace the route from lower left to upper right.",
+      "sound": "Dry voice only. Let the final word land before the cut."
+    },
+    {
+      "layout": "timeline",
+      "start": 90,
+      "end": 180,
+      "line": "The ferry left a minute before she arrived.",
+      "picture": "Reveal the ferry time first, then the courier's arrival below it.",
+      "sound": "Dry voice only. Hold the comparison through the tail."
+    }
+  ]
+}
