@@ -33,6 +33,22 @@ Each review row includes `voiceSignal` for the WAV alone, excluding the scene of
 
 Use the warnings to choose takes to audition. Deliberate pauses and quiet voices can trigger them, while noise or music can hide gaps. They never change approval, timing, subtitles or audio. The existing silent-take gate still applies. `speechContent` stays `unchecked` even with no warnings. Listen for missing or unclear words yourself.
 
+## Inspect the first frame
+
+From the checkout, use a bound project and its scene ID. Pipe the PNG to a viewer such as ffplay if available. For example, check the sample handoff in portrait.
+
+```sh
+node scripts/cli.js scene still local/line --scene pass --portrait | ffplay -loglevel error -i -
+```
+
+The command writes one PNG to stdout and diagnostics to stderr. It creates no files. To keep the image, redirect stdout to a fresh filename with shell overwrite protection, for example in Bash:
+
+```sh
+(set -C && node scripts/cli.js scene still local/line --scene pass > local/pass.png)
+```
+
+Check the exit status before opening a redirected file. The shell may leave an empty file on failure. The command rechecks the entire approved project as in review, including audio validation. It skips audio mixing and video encoding. It takes the first output frame after the animation in-point (`visual.in` in 30 fps frames), using the render's contain or focal crop at 960×540 or 540×960 with `--portrait`. Color and fine edges may differ after H.264 compression. Inspect faces and lettering yourself. Audition the clip to check later motion and duration.
+
 ## Audition one scene
 
 After binding, select a scene ID from the manifest. For example, review the lantern handoff in the sample project:

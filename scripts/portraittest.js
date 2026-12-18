@@ -59,6 +59,33 @@ try {
       [s.id,s.line,s.claim,s.character,s.refs,s.visual.file,'illustrative'])
     assert.deepEqual([r.dialogue.start,r.dialogue.end],i?[33,45]:[3,16])
   }
+  const still=(...args)=>spawnSync(process.execPath,[resolve('scripts/cli.js'),'scene','still','.',...args],{cwd,maxBuffer:4000000})
+  const failStill=(why,...args)=>{
+    const r=still(...args)
+    assert.equal(r.status,1)
+    assert.equal(r.stdout.length,0)
+    assert.match(r.stderr.toString(),why)
+  }
+  failStill(/Expected still/)
+  failStill(/Unknown scene ID/,'--scene','absent')
+  failStill(/Duplicate/,'--scene','crop','--portrait','--portrait')
+  function compare(id,width,height,reference){
+    const files=readdirSync(cwd)
+    const r=still('--scene',id,...(width<height?['--portrait']:[]))
+    assert.equal(r.status,0,r.stderr.toString())
+    assert.deepEqual(readdirSync(cwd),files)
+    assert.equal(r.stdout.toString('hex',0,8),'89504e470d0a1a0a')
+    assert.deepEqual([r.stdout.readUInt32BE(16),r.stdout.readUInt32BE(20)],[width,height])
+    const rgb=execFileSync('ffmpeg',['-v','error','-i','pipe:0','-pix_fmt','rgb24','-f','rawvideo','-'],{input:r.stdout,maxBuffer:2000000})
+    assert.equal(rgb.length,reference.length)
+    const mae=rgb.reduce((sum,x,i)=>sum+Math.abs(x-reference[i]),0)/rgb.length
+    console.log('Still',id,width,height,'mean absolute RGB error',mae)
+    assert(mae<5)
+    for(const x of [20,width-20]) for(const y of [20,height/2,height-20]){
+      const start=3*(y*width+x)
+      for(let i=start;i<start+3;i++) assert(Math.abs(rgb[i]-reference[i])<12)
+    }
+  }
   const renders=[]
   for(const [profile,width,height,aspect] of [['landscape',960,540,'16:9'],['portrait',540,960,'9:16']]){
     const {film,output}=JSON.parse(cli('scene','render','.',...(profile==='portrait'?['--portrait']:[])))
@@ -75,6 +102,8 @@ try {
     const qa=JSON.parse(cli('qa',film,'--aspect',aspect,'--duration','2','--frames','60','--voice',dir+'dialogue.wav'))
     assert.deepEqual([qa.width,qa.height,qa.fps],[width,height,30])
     const frame=t=>ff('-ss',t,'-i',film,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
+    compare('contain',width,height,frame('0'))
+    compare('crop',width,height,frame('1'))
     const first=frame('0.5'), second=frame('1.5')
     const rgb=(buf,x,y)=>[...buf.subarray(3*(y*width+x),3*(y*width+x)+3)]
     assert(rgb(first,20,height/2)[0]>220 && rgb(first,width-20,height/2)[2]>220)
@@ -108,7 +137,21 @@ try {
     console.log(profile,width,height,qa.frames,qa.seconds)
   }
   assert.deepEqual(renders[0],renders[1])
+  writeFileSync(cwd+'/detail.png',read('bars.png'))
+  failStill(/Stale media/,'--scene','contain')
+  // The first second is red. The selected second starts blue.
+  ff('-f','lavfi','-i','color=red:s=320x180:r=30:d=2','-vf',"drawbox=color=blue:t=fill:enable='gte(t,1)'",'-c:v','libx264','switch.mp4')
+  for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)
+  Object.assign(scenes[1].visual,{kind:'animation',file:'switch.mp4',in:30})
+  save('draft.json',{title:'Switch',scenes})
+  cli('scene','compile','.')
+  cli('scene','bind','.','--approved')
+  const {preview}=JSON.parse(cli('scene','render','.','--scene','crop','--portrait'))
+  const blue=ff('-i',preview,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
+  assert(blue[2]>220)
+  compare('crop',540,960,blue)
   writeFileSync(cwd+'/contain.wav',read('crop.wav'))
   reject('crop',/Stale voice/)
+  failStill(/Stale voice/,'--scene','crop')
   console.log('Framing, decoded audio, cues and SRT passed')
 } finally {rmSync(cwd,{recursive:true,force:true})}

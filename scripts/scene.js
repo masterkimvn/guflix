@@ -279,7 +279,21 @@ function reviewText({fps,rows}){
   return ['Absolute frames at '+fps+' fps [start, end) | Speech and relevance unchecked',...blocks].join('\n\n')
 }
 
-function render(project,args) {
+function picture(v,output){
+  const size=output.width+':'+output.height
+  const contain=v.fit==='contain'
+  // Account for source sample aspect in portrait. Keep the original landscape graph.
+  const limit=contain?'min':'max'
+  const scale=output.profile==='portrait'
+    ? "scale='2*ceil("+limit+"(540,960*dar)/2)':'2*ceil("+limit+"(960,540/dar)/2)'"
+    : 'scale='+size+':force_original_aspect_ratio='+(contain?'decrease':'increase')+':force_divisible_by=2'
+  const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
+    ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
+  return [...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
+       ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1']
+}
+
+function render(project,args,still=false) {
   const {values}=parseArgs({args,options:{portrait:{type:'boolean',multiple:true},scene:{type:'string',multiple:true}}})
   const flag=values.portrait?.length
   assert((flag??0)<=1 && (values.scene?.length??0)<=1,'Duplicate render option')
@@ -289,6 +303,14 @@ function render(project,args) {
   const output=flag
     ? {profile:'portrait',width:540,height:960,aspect:'9:16'}
     : {profile:'landscape',width:960,height:540,aspect:'16:9'}
+  if(still){
+    assert(index>=0,'Expected still DIR --scene ID [--portrait]')
+    review(project)
+    const png=ff(...picture(project.scenes[index].visual,output),'-frames:v','1','-c:v','png','-f','image2pipe','pipe:1')
+    assert(png.length,'No frame at the visual in-point')
+    process.stdout.write(png)
+    return
+  }
   const {allTakes,approved}=checkApproval(project)
   // Select only after the full project's approval and hashes have been checked.
   const one=rows=>index<0?rows:[rows[index]]
@@ -307,18 +329,8 @@ function render(project,args) {
   for(const [i,s] of m.scenes.entries()){
     const v=s.visual, n=s.end-s.start, duration=n/30
     const sha256=mediaRows[i].visual.sha256
-    const size=output.width+':'+output.height
-    const contain=v.fit==='contain'
-    // Account for source sample aspect in portrait. Keep the original landscape graph.
-    const limit=contain?'min':'max'
-    const scale=flag
-      ? "scale='2*ceil("+limit+"(540,960*dar)/2)':'2*ceil("+limit+"(960,540/dar)/2)'"
-      : 'scale='+size+':force_original_aspect_ratio='+(contain?'decrease':'increase')+':force_divisible_by=2'
-    const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
-      ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
     const clip=out('video'+i+'.mp4')
-    ff(...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
-       ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1','-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p',clip)
+    ff(...picture(v,output),'-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p',clip)
     assert(Number(execFileSync('ffprobe',['-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',clip]).toString().split(',')[0])===n,'Short visual '+s.id)
     // Use authored cues from the full project, never tails inherited by the previous scene.
     const previousIndex=(index<0?i:index)-1
@@ -379,8 +391,8 @@ function candidates(data){
   })
 }
 try {
-  assert(op==='render'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  assert(op==='render'||op==='still'||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text] | still DIR --scene ID [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -410,7 +422,7 @@ try {
           const report=review(m)
           if(option==='--text') console.log(reviewText(report))
           else show(report)
-        }else if(op==='render') render(m,process.argv.slice(4))
+        }else if(op==='render'||op==='still') render(m,process.argv.slice(4),op==='still')
         else throw Error('Unknown scene command')
       }
     }
