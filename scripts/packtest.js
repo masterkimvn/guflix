@@ -7,11 +7,19 @@ import {resolve} from 'node:path'
 import {createRequire} from 'node:module'
 
 const version=createRequire(import.meta.url)('../package.json').version
+const media=process.argv.length===4 && process.argv[3]==='--media'
+assert(process.argv.length===3 || media,'Use packtest.js PATH_TO_TGZ [--media]')
 const archive=resolve(process.argv[2])
 assert(archive.endsWith('.tgz') && statSync(archive).isFile())
 const cwd=mkdtempSync(resolve(tmpdir(),'guflix-install-'))
 try{
-  const run=(bin,...args)=>execFileSync(bin,args,{cwd,encoding:'utf8'}).trim()
+  const env={...process.env}
+  if(media){
+    // Isolate the temporary consumer repo from the caller's Git directory and hooks.
+    for(const key of Object.keys(env)) if(key.startsWith('GIT_')) delete env[key]
+    Object.assign(env,{GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1'})
+  }
+  const run=(bin,...args)=>execFileSync(bin,args,{cwd,env,encoding:'utf8'}).trim()
   run('npm','install','--ignore-scripts','--no-audit','--no-fund','--prefix',cwd,archive)
   const cli=(...args)=>run(resolve(cwd,'node_modules/.bin/guflix'),...args)
   assert.equal(cli('--version'),version)
@@ -21,4 +29,20 @@ try{
   cli('init','film')
   assert.equal(run(process.execPath,'film/scripts/cli.js','--version'),version)
   console.log('Installed CLI, scene help, searches and init passed',version)
+  if(media){
+    run('git','init','--quiet','--template=')
+    run('git','-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','--allow-empty','-m','Consumer')
+    assert.match(run('git','--no-lazy-fetch','rev-parse','HEAD'),/^[0-9a-f]{40}$/)
+    const harbor='node_modules/@masterkimvn/guflix/scripts/harbor.js'
+    const project='local/harbor'
+    run(process.execPath,harbor,'prepare',project)
+    const receipt=JSON.parse(run(process.execPath,harbor,'build',project,'--approved','--json'))
+    assert.deepEqual(receipt.git,{revision:null,trackedChanges:null})
+    assert.deepEqual(receipt.outputs,[
+      {aspect:'16:9',width:960,height:540,frames:810,seconds:27,fps:30},
+      {aspect:'9:16',width:540,height:960,frames:810,seconds:27,fps:30}
+    ])
+    assert.match(cli('scene','review',project,'--sounds','--check-carry'),/skip 96000 samples .*duration unchecked/)
+    console.log('Installed Two Lights passed both formats without consumer revision',receipt.outputs)
+  }
 }finally{rmSync(cwd,{recursive:true,force:true})}
