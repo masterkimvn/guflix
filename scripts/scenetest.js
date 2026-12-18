@@ -19,7 +19,8 @@ try {
   save('sources.json',[{id:'earthrise',file:'source.md',url:'https://www.nasa.gov/'},
     {id:'other',file:'other.txt',url:'https://www.nasa.gov/other'}])
   save('voices.json',{maker:{engine:'fixture',model:'test',preset:'default',provenance:'synthetic',approved:true}})
-  const note='Bến tàu 🌊\nA red ferry arrived. A red ferry left.'
+  const excerpt='Phà đỏ ⛴ đã đến. \u001b[31m\u202e'
+  const note='Bến tàu 🌊\n'+excerpt+' A red ferry arrived. A red ferry left.'
   writeFileSync(cwd+'/source.md',note)
   writeFileSync(cwd+'/other.txt','An unrelated ferry.')
   for(const [source,quote,error] of [
@@ -107,6 +108,7 @@ try {
     const status=()=>JSON.parse(run(true,'review','.')).rows[0].visual.status
     assert.equal(status(),'manual-review-recorded')
     assert.equal(JSON.parse(run(true,'review','.')).rows[0].anchor.status,'unanchored')
+    assert.equal(run(true,'review','.','--sources').trim(),'earth | unanchored')
     // Reproduce previously accepted metadata in all three records.
     const manifest=read('manifest.json'), bound=read('takes.json')
     function setEvidence(value){
@@ -173,11 +175,14 @@ try {
       saveDraft()
       run(true,'compile','.')
     }
-    scene.anchor={source:'earthrise',quote:'A red ferry arrived.'}
+    scene.anchor={source:'earthrise',quote:excerpt}
     recompile()
     assert.match(run(false,'review','.'),/Stale media/)
     rmSync(cwd+'/takes.json')
     run(true,'bind','.','--approved')
+    const display=run(true,'review','.','--sources')
+    assert.equal(display.trim(),'earth | earthrise | Phà đỏ ⛴ đã đến. �[31m�')
+    assert(!run(true,'review','.','--text').includes('Phà đỏ'))
     const located=row().anchor
     assert.equal(located.source,'earthrise')
     assert.equal(located.status,'located')
@@ -186,7 +191,9 @@ try {
     assert(!JSON.stringify(row()).includes(scene.anchor.quote))
     writeFileSync(cwd+'/source.md','A blue ferry arrived.')
     assert.match(run(false,'review','.'),/No exact/)
+    assert.match(run(false,'review','.','--sources'),/No exact/)
     writeFileSync(cwd+'/source.md',note+' More context.')
+    assert.match(run(false,'review','.','--sources'),/Stale manifest/)
     assert.match(run(false,'review','.'),/Stale manifest/)
     recompile()
     assert.match(run(false,'review','.'),/Stale media/)

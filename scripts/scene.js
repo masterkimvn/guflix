@@ -92,8 +92,8 @@ function locateAnchor(scene,sources) {
   return {source,startByte,endByte:startByte+Buffer.byteLength(quote),sha256:hash(quote)}
 }
 
-function compile() {
-  const refs=sources(), draft=json('draft.json'), profiles=json('voices.json')
+function compile(refs) {
+  const draft=json('draft.json'), profiles=json('voices.json')
   shape(draft,'title scenes')
   text(draft.title)
   assert(Array.isArray(draft.scenes) && draft.scenes.length && draft.scenes.length<=120)
@@ -268,6 +268,17 @@ function review(m,gaps) {
 
 function terminalLine(value){
   return value.replace(/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu,'�')
+}
+
+function sourceText({rows},refs){
+  const notes=new Map(refs.map(({id,notes})=>[id,Buffer.from(notes)]))
+  return rows.map(({scene,anchor})=>{
+    if(anchor.status==='unanchored') return scene+' | unanchored'
+    const {source,startByte,endByte,sha256}=anchor
+    const excerpt=notes.get(source).subarray(startByte,endByte)
+    assert(excerpt.length===endByte-startByte && hash(excerpt)===sha256,'Anchor mismatch in '+scene)
+    return scene+' | '+source+' | '+excerpt.toString('utf8')
+  }).map(terminalLine).join('\n')
 }
 
 function scheduledSounds(project,index,media){
@@ -491,7 +502,7 @@ function candidates(data,dimensions){
 }
 try {
   assert(op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds|--gaps] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds|--gaps|--sources] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory,extra[0]==='--dimensions'))
@@ -510,7 +521,8 @@ try {
     process.chdir(directory)
     if(op==='prompt') show(prompt(option))
     else{
-      const m=compile()
+      const refs=sources()
+      const m=compile(refs)
       if(op==='compile'){
         save('manifest.json',m)
         show(m.scenes.map(s=>({scene:s.id,query:s.query,illustration:s.illustration})))
@@ -520,7 +532,7 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds' || option==='--gaps','Expected review DIR [--text|--pace|--captions|--sounds|--gaps]')
+          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds' || option==='--gaps' || option==='--sources','Expected review DIR [--text|--pace|--captions|--sounds|--gaps|--sources]')
           const gaps=option==='--gaps' ? [] : undefined
           const report=review(m,gaps)
           if(option==='--text') console.log(reviewText(report))
@@ -528,10 +540,11 @@ try {
           else if(option==='--captions') console.log(captionText(report))
           else if(option==='--sounds') console.log(soundText(m))
           else if(gaps) console.log(gapText(report,gaps))
+          else if(option==='--sources') console.log(sourceText(report,refs))
           else show(report)
         }else if(op==='render'||op==='still') render(m,process.argv.slice(4),op==='still')
         else throw Error('Unknown scene command')
       }
     }
   }
-}catch(e){console.error(op==='review' && ['--text','--pace','--captions','--sounds','--gaps'].includes(option)?terminalLine(e.message):e.message);process.exitCode=1}
+}catch(e){console.error(op==='review' && ['--text','--pace','--captions','--sounds','--gaps','--sources'].includes(option)?terminalLine(e.message):e.message);process.exitCode=1}
