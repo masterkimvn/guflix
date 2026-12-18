@@ -27,3 +27,13 @@ Keep one record per item under `local/`. Include shot, asset ID or source URL, o
 - [ ] Facts have separate dated citations. An illustrative poster is never called live footage.
 
 See [Creative Commons attribution practices](https://wiki.creativecommons.org/wiki/Recommended_practices_for_attribution).
+
+## Source a scene visual
+
+Use the [scene workflow](../../../SCENES.md) when compiling requests. Search only with authorization to send that public query. Keep original photography separate from an illustration request even when the subjects match.
+
+```sh
+npm run -s scene -- search "Apollo 8 Earthrise" --online
+```
+
+- [ ] Check the file page, attribution and adaptation terms yourself before copying local media. Inspect contain versus crop and keep source context in credits.

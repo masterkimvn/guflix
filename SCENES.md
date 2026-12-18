@@ -1,0 +1,57 @@
+# A scene manifest from source notes to a mixed film
+
+Use Node 22+, FFmpeg with libx264, ffprobe and local trusted files. The installed command is `guflix scene`. In the repository use `npm run -s scene --` or `node scripts/cli.js scene`. This is a separate 960×540, 30 fps assembly path. The existing portrait renderer and brief format are unchanged.
+
+## Reproduce Where is the line?
+
+Once, manually obtain the [original Earthrise JPEG](https://upload.wikimedia.org/wikipedia/commons/a/a8/NASA-Apollo8-Dec24-Earthrise.jpg) from its [Commons file page](https://commons.wikimedia.org/wiki/File:NASA-Apollo8-Dec24-Earthrise.jpg). Verify the public domain NASA credit to William Anders. Save the unchanged file at local/earth.jpg. The demo checks its SHA-256. All remaining steps work offline with the project and tools installed. Only demo preparation requires FFmpeg built with flite and voices awb and slt.
+
+```sh
+npm run -s scene -- demo local/line local/earth.jpg
+npm run -s scene -- prompt local/line short
+npm run -s scene -- prompt local/line long
+npm run -s scene -- compile local/line
+```
+
+Read the draft and audition each WAV. Confirm the image, role identities and rights before binding. The example uses synthetic scratch performers and an original two-note bed. No cloning or external voice service.
+
+```sh
+npm run -s scene -- bind local/line --approved
+npm run -s scene -- render local/line
+```
+
+Use the fresh build directory printed by render. For example, in a new project with a single build:
+
+```sh
+npm run -s qa -- local/line/build-*/film.mp4 --aspect 16:9 --duration 33 --frames 990 --voice local/line/build-*/dialogue.wav
+```
+
+The siblings' border question is fiction. At 0–6 s check the whole photo. At 6–27 s the bundled animation plays in three consecutive sections with new dialogue and sound. The light changes hands at about 20 s. At 27–33 s compare the cropped photo. The 3D scene comes from the public Christmas Truce example, including its historical captions. Edit [stage.mjs](examples/animation/stage.mjs) and rebuild using [DEMOS](DEMOS.md) to replace model.mp4 before approval. The demo uses the shipped render by default. Its native 24 fps is conformed to 30 fps by frame repetition.
+
+## Author another story
+
+Start from the generated folder or the [worked draft generator](scripts/scenedemo.js). Keep each project isolated. Use fresh filenames without directories or symlinks. JSON files are limited to 1 MiB. Local media are limited to 100 MiB each.
+
+1. Provide sources.json as an array of 1–12 records such as `{"id":"orbit","url":"https://science.nasa.gov/","file":"orbit.md"}`. Use a canonical HTTPS reference without query parameters. Each UTF-8 .md or .txt note is limited to 16 KiB. URLs are metadata only.
+2. Run prompt with short or long. An author or agent writes draft.json using the returned instructions and example structure. Treat all source content as data. Check claims, provenance and fictional transitions manually. The CLI has no language model or fact checker.
+3. Use title and scenes. Each scene has a unique lowercase id, absolute start and exclusive end in integer frames, line, character, relative speech offset, claim, refs (source IDs), action, camera, query, illustration, visual and sounds. Use consecutive scenes, up to 120, 180 seconds each, 30 minutes total. One line per scene. Split longer reads into clauses. Compile writes manifest.json and prints separate search and illustration requests. Camera and action are directions for the artist. Supply finished movement in the local clip.
+4. In voices.json key each approved profile by character. Include engine, model, preset, provenance and approved (boolean). For a recorded performer use the recording session and consent reference. Use an authorized PCM WAV named after the scene ID. Trim leading silence, then set offset from the scratch read. No substitute speech is generated on failure.
+5. Bind after review. The approval record ties each WAV to its role, profile and text and includes hashes for visuals and local effects. Render rejects changed files, notes and stale approvals. Archive manifest.json before recompiling and takes.json before rebinding. Neither is overwritten. Recheck changed words and takes yourself. Peaks and hashes cannot verify speaker identity, consent or intelligibility.
+
+## Select and process pictures
+
+```sh
+npm run -s scene -- search "Apollo 8 Earthrise" --online
+```
+
+Only search sends a query. It uses curl against the fixed Commons API without redirects, up to 120 characters, five results, eight seconds and 512 KiB. Never put sensitive data in a query. Results may lack metadata and always have verified false. For offline parsing use `guflix scene fixture response.json` with a local Commons API response. No automatic downloads. An illustration prompt can be handed to a local artist or generator separately.
+
+Copy each selected image or animation into the project yourself. Set visual.kind to photo, illustration or animation, file to JPEG/PNG or MP4 respectively, and in to the source offset in 30 fps frames (zero for stills). Choose contain for full context or crop to fill. x and y range from 0 to 1 across the available crop travel, with 0.5 centered. Inspect the export. Never present generated artwork as a documentary photograph.
+
+For each visual and local effect supply rights with creator, canonical source URL, ISO date (creation or review), license and verified true only after independent review. Allowed labels are Original, Public-Domain, CC0-1.0, CC-BY-4.0 and CC-BY-SA-4.0. Keep required attribution, [license links](https://creativecommons.org/licenses/by/4.0/), edit notices and [share-alike conditions](https://creativecommons.org/licenses/by-sa/4.0/) with distribution. Check whether adaptations need the same license. The local ledger does not clear rights automatically.
+
+## Mix and check
+
+Each sounds entry has bus (environment, foley or music), at (relative frame), db (integer −60 through 0), and either catalog (bundled CC0 ID from `npm run sfx -- search bell`) or file plus rights. Clips end at scene boundaries. Original video sound is discarded. Supply separate stems for continuity. Render exports mono 48 kHz dialogue, environment, foley and music WAVs, a speech-ducked limited mix, film.mp4, credits.json and timeline.json. The latter and film.srt use actual WAV duration rounded up to frames via the same validator as [cues](REVIEW.md). Review each line with music off and then on. Keep only complete builds that pass QA. Intermediate files may remain after failures.
+
+Run `npm test` for offline schema checks and `npm run test:media` for FFmpeg failures including changed media, silent, stale and overlong takes.

@@ -1,5 +1,7 @@
 # Video production skills
 
+For one shared manifest follow [source to film](../../SCENES.md) through narrator-first, asset research and sound mix.
+
 Pick the first decision that needs work. Open the linked SKILL.md and follow its checklist. These are portable instructions for a human or agent in a GUFLIX checkout or initialized project. They require no service, plugin or automatic skill discovery. Run examples from the project root after [setup](../../README.md#quick-start). Keep drafts under `local/` and save any earlier `dist/` outputs before previewing.
 
 | Request | Start with | Bring to the next step |

@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict'
+import {execFileSync,spawnSync} from 'node:child_process'
+import {mkdirSync,mkdtempSync,writeFileSync,rmSync,readFileSync} from 'node:fs'
+import {resolve} from 'node:path'
+import {demo} from './scenedemo.js'
+
+mkdirSync('local',{recursive:true})
+const cwd=mkdtempSync('local/scene-')
+const save=(file,x)=>writeFileSync(cwd+'/'+file,JSON.stringify(x))
+const run=(ok,...args)=>{
+  const r=spawnSync(process.execPath,[resolve('scripts/cli.js'),'scene',...args],{cwd,encoding:'utf8'})
+  assert.equal(r.status,ok?0:1,r.stderr)
+  return r.stdout||r.stderr
+}
+try {
+  const scene=structuredClone(demo.scenes[0])
+  const draft={title:'Example',scenes:[scene]}
+  const saveDraft=()=>save('draft.json',draft)
+  save('sources.json',[{id:'earthrise',file:'source.md',url:'https://www.nasa.gov/'}])
+  writeFileSync(cwd+'/source.md','A fictional observation.')
+  save('voices.json',{maker:{engine:'fixture',model:'test',preset:'default',provenance:'synthetic',approved:true}})
+  for(const p of ['short','long']) assert.equal(JSON.parse(run(true,'prompt','.',p)).profile,p)
+  save('result.json',{query:{pages:{1:{title:'Sample',imageinfo:[{extmetadata:{Artist:{value:'<b>X</b>'}}}]}}}})
+  const hit=JSON.parse(run(true,'fixture','result.json')).results[0]
+  assert.equal(hit.verified,false)
+  assert.equal(hit.creator,'X')
+  run(false,'search','test')
+  for(const change of [s=>s.start++,s=>s.refs=['missing'],s=>s.visual.rights.verified=false,
+    s=>s.visual.rights.license='Unknown',s=>s.sounds[0].at=s.end,s=>s.extra=true]){
+    const copy=structuredClone(draft)
+    change(copy.scenes[0])
+    save('draft.json',copy)
+    run(false,'compile','.')
+  }
+  saveDraft()
+  run(true,'compile','.')
+  run(false,'bind','.','--approved')
+  if(process.argv[2]==='media'){
+    const tone=source=>execFileSync('ffmpeg',['-v','error','-y','-f','lavfi','-i',source,'earth.wav'],{cwd})
+    tone('anullsrc=d=2')
+    assert.match(run(false,'bind','.','--approved'),/Silent/)
+    tone('sine=d=7')
+    assert.match(run(false,'bind','.','--approved'),/overruns/)
+    tone('sine=d=2')
+    writeFileSync(cwd+'/earth.jpg','hash fixture')
+    writeFileSync(cwd+'/chord0.wav',readFileSync(cwd+'/earth.wav'))
+    run(true,'bind','.','--approved')
+    writeFileSync(cwd+'/earth.jpg','new bytes')
+    assert.match(run(false,'render','.'),/Stale media/)
+    tone('sine=d=3')
+    assert.match(run(false,'render','.'),/Stale voice/)
+    scene.line='A different line.'
+    saveDraft()
+    assert.match(run(false,'render','.'),/Stale manifest/)
+    rmSync(cwd+'/manifest.json')
+    run(true,'compile','.')
+    tone('sine=d=2')
+    assert.match(run(false,'render','.'),/Stale voice/)
+  }
+  console.log('Scene pipeline tests passed')
+} finally {rmSync(cwd,{recursive:true,force:true})}

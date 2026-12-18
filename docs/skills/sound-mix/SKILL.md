@@ -33,3 +33,14 @@ ffmpeg -hide_banner -i dist/episode.mp4 -vn -af volumedetect -f null -
 - [ ] Contact sounds and credits match the chosen assets. Log untested listening conditions. Peak level alone cannot establish intelligibility.
 
 See [FFmpeg audio filters](https://ffmpeg.org/ffmpeg-filters.html#sidechaincompress) and [delivery review](../delivery-review/SKILL.md).
+
+## Bind the approved performance
+
+Use [scene stems](../../../SCENES.md) for separate takes. Compare each WAV with its role, preset and words before approval. Place effects relative to scene starts, then listen for a pumping bed or an effect covering consonants.
+
+```sh
+npm run -s scene -- bind local/line --approved
+npm run -s scene -- render local/line
+```
+
+- [ ] Recheck takes after edits. Compare dialogue.wav against film.mp4 at each scene boundary and check credits.json.
