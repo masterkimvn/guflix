@@ -33,6 +33,16 @@ Each review row includes `voiceSignal` for the WAV alone, excluding the scene of
 
 Use the warnings to choose takes to audition. Deliberate pauses and quiet voices can trigger them, while noise or music can hide gaps. They never change approval, timing, subtitles or audio. The existing silent-take gate still applies. `speechContent` stays `unchecked` even with no warnings. Listen for missing or unclear words yourself.
 
+## Review pacing across cuts
+
+```sh
+node scripts/cli.js scene review local/line --pace
+```
+
+Use this read-only view on a bound project instead of `--text`. It uses the same approval checks and frame-rounded take windows as JSON review. Each scene shows picture time before and after its take. The second list ranks adjacent takes by gap length, excluding the film opening and closing. Intervals use absolute frames [start, end), with durations also rounded to milliseconds.
+
+For example, if one take ends at frame 16 and the next begins at 33 across a cut at 30, review those 17 frames (0.567 s at 30 fps) with sound on. Effects or action can carry the transition. A long interval alone says nothing about silence or whether an edit feels slow. Pauses inside a WAV stay inside its take. The command neither detects speech nor changes timing.
+
 ## Inspect the first frame
 
 From the checkout, use a bound project and its scene ID. Pipe the PNG to a viewer such as ffplay if available. For example, check the sample handoff in portrait.

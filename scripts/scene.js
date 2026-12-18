@@ -263,6 +263,24 @@ function terminalLine(value){
   return value.replace(/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu,'�')
 }
 
+function paceText({fps,rows}){
+  const duration=frames=>frames+' frames ('+(frames/fps).toFixed(3)+' s)'
+  const scenes=rows.map(({scene,shot,dialogue})=>
+    scene+' | Before '+duration(dialogue.start-shot.start)+' | After '+duration(shot.end-dialogue.end))
+  const gaps=rows.slice(1).map((next,i)=>{
+    const previous=rows[i]
+    const start=previous.dialogue.end, end=next.dialogue.start
+    return {frames:end-start,label:previous.scene+' -> '+next.scene+' ['+start+', '+end+')'}
+  }).sort((a,b)=>b.frames-a.frames)
+  return [
+    'Picture outside take windows at '+fps+' fps. Sound and action may continue.',
+    ...scenes,
+    'Between takes, longest first, absolute frames [start, end). Film opening and closing excluded.',
+    ...gaps.map(g=>g.label+' | '+duration(g.frames)),
+    ...(gaps.length?[]:['No adjacent takes.'])
+  ].map(terminalLine).join('\n')
+}
+
 function reviewText({fps,rows}){
   const range=({start,end})=>'['+start+', '+end+')'
   const blocks=rows.map(({scene,shot,dialogue,character,line,visual,anchor,voiceSignal})=>{
@@ -392,7 +410,7 @@ function candidates(data){
 }
 try {
   assert(op==='render'||op==='still'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text] | still DIR --scene ID [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace] | still DIR --scene ID [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -418,13 +436,14 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined || option==='--text','Expected review DIR [--text]')
+          assert(option===undefined || option==='--text' || option==='--pace','Expected review DIR [--text|--pace]')
           const report=review(m)
           if(option==='--text') console.log(reviewText(report))
+          else if(option==='--pace') console.log(paceText(report))
           else show(report)
         }else if(op==='render'||op==='still') render(m,process.argv.slice(4),op==='still')
         else throw Error('Unknown scene command')
       }
     }
   }
-}catch(e){console.error(op==='review' && option==='--text'?terminalLine(e.message):e.message);process.exitCode=1}
+}catch(e){console.error(op==='review' && (option==='--text'||option==='--pace')?terminalLine(e.message):e.message);process.exitCode=1}

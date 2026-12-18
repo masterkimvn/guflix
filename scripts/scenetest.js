@@ -96,6 +96,7 @@ try {
     assert.equal(status(),'context-only')
     assert.match(run(true,'review','.','--text'),/photo \(context-only\)/)
     assert.match(run(false,'review','.','--text','--text'),/Unexpected arguments/)
+    assert.match(run(false,'review','.','--text','--pace'),/Unexpected arguments/)
     assert.match(run(false,'review','.','--bad'),/Expected review/)
     setEvidence({...match,expected:{place:match.expected.place,event:null},observed:{place:match.observed.place,event:null}})
     assert.equal(status(),'manual-review-recorded')
@@ -167,6 +168,7 @@ try {
     assert.match(run(false,'render','.'),/Stale voice/)
     assert.match(run(false,'review','.'),/Stale voice/)
     assert.match(run(false,'review','.','--text'),/Stale voice/)
+    assert.match(run(false,'review','.','--pace'),/Stale voice/)
     scene.line='A different line.'
     saveDraft()
     assert.match(run(false,'render','.'),/Stale manifest/)
