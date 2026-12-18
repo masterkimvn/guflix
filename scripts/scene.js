@@ -256,7 +256,27 @@ function review(m) {
         ...(evidence && {evidence})}
     }
   })
-  show({fps:m.fps,speechContent:'unchecked',rows})
+  return {fps:m.fps,speechContent:'unchecked',rows}
+}
+
+function terminalLine(value){
+  return value.replace(/[\p{Cc}\p{Bidi_Control}\p{Zl}\p{Zp}]/gu,'�')
+}
+
+function reviewText({fps,rows}){
+  const range=({start,end})=>'['+start+', '+end+')'
+  const blocks=rows.map(({scene,shot,dialogue,character,line,visual,anchor,voiceSignal})=>{
+    const location=anchor.status==='located'
+      ? anchor.source+' UTF-8 bytes ['+anchor.startByte+', '+anchor.endByte+')'
+      : 'unanchored'
+    return [
+      scene+' | Picture '+range(shot)+' | Dialogue '+range(dialogue)+' | '+dialogue.srt,
+      character+': '+line,
+      visual.kind+' ('+visual.status+') '+visual.file+' | '+visual.action+' | Camera: '+visual.camera,
+      'Anchor: '+location+' | Voice warnings: '+(voiceSignal.warnings.join(', ')||'none')
+    ].map(terminalLine).join('\n')
+  })
+  return ['Absolute frames at '+fps+' fps [start, end) | Speech and relevance unchecked',...blocks].join('\n\n')
 }
 
 function render(project,args) {
@@ -360,7 +380,7 @@ function candidates(data){
 }
 try {
   assert(op==='render'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -386,11 +406,13 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined,'Expected review DIR')
-          review(m)
+          assert(option===undefined || option==='--text','Expected review DIR [--text]')
+          const report=review(m)
+          if(option==='--text') console.log(reviewText(report))
+          else show(report)
         }else if(op==='render') render(m,process.argv.slice(4))
         else throw Error('Unknown scene command')
       }
     }
   }
-}catch(e){console.error(e.message);process.exitCode=1}
+}catch(e){console.error(op==='review' && option==='--text'?terminalLine(e.message):e.message);process.exitCode=1}

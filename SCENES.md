@@ -12,6 +12,14 @@ node scripts/cli.js scene review local/line
 
 The installed equivalent is `guflix scene review local/line`. The command rechecks the manifest, bound takes, media and catalog hashes locally. It uses FFmpeg and ffprobe to inspect audio. It prints JSON to stdout without writing a build or encoding picture.
 
+For a listening pass, page through the same approved rows and copy a scene block into your edit notes. Replace the directory with your bound Two Lights project or another bound project.
+
+```sh
+node scripts/cli.js scene review local/line --text | less
+```
+
+Picture and dialogue use absolute project frames [start, end), with the dialogue also in SRT time. Check the line against the action and camera, then follow the anchor to the UTF-8 byte range in the local note if present. Terminal control, bidi control and line separator characters appear as �. The display omits source passages. A recorded review or anchor cannot establish relevance or accuracy. Listen even when there are no signal warnings. Omit `--text` for the full JSON.
+
 Read each row across. Compare the character's line and claim with the source IDs, planned visual, action and camera. Shot and dialogue windows are absolute frames at 30 fps with exclusive ends. Dialogue starts at the shot start plus the authored offset. The WAV duration, including silence, rounds up to whole frames using the same logic as the render timeline and SRT. The dialogue.srt field shows the subtitle time range.
 
 A photo marked `manual-review-recorded` carries the author's notes for the requested fields only. A `context-only` photo provides background. Illustrations and animations are marked `illustrative`. Check relevance and factual accuracy yourself. These windows cannot align phrases or words within the recording. Speech content stays unchecked. Listen with picture before accepting the edit.

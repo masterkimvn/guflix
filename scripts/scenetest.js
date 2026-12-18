@@ -94,6 +94,9 @@ try {
     const general={place:null,event:null}
     setEvidence({...match,expected:general,observed:general,note:'Background only'})
     assert.equal(status(),'context-only')
+    assert.match(run(true,'review','.','--text'),/photo \(context-only\)/)
+    assert.match(run(false,'review','.','--text','--text'),/Unexpected arguments/)
+    assert.match(run(false,'review','.','--bad'),/Expected review/)
     setEvidence({...match,expected:{place:match.expected.place,event:null},observed:{place:match.observed.place,event:null}})
     assert.equal(status(),'manual-review-recorded')
     setEvidence(match)
@@ -122,6 +125,7 @@ try {
     const delayed=compare('sine=d=4,adelay=1000:all=1')
     assert.deepEqual(delayed.warnings,['long-leading-gap'])
     assert.equal(delayed.leadingMs,1000)
+    assert.match(run(true,'review','.','--text'),/Voice warnings: long-leading-gap/)
     assert.deepEqual(compare('sine=d=4.02,adelay=980:all=1').warnings,[])
     assert.deepEqual(compare('sine=d=0.1,apad=whole_dur=5'),padded.voiceSignal)
     console.log('Matched peak',baseline.peak,'trailing ms',padded.voiceSignal.trailingMs,'leading ms',delayed.leadingMs)
@@ -162,6 +166,7 @@ try {
     tone('sine=d=3')
     assert.match(run(false,'render','.'),/Stale voice/)
     assert.match(run(false,'review','.'),/Stale voice/)
+    assert.match(run(false,'review','.','--text'),/Stale voice/)
     scene.line='A different line.'
     saveDraft()
     assert.match(run(false,'render','.'),/Stale manifest/)

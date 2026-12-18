@@ -27,6 +27,8 @@ try {
   })
   ff('-f','lavfi','-i','sine=d=0.1:f=1200','cue.wav')
   scenes[1].sounds.push({bus:'foley',at:21,db:0,file:'cue.wav',rights:scenes[1].visual.rights})
+  scenes[0].anchor={source:'pattern',quote:'framing'}
+  scenes[1].action='Café 🌊\u009b31m\u202e\u2066\u2028Hold'
   save('draft.json',{title:'Bars',scenes})
   cli('scene','compile','.')
   cli('scene','bind','.','--approved')
@@ -38,11 +40,20 @@ try {
   reject('absent',/Unknown scene ID/)
   const before=readdirSync(cwd)
   const sheet=JSON.parse(cli('scene','review','.'))
+  const board=cli('scene','review','.','--text')
+  assert.match(board,/Anchor: pattern UTF-8 bytes \[10, 17\)/)
+  assert.match(board,/Anchor: unanchored/)
+  assert.match(board,/Café 🌊�31m���Hold/)
+  assert.doesNotMatch(board,/framing|[\u009b\u202e\u2066\u2028]/)
   assert.deepEqual(readdirSync(cwd),before)
   assert.equal(sheet.speechContent,'unchecked')
   assert.equal(sheet.rows.length,2)
   for(const [i,r] of sheet.rows.entries()){
     const s=scenes[i]
+    const block=board.split('\n\n')[i+1]
+    assert.ok(block.includes(r.scene+' | Picture ['+r.shot.start+', '+r.shot.end+') | Dialogue ['+r.dialogue.start+', '+r.dialogue.end+') | '+r.dialogue.srt))
+    assert.ok(block.includes(r.character+': '+r.line))
+    assert.ok(block.includes('illustration (illustrative) '+r.visual.file))
     assert.deepEqual(r.shot,{start:s.start,end:s.end})
     assert.deepEqual([r.scene,r.line,r.claim,r.character,r.refs,r.visual.file,r.visual.status],
       [s.id,s.line,s.claim,s.character,s.refs,s.visual.file,'illustrative'])
