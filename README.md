@@ -14,6 +14,8 @@
 
 ### Narrated scenes in 1.0.1
 
+**Choosing a checkout.** Use `v1.0.1` below for stable behavior. For [unreleased features](CHANGELOG.md#unreleased), substitute `--branch main` in the clone command. Both report `1.0.1`. Run `node scripts/cli.js scene help` and look for `--sounds`, `--gaps`, `--sources` and `--dimensions` on main.
+
 [Download the 1.0.1 archive and checksum](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1) or use the tagged source below. This version adds `scene`, `cues` and `qa` to the 1.0.0 CLI. With Node.js 22+ and a POSIX shell, check for the specific render options before running the [scene walkthrough](SCENES.md).
 
 ```sh

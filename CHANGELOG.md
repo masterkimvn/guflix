@@ -1,5 +1,12 @@
 # GUFLIX changelog
 
+## Unreleased
+
+- Review [scheduled sounds](SCENES.md#review-scheduled-sounds) with `--sounds` and [internal low-signal intervals](SCENES.md#find-takes-worth-listening-to) with `--gaps`. Listen to the mix to judge audibility and intentional pauses.
+- Both prompt profiles explain optional source anchors. Use [`scene review DIR --sources`](SCENES.md#point-a-claim-to-a-local-passage) in a private terminal to inspect matched excerpts. Check relevance and accuracy yourself.
+- Request [Commons dimensions](SCENES.md#select-and-process-pictures) with `--dimensions` to shortlist JPEG and PNG candidates. Inspect framing and rights separately.
+- Failed renders attempt to remove their own incomplete output folder. A forced process stop can still leave files behind.
+
 ## 1.0.1
 
 - **Inspect approved scenes.** Use `scene review` with `--text`, `--pace` or `--captions`, and `scene still --scene ID --frame N` for a local 30 fps frame. Preview in portrait with `--portrait`. Source anchors locate text and signal warnings guide listening. Check facts, speech and phone wrapping yourself.
@@ -26,7 +33,7 @@ The landscape animated shorts in the showcase use custom scenes. The default ver
 
 ## Maintenance history
 
-Selected changes by Git commit date. Links identify the implementation, not historical test runs. The [1.0.0 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.0) was published on 2026-12-17 UTC. The next distribution includes the main changes marked 1.0.1. See [Two Lights](HARBOR.md) for a current reproducibility check.
+Selected changes by Git commit date. Links identify the implementation, not historical test runs. The [1.0.0 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.0) was published on 2026-12-17 UTC. The [1.0.1 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1) includes the changes marked In 1.0.1. Unreleased rows track later work on `main`. See [Two Lights](HARBOR.md) for a current reproducibility check.
 
 | Date | Track | Change and user benefit | Commit |
 | --- | --- | --- | --- |
@@ -58,3 +65,9 @@ Selected changes by Git commit date. Links identify the implementation, not hist
 | 2026-12-18 | In 1.0.1 | Review subtitle length and density over rounded SRT display windows. | [ce97e59](https://github.com/masterkimvn/guflix/commit/ce97e596cce5676b60fe09f17233945e2c5d93b6) |
 | 2026-12-18 | In 1.0.1 | Export local Two Lights JSON build receipts. | [a7b1331](https://github.com/masterkimvn/guflix/commit/a7b1331d39b576bfa78029c141acb2adee54b796) |
 | 2026-12-18 | In 1.0.1 | Inspect later frames at scene-local output indices. | [5b40b90](https://github.com/masterkimvn/guflix/commit/5b40b90a0cbef9c32a3144c9fefe66980d74e8fb) |
+| 2026-12-18 | Unreleased | Clean up incomplete film and preview folders after an encoding error. | [9a92905](https://github.com/masterkimvn/guflix/commit/9a92905ca2098b579fd49bf1a6289d05b52b0771) |
+| 2026-12-18 | Unreleased | Show scheduled cue positions and source offsets across cuts. | [cbecd6d](https://github.com/masterkimvn/guflix/commit/cbecd6d9d667e7de61da10c06f9691bd23158d3b) |
+| 2026-12-18 | Unreleased | Guide short and long scripts toward unique local evidence passages. | [72f720f](https://github.com/masterkimvn/guflix/commit/72f720ff98a128988b534264c5dc37926fdca2ec) |
+| 2026-12-18 | Unreleased | Show optional dimensions and orientation in Commons search and offline fixtures. | [6402823](https://github.com/masterkimvn/guflix/commit/64028233915cf666c1604dddd9d9787980a9ceb7) |
+| 2026-12-18 | Unreleased | Locate the longest internal low-signal interval in each approved take. | [397128d](https://github.com/masterkimvn/guflix/commit/397128d1632f02e805a2e8cd678290f84270aa2c) |
+| 2026-12-18 | Unreleased | Display only anchored excerpts on request and flag scenes without anchors. | [646c24b](https://github.com/masterkimvn/guflix/commit/646c24bde0205038fdcf6c012b8c5cb358ec8f39) |
