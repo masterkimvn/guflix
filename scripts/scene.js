@@ -178,7 +178,7 @@ function wav(file) {
 function measureSignal(pcm,diagnostics) {
   const samples=pcm.length/2, block=480 // 20 ms at 24 kHz
   const thresholdPower=32768**2 * 10**(-50/10)
-  let peak=0, active=0, first=samples, last=0
+  let peak=0, active=0, first=samples, last=0, longest=0, gapStart=0
   for(let start=0;start<samples;start+=block){
     const end=Math.min(start+block,samples)
     let power=0
@@ -188,6 +188,11 @@ function measureSignal(pcm,diagnostics) {
       if(diagnostics) power+=x*x
     }
     if(diagnostics && power>=(end-start)*thresholdPower){
+      // Only another active window can close an internal interval.
+      if(diagnostics.gaps && last>0 && start-last>longest){
+        gapStart=last
+        longest=start-last
+      }
       first=Math.min(first,start)
       last=end
       active+=end-start
@@ -198,7 +203,8 @@ function measureSignal(pcm,diagnostics) {
     if(first>=24000) warnings.push('long-leading-gap')
     if(samples-last>=24000) warnings.push('long-trailing-gap')
     if(active*10<samples) warnings.push('low-active-fraction')
-    diagnostics.push({peak,leadingMs:first/24,trailingMs:(samples-last)/24,
+    diagnostics.gaps?.push(longest ? {start:gapStart/24,end:(gapStart+longest)/24} : null)
+    diagnostics.signals.push({peak,leadingMs:first/24,trailingMs:(samples-last)/24,
       activeFraction:active/samples,warnings})
   }
   return peak
@@ -235,8 +241,8 @@ function timedCues(m,takes) {
   return {cues,...validateCues(bounds,{fps:m.fps,cues})}
 }
 
-function review(m) {
-  const diagnostics=[]
+function review(m,gaps) {
+  const diagnostics={signals:[],gaps}
   const {allTakes}=checkApproval(m,diagnostics)
   const {cues,subtitles}=timedCues(m,allTakes)
   const rows=m.scenes.map((s,i)=>{
@@ -247,7 +253,7 @@ function review(m) {
     const {kind,file,evidence}=s.visual
     const context=kind==='photo' && evidence.expected.place===null && evidence.expected.event===null
     return {
-      voiceSignal:diagnostics[i],speechContent:allTakes[i].speechContent,
+      voiceSignal:diagnostics.signals[i],speechContent:allTakes[i].speechContent,
       scene:s.id,shot:{start:s.start,end:s.end},
       dialogue:{start:cues[i].start,end:cues[i].end,srt:subtitles[i].split('\n')[1]},
       character:s.character,line:s.line,claim:s.claim,refs:s.refs,
@@ -272,6 +278,15 @@ function scheduledSounds(project,index,media){
     skipSamples:(previous.end-previous.start-a.at)*1600
   })) : []
   return [...media[index].sounds,...incoming]
+}
+
+function gapText({rows},gaps){
+  const lines=rows.map(({scene},i)=>{
+    const gap=gaps[i]
+    return scene+' | '+(gap?'['+gap.start+', '+gap.end+') | '+(gap.end-gap.start)+' ms':'none')
+  })
+  return ['Longest internal low-signal interval per take, local ms [start, end). Speech unchecked.',
+    ...lines].map(terminalLine).join('\n')
 }
 
 function soundText(project){
@@ -476,7 +491,7 @@ function candidates(data,dimensions){
 }
 try {
   assert(op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds|--gaps] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory,extra[0]==='--dimensions'))
@@ -505,16 +520,18 @@ try {
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
         }else if(op==='review'){
-          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds','Expected review DIR [--text|--pace|--captions|--sounds]')
-          const report=review(m)
+          assert(option===undefined || option==='--text' || option==='--pace' || option==='--captions' || option==='--sounds' || option==='--gaps','Expected review DIR [--text|--pace|--captions|--sounds|--gaps]')
+          const gaps=option==='--gaps' ? [] : undefined
+          const report=review(m,gaps)
           if(option==='--text') console.log(reviewText(report))
           else if(option==='--pace') console.log(paceText(report))
           else if(option==='--captions') console.log(captionText(report))
           else if(option==='--sounds') console.log(soundText(m))
+          else if(gaps) console.log(gapText(report,gaps))
           else show(report)
         }else if(op==='render'||op==='still') render(m,process.argv.slice(4),op==='still')
         else throw Error('Unknown scene command')
       }
     }
   }
-}catch(e){console.error(op==='review' && ['--text','--pace','--captions','--sounds'].includes(option)?terminalLine(e.message):e.message);process.exitCode=1}
+}catch(e){console.error(op==='review' && ['--text','--pace','--captions','--sounds','--gaps'].includes(option)?terminalLine(e.message):e.message);process.exitCode=1}

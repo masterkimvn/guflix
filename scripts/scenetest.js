@@ -147,13 +147,23 @@ try {
       assert.deepEqual(result.dialogue,padded.dialogue)
       return result.voiceSignal
     }
+    const gap=()=>run(true,'review','.','--gaps').trim().split('\n')[1]
+    assert.equal(gap(),'earth | none') // trailing padding
+    const bursts=compare("sine=d=5:r=24000,asetnsamples=n=480,volume=0:enable='between(n,50,199)'")
+    assert.deepEqual(bursts.warnings,[])
+    assert.equal(bursts.activeFraction,0.4)
+    assert.equal(gap(),'earth | [1000, 4000) | 3000 ms')
+    compare("sine=d=5:r=24000,asetnsamples=n=480,volume=0:enable='between(n,10,19)+between(n,100,149)'")
+    assert.equal(gap(),'earth | [2000, 3000) | 1000 ms')
     const baseline=compare('sine=d=5')
+    assert.equal(gap(),'earth | none')
     assert.equal(baseline.peak,padded.voiceSignal.peak)
     assert.deepEqual(baseline.warnings,[])
     assert.equal(baseline.activeFraction,1)
     const delayed=compare('sine=d=4,adelay=1000:all=1')
     assert.deepEqual(delayed.warnings,['long-leading-gap'])
     assert.equal(delayed.leadingMs,1000)
+    assert.equal(gap(),'earth | none')
     assert.match(run(true,'review','.','--text'),/Voice warnings: long-leading-gap/)
     assert.deepEqual(compare('sine=d=4.02,adelay=980:all=1').warnings,[])
     assert.deepEqual(compare('sine=d=0.1,apad=whole_dur=5'),padded.voiceSignal)
@@ -199,6 +209,7 @@ try {
     assert.match(run(false,'review','.','--pace'),/Stale voice/)
     assert.match(run(false,'review','.','--captions'),/Stale voice/)
     assert.match(run(false,'review','.','--sounds'),/Stale voice/)
+    assert.match(run(false,'review','.','--gaps'),/Stale voice/)
     scene.line='A different line.'
     saveDraft()
     assert.match(run(false,'render','.'),/Stale manifest/)

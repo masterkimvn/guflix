@@ -31,6 +31,8 @@ Each review row includes `voiceSignal` for the WAV alone, excluding the scene of
 - `leadingMs` and `trailingMs` measure low-signal time at each edge. At 1,000 ms or more, look for `long-leading-gap` or `long-trailing-gap`. With no active window both values span the full take.
 - `activeFraction` is active time divided by total time (0–1). Values below 0.10 trigger `low-active-fraction`.
 
+Run `node scripts/cli.js scene review local/harbor --gaps` to locate the longest consecutive run of low-signal windows **between** active windows in each WAV. Times are milliseconds from the start of the take, start inclusive and end exclusive. The same 20 ms RMS pass supplies these estimates. The first longest interval wins ties. A take with no bounded interval shows `none`, even if it has quiet edges. Use `--pace` for gaps between takes. Room noise can obscure a pause. Listen before deciding whether a deliberate pause works.
+
 Use the warnings to choose takes to audition. Deliberate pauses and quiet voices can trigger them, while noise or music can hide gaps. They never change approval, timing, subtitles or audio. The existing silent-take gate still applies. `speechContent` stays `unchecked` even with no warnings. Listen for missing or unclear words yourself.
 
 ## Review scheduled sounds
