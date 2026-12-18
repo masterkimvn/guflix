@@ -10,6 +10,8 @@
 
 **[GUFLIX 1.0.0 distribution](RELEASE.md) · [Changelog](CHANGELOG.md)**
 
+**[Dated maintenance history](CHANGELOG.md#maintenance-history) · [Build the 27-second Two Lights demo](HARBOR.md) · [Maintenance plan](MAINTENANCE.md)**
+
 ### New on main / not in stable 1.0.0
 
 For `scene`, `cues` and `qa`, use the source checkout below. Both builds report `1.0.0`. With Node.js 22+ and a POSIX shell, check for the specific render options before running the [scene walkthrough](SCENES.md).
