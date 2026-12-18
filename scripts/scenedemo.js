@@ -18,6 +18,8 @@ const scenes=rows.map(([id,sec,line,action,camera,query,illustration,catalog,at]
     claim:photo?'Apollo 8 Earthrise photograph. Model story is fiction.':'Fictional dialogue over a miniature animation.',refs:[photo?'earthrise':'model'],
     action,camera,query,illustration,
     visual:{kind:photo?'photo':'animation',file:photo?'earth.jpg':'model.mp4',fit:i===4?'crop':'contain',x:.5,y:.45,in:photo?0:(i-1)*210,
+      ...(photo?{evidence:{reviewed:true,note:'NASA file page identifies Anders and Apollo 8. The image supports Earthrise only, not the fictional village.',
+        expected:{place:'lunar-orbit',event:'apollo-8'},observed:{place:'lunar-orbit',event:'apollo-8'}}}:{}),
       rights:photo?{creator:'William Anders / NASA',source:nasa,date:'1968-12-24',license:'Public-Domain',verified:true}:{...original,creator:'Master Kim / GUFLIX',license:'Original'}},
     sounds:[{bus:'foley',catalog,at,db:-18},{bus:'music',file:'chord'+i+'.wav',at:0,db:-12,rights:original}]}
   if(i===0) scene.sounds.push({bus:'environment',catalog:'rain-window',at:0,db:-24})

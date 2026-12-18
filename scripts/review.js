@@ -56,7 +56,7 @@ function voiceReport(file, timeline, tolerance) {
   assert(audio && !info.streams.some(s => s.codec_type === 'video'), 'Supply an audio-only voice stem')
   const seconds = Number(audio.duration ?? info.format.duration)
   assert(seconds > 0 && seconds <= timeline + tolerance, 'Voice must fit the timeline')
-  return { seconds, ...decode(path, false, true) }
+  return { seconds, speechContent: 'unchecked', ...decode(path, false, true) }
 }
 
 import { validateCues } from './cuetiming.js'

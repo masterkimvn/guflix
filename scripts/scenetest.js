@@ -26,6 +26,8 @@ try {
   assert.equal(hit.creator,'X')
   run(false,'search','test')
   for(const change of [s=>s.start++,s=>s.refs=['missing'],s=>s.visual.rights.verified=false,
+    s=>s.visual.evidence.observed.place='another-location',s=>s.visual.evidence.observed.event='different-event',
+    s=>s.visual.evidence.reviewed=false,s=>delete s.visual.evidence,
     s=>s.visual.rights.license='Unknown',s=>s.sounds[0].at=s.end,s=>s.extra=true]){
     const copy=structuredClone(draft)
     change(copy.scenes[0])
@@ -41,10 +43,14 @@ try {
     assert.match(run(false,'bind','.','--approved'),/Silent/)
     tone('sine=d=7')
     assert.match(run(false,'bind','.','--approved'),/overruns/)
-    tone('sine=d=2')
+    tone('sine=d=0.1,apad=whole_dur=5')
     writeFileSync(cwd+'/earth.jpg','hash fixture')
     writeFileSync(cwd+'/chord0.wav',readFileSync(cwd+'/earth.wav'))
     run(true,'bind','.','--approved')
+    // A short tone padded with silence passes the signal gate without any words.
+    const take=JSON.parse(readFileSync(cwd+'/takes.json')).takes[0]
+    assert.equal(take.seconds,5)
+    assert.equal(take.speechContent,'unchecked')
     writeFileSync(cwd+'/earth.jpg','new bytes')
     assert.match(run(false,'render','.'),/Stale media/)
     tone('sine=d=3')
@@ -54,7 +60,7 @@ try {
     assert.match(run(false,'render','.'),/Stale manifest/)
     rmSync(cwd+'/manifest.json')
     run(true,'compile','.')
-    tone('sine=d=2')
+    tone('sine=d=0.1,apad=whole_dur=5')
     assert.match(run(false,'render','.'),/Stale voice/)
   }
   console.log('Scene pipeline tests passed')

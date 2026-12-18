@@ -60,6 +60,7 @@ function prompt(profile) {
     profile==='short'?'Write a concise question and answer with one visible demonstration and a payoff.':
     'Write an original long story in acts. Give the lead a choice, test a false lead and return to an earlier object in the ending.',
     'Use original wording. Attach a claim and source IDs to each scene. Mark fictional bridges. Plan physical action and camera around each spoken clause. Separate photo search from illustration prompts.',
+    'Do not grant approvals. Require human review of photo subjects, events and places independently of rights, and listen for each line with picture.',
     'Return draft.json with title and scenes. Use absolute start inclusive/end exclusive at 30 fps. Offset and effect at are relative frames. Retiming follows recording.'
   ],sceneFields:'id start end line character offset claim refs action camera query illustration visual sounds',
   example:demo.scenes[0],sources:sources()}
@@ -94,7 +95,21 @@ function compile() {
     for(const k of ['engine','model','preset','provenance']) text(p[k])
     assert(p.approved===true,'Unapproved voice')
     const v=s.visual
-    shape(v,'kind file fit x y in rights')
+    shape(v,'kind file fit x y in rights'+(v.kind==='photo'?' evidence':''))
+    if(v.kind==='photo') {
+      const e=v.evidence
+      assert(e?.reviewed===true,'Review photo against the claim, place and event separately from rights')
+      shape(e,'reviewed note expected observed')
+      text(e.note)
+      for(const record of [e.expected,e.observed]) {
+        shape(record,'place event')
+        for(const value of Object.values(record)) if(value!==null) text(value,120)
+      }
+      for(const key of ['place','event']) {
+        const expected=e.expected[key], observed=e.observed[key]
+        assert(expected===null || observed===null || expected===observed,'Photo '+key+' mismatch in '+s.id)
+      }
+    }
     rights(v.rights)
     assert(['photo','illustration','animation'].includes(v.kind) && ['contain','crop'].includes(v.fit))
     assert(typeof v.file==='string' && /^[a-z0-9][a-z0-9_.-]{0,96}$/i.test(v.file))
@@ -140,11 +155,12 @@ function bind(m) {
     let peak=0
     for(let i=0;i<pcm.length;i+=2) peak=Math.max(peak,Math.abs(pcm.readInt16LE(i)))
     assert(peak>33,'Silent voice '+file)
-    return {file,...take,binding:digest([s.character,m.profiles[s.character],s.line])}
+    return {file,...take,speechContent:'unchecked',binding:digest([s.character,m.profiles[s.character],s.line])}
   })
 }
 function approvedMedia(m) {
-  return m.scenes.map(({visual,sounds})=>({
+  return m.scenes.map(({visual,sounds,claim,refs})=>({
+    claim,refs,sourceDigest:digest(m.sources),
     visual:{...visual,sha256:media(visual.file)},
     sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
   }))

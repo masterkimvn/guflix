@@ -55,3 +55,20 @@ For each visual and local effect supply rights with creator, canonical source UR
 Each sounds entry has bus (environment, foley or music), at (relative frame), db (integer −60 through 0), and either catalog (bundled CC0 ID from `npm run sfx -- search bell`) or file plus rights. Clips end at scene boundaries. Original video sound is discarded. Supply separate stems for continuity. Render exports mono 48 kHz dialogue, environment, foley and music WAVs, a speech-ducked limited mix, film.mp4, credits.json and timeline.json. The latter and film.srt use actual WAV duration rounded up to frames via the same validator as [cues](REVIEW.md). Review each line with music off and then on. Keep only complete builds that pass QA. Intermediate files may remain after failures.
 
 Run `npm test` for offline schema checks and `npm run test:media` for FFmpeg failures including changed media, silent, stale and overlong takes.
+
+## Two independent editorial checks
+
+For each photo, compare the full image, original caption, date and reliable location or event records with the scene claim. Rights approval alone says nothing about relevance. Set visual.evidence only after this review. For example:
+
+```json
+{
+  "reviewed": true,
+  "note": "The file page identifies the mission and photographer. The photo supports the orbital view only.",
+  "expected": {"place":"lunar-orbit","event":"apollo-8"},
+  "observed": {"place":"lunar-orbit","event":"apollo-8"}
+}
+```
+
+Use consistent canonical IDs. A different known place or event fails compilation. Use null for unavailable metadata and explain independent corroboration in note. Reject an uncertain match. Never set reviewed based solely on a search hit. The compiler compares supplied fields and cannot geolocate an image or authenticate an assertion.
+
+Before binding, play every take against the line. After rendering, listen with the picture on, following each clause through its associated action and checking the final word before every change. A padded clip with one sound can pass peak and duration checks while omitting a whole line. The media test demonstrates this with 100 ms of tone padded to five seconds. The take report leaves speechContent unchecked even after manual approval.
