@@ -452,29 +452,38 @@ function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,na
 }
 function mediaCatalog(item){return hash(readFileSync(resolve(root,item.path)))}
 
-async function search(query){
+async function search(query,dimensions){
   const u=new URL('https://commons.wikimedia.org/w/api.php')
-  u.search=new URLSearchParams({action:'query',format:'json',generator:'search',gsrnamespace:6,gsrlimit:5,gsrsearch:text(query,120),prop:'imageinfo',iiprop:'url|extmetadata'})
+  u.search=new URLSearchParams({action:'query',format:'json',generator:'search',gsrnamespace:6,gsrlimit:5,gsrsearch:text(query,120),prop:'imageinfo',iiprop:dimensions?'url|extmetadata|size|mime':'url|extmetadata'})
   // Disable curl configuration and redirects. Only the encoded query goes to Commons.
   const body=execFileSync('curl',['-q','--fail','--silent','--show-error','--max-time','8',
     '--max-filesize','524288','--proto','=https','--user-agent','GUFLIX/1.0 (https://github.com/masterkimvn/guflix)',u.href],
     {timeout:10000,maxBuffer:524288})
-  return candidates(JSON.parse(body))
+  return candidates(JSON.parse(body),dimensions)
 }
-function candidates(data){
+function imageDimensions({mime,width,height}={}){
+  if(!['image/jpeg','image/png'].includes(mime)) return null
+  if(![width,height].every(n=>Number.isSafeInteger(n) && n>0)) return null
+  return {width,height,orientation:width===height?'square':width>height?'landscape':'portrait'}
+}
+function candidates(data,dimensions){
   assert(!data.error,'Commons API error')
   return Object.values(data.query?.pages??{}).slice(0,5).map(p=>{
     const info=p.imageinfo?.[0], get=k=>info?.extmetadata?.[k]?.value?.replace(/<[^>]*>/g,'').slice(0,500)??null
-    return {title:p.title,source:info?.descriptionurl,creator:get('Artist'),date:get('DateTimeOriginal'),license:get('LicenseShortName'),licenseURL:get('LicenseUrl'),verified:false}
+    return {title:p.title,source:info?.descriptionurl,creator:get('Artist'),date:get('DateTimeOriginal'),license:get('LicenseShortName'),licenseURL:get('LicenseUrl'),verified:false,
+      ...(dimensions?{dimensions:imageDimensions(info??{})}:{})}
   })
 }
 try {
-  assert(op==='render'||op==='still'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  assert(op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
-    show(await search(directory))
-  }else if(op==='fixture') show({fixture:true,results:candidates(json(directory))})
+    show(await search(directory,extra[0]==='--dimensions'))
+  }else if(op==='fixture'){
+    assert(option===undefined || option==='--dimensions','Expected fixture FILE [--dimensions]')
+    show({fixture:true,results:candidates(json(directory),option==='--dimensions')})
+  }
   else if(op==='demo'){
     assert(lstatSync(option).isFile() && lstatSync(option).size<=500000)
     const photo=readFileSync(option)

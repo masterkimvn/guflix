@@ -48,6 +48,25 @@ try {
   assert.equal(hit.verified,false)
   assert.equal(hit.creator,'X')
   run(false,'search','test')
+  run(false,'search','test','--dimensions')
+  run(false,'search','test','--online','--dimensions','--dimensions')
+  run(false,'fixture','result.json','--dimensions','--dimensions')
+  const sizes=(items)=>{
+    save('result.json',{query:{pages:items.map(([width,height,mime='image/jpeg'],i)=>({
+      title:String(i),imageinfo:[{width,height,mime}]
+    }))}})
+    const plain=JSON.parse(run(true,'fixture','result.json')).results
+    const detailed=JSON.parse(run(true,'fixture','result.json','--dimensions')).results
+    assert.deepEqual(detailed.map(({dimensions,...candidate})=>candidate),plain)
+    assert(detailed.every(x=>x.verified===false))
+    return detailed.map(x=>x.dimensions)
+  }
+  assert.deepEqual(sizes([[60,90],[90,60,'image/png'],[50,50],[],[0,40],[1,2]]),[
+    {width:60,height:90,orientation:'portrait'},
+    {width:90,height:60,orientation:'landscape'},
+    {width:50,height:50,orientation:'square'},null,null
+  ])
+  assert.deepEqual(sizes([['3',2],[3,2.5],[2,-1],[3,2,'image/svg+xml'],[3,2,'image/tiff']]),Array(5).fill(null))
   for(const change of [s=>s.start++,s=>s.refs=['missing'],s=>s.visual.rights.verified=false,
     s=>s.visual.evidence.reviewed=false,s=>delete s.visual.evidence,
     s=>s.sounds[0].carry='true',s=>s.sounds[1].carry=true,

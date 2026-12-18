@@ -168,6 +168,8 @@ This locates text for a human reviewer. Read the surrounding context and check t
 npm run -s scene -- search "Apollo 8 Earthrise" --online
 ```
 
+Append `--dimensions` after `--online` or use `node scripts/cli.js scene fixture response.json --dimensions` offline. In the same request, [MediaWiki Imageinfo](https://www.mediawiki.org/wiki/API:Imageinfo) supplies `size` and `mime`. For JPEG and PNG, `dimensions` contains positive integer pixel width and height plus portrait, landscape or square orientation. Missing MIME, invalid sizes and other formats (including TIFF and SVG) return `dimensions: null`. Omit the flag for the original fields. No thumbnails are requested. Use nominal dimensions for initial framing choices only. Inspect the original for subject, crop quality and rights before approval.
+
 Only search sends a query. It uses curl against the fixed Commons API without redirects, up to 120 characters, five results, eight seconds and 512 KiB. Never put sensitive data in a query. Results may lack metadata and always have verified false. For offline parsing use `guflix scene fixture response.json` with a local Commons API response. No automatic downloads. An illustration prompt can be handed to a local artist or generator separately.
 
 Copy each selected image or animation into the project yourself. Set visual.kind to photo, illustration or animation, file to JPEG/PNG or MP4 respectively, and in to the source offset in 30 fps frames (zero for stills). Choose contain for full context or crop to fill. x and y range from 0 to 1 across the available crop travel, with 0.5 centered. Inspect the export. Never present generated artwork as a documentary photograph.
