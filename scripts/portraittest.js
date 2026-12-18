@@ -180,6 +180,23 @@ try {
       compare('crop',w,h,ref,'--frame',String(n))
     }
   }
+  // Leave only half a second of animation for a one-second shot.
+  for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)
+  scenes[1].visual.in=45
+  save('draft.json',{title:'Short',scenes})
+  cli('scene','compile','.')
+  cli('scene','bind','.','--approved')
+  const existing=readdirSync(cwd)
+  const saved=read(preview)
+  for(const args of [[],['--scene','crop','--portrait']]){
+    const failure=spawnSync(process.execPath,[resolve('scripts/cli.js'),'scene','render','.',...args],{cwd,encoding:'utf8'})
+    assert.equal(failure.status,1)
+    assert.equal(failure.stdout,'')
+    assert.equal(failure.stderr.trim(),'Short visual crop')
+    assert.deepEqual(readdirSync(cwd),existing)
+    assert.deepEqual(read(preview),saved)
+  }
+  console.log('Short visual: failed film and portrait preview left prior outputs intact')
   writeFileSync(cwd+'/contain.wav',read('crop.wav'))
   reject('crop',/Stale voice/)
   failStill(/Stale voice/,'--scene','crop')

@@ -1,6 +1,6 @@
 import {parseArgs} from 'node:util'
 import assert from 'node:assert/strict'
-import { readFileSync, writeFileSync, lstatSync, mkdirSync, mkdtempSync } from 'node:fs'
+import { readFileSync, writeFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -364,6 +364,23 @@ function render(project,args,still=false) {
   }
   const name=index<0?'film':'preview'
   const dir=mkdtempSync(index<0?'build-':'preview-'+selected+'-')
+  const created=lstatSync(dir)
+  try{
+    encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,name})
+  }catch(error){
+    // Never sweep other builds or remove a replacement at the same path.
+    try{
+      const current=lstatSync(dir)
+      if(current.isDirectory() && current.dev===created.dev && current.ino===created.ino)
+        rmSync(dir,{recursive:true})
+    }catch{
+      // Keep the original render failure even if cleanup is unavailable.
+    }
+    throw error
+  }
+}
+
+function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,name}){
   const out=name=>dir+'/'+name
   const credits=[], buses=['dialogue','environment','foley','music']
   const {cues,subtitles}=timedCues(m,takes)
