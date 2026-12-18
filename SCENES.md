@@ -147,7 +147,7 @@ Start from the generated folder or the [worked draft generator](scripts/scenedem
 
 ### Point a claim to a local passage
 
-Optionally add one `anchor` to a draft scene. For example, if the local note registered as `harbor` contains the exact sentence below, these fields belong alongside the scene's other fields:
+Both prompt profiles describe optional `anchor` in the instructions while keeping `sceneFields` unchanged. Use one anchor for a factual claim when a unique passage supports it. Omit it for fictional bridges or when only unrelated passages match. Flag unsupported claims for review. For example, if the local note registered as `harbor` contains the exact sentence below, these fields belong alongside the scene's other fields:
 
 ```json
 {

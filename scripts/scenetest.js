@@ -33,7 +33,16 @@ try {
     assert.match(run(false,'compile','.'),error)
   }
   delete scene.anchor
-  for(const p of ['short','long']) assert.equal(JSON.parse(run(true,'prompt','.',p)).profile,p)
+  for(const p of ['short','long']){
+    const prompt=JSON.parse(run(true,'prompt','.',p))
+    assert.equal(prompt.profile,p)
+    assert.equal(prompt.sceneFields,'id start end line character offset claim refs action camera query illustration visual sounds')
+    const guidance=prompt.instruction.find(line=>line.includes('anchor: {source, quote}'))
+    assert.match(guidance,/optional.*ID in refs.*verbatim.*local note.*exactly once/)
+    assert.match(guidance,/Never invent.*Omit anchor.*fictional bridges.*no relevant unique passage/)
+    assert.match(guidance,/neither relevance nor truth/)
+    assert.ok(prompt.instruction.some(line=>line.includes('Do not grant approvals')))
+  }
   save('result.json',{query:{pages:{1:{title:'Sample',imageinfo:[{extmetadata:{Artist:{value:'<b>X</b>'}}}]}}}})
   const hit=JSON.parse(run(true,'fixture','result.json')).results[0]
   assert.equal(hit.verified,false)

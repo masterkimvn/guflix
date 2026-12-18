@@ -62,7 +62,8 @@ function prompt(profile) {
     'Write an original long story in acts. Give the lead a choice, test a false lead and return to an earlier object in the ending.',
     'Use original wording. Attach a claim and source IDs to each scene. Mark fictional bridges. Plan physical action and camera around each spoken clause. Separate photo search from illustration prompts.',
     'Do not grant approvals. Require human review of photo subjects, events and places independently of rights, and listen for each line with picture.',
-    'Return draft.json with title and scenes. Use absolute start inclusive/end exclusive at 30 fps. Offset and effect at are relative frames. Retiming follows recording.'
+    'Return draft.json with title and scenes. Use absolute start inclusive/end exclusive at 30 fps. Offset and effect at are relative frames. Retiming follows recording.',
+    'For a factual claim, optionally add anchor: {source, quote} to the scene. Set source to an ID in refs. Copy a relevant, nonblank, single-line quote verbatim from that local note (up to 240 UTF-16 code units). It must occur exactly once. Never invent or paraphrase a quote. Omit anchor for fictional bridges or if no relevant unique passage exists. Flag unsupported claims for human review. A match alone proves neither relevance nor truth.'
   ],sceneFields:'id start end line character offset claim refs action camera query illustration visual sounds',
   example:demo.scenes[0],sources:sources()}
 }
