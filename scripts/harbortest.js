@@ -32,3 +32,43 @@ printf 'sample'
     console.log('Preflight and prepare reject missing AAC or Ogg without creating local/')
   }finally{rmSync(cwd,{recursive:true,force:true})}
 }
+
+for(const flags of [['--json'],['--approved','--other'],['--approved','--json','--json']]){
+  const bad=spawnSync(process.execPath,['scripts/harbor.js','build','local/harbor',...flags],{encoding:'utf8'})
+  assert.equal(bad.status,1)
+  assert.match(bad.stderr,/Use preflight/)
+  assert.equal(bad.stdout,'')
+}
+
+// Opt in to two full builds on hosts with the demo codecs.
+if(process.argv.includes('--build')){
+  const invoke=(...args)=>spawnSync(process.execPath,['scripts/harbor.js',...args],{encoding:'utf8'})
+  for(const json of [true,false]){
+    const dir='local/test-'+crypto.randomUUID()
+    const prep=invoke('prepare',dir)
+    assert.equal(prep.status,0,prep.stderr)
+    try{
+      const args=['build',dir,'--approved']
+      const r=invoke(...args,...(json?['--json']:[]))
+      assert.equal(r.status,0,r.stderr)
+      if(json){
+        const report=JSON.parse(r.stdout)
+        assert.doesNotMatch(r.stdout,/[\/\\]|keeper|rain came down/)
+        assert.deepEqual(report.outputs,[
+          {aspect:'16:9',width:960,height:540,frames:810,seconds:27,fps:30},
+          {aspect:'9:16',width:540,height:960,frames:810,seconds:27,fps:30}
+        ])
+        assert(report.elapsedMs>0 && report.checks.length && report.unmeasured.includes('intelligibility'))
+        assert(report.git.revision===null || /^[a-f0-9]{40}$/.test(report.git.revision))
+        assert.equal(report.versions.node,process.versions.node)
+        console.log(r.stdout)
+      }else{
+        assert.equal(r.stdout.match(/film\.mp4 /g)?.length,2)
+        assert.match(r.stdout,/build \d+\.\d{2} seconds\n$/)
+      }
+      const repeat=invoke(...args,'--json')
+      assert.equal(repeat.status,1)
+      assert.equal(repeat.stdout,'')
+    }finally{rmSync(dir,{recursive:true,force:true})}
+  }
+}

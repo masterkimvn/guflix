@@ -7,11 +7,39 @@ import {delimiter,dirname,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {performance} from 'node:perf_hooks'
 
-const [mode,project,approval]=process.argv.slice(2)
+const [mode,project,approval,format]=process.argv.slice(2)
+const json=mode==='build' && format==='--json' && process.argv.length===6
+const build=mode==='build' && approval==='--approved' && (json || process.argv.length===5)
+const prepare=mode==='prepare' && process.argv.length===4
 const standalone=mode==='preflight' && process.argv.length===3
-assert(standalone || (['prepare','build'].includes(mode) && /^local\/[a-z][a-z0-9-]*$/.test(project)),
-  'Use preflight, prepare local/harbor or build local/harbor --approved')
+assert(standalone || ((prepare || build) && /^local\/[a-z][a-z0-9-]*$/.test(project)),
+  'Use preflight, prepare local/harbor or build local/harbor --approved [--json]')
 const cli=resolve('scripts/cli.js')
+function probe(binary,...args){
+  try{
+    return execFileSync(binary,args,{encoding:'utf8',stdio:['ignore','pipe','ignore'],
+      timeout:3000,maxBuffer:65536}).trim()
+  }catch{return null}
+}
+function checkout(){
+  const result={revision:null,trackedChanges:null}
+  const git=(...args)=>probe('git','--no-optional-locks','--no-lazy-fetch','-c','core.fsmonitor=false',...args)
+  if(process.env.GIT_DIR || process.env.GIT_WORK_TREE || git('rev-parse','--show-toplevel')!==process.cwd()) return result
+  const sha=git('rev-parse','--verify','HEAD')
+  if(/^[0-9a-f]{40}$/.test(sha)){
+    result.revision=sha
+    const status=git('status','--porcelain','--untracked-files=no','--ignore-submodules=all')
+    if(status!==null) result.trackedChanges=status!==''
+  }
+  return result
+}
+function version(tool){
+  return probe(tool,'-version')?.match(/^\w+ version n?(\d{1,4}(?:\.\d{1,4}){1,3})\b/)?.[1]??null
+}
+const receipt=json && {demo:'Two Lights',git:checkout(),versions:{
+  node:process.versions.node.match(/^\d+\.\d+\.\d+$/)?.[0]??null,
+  ffmpeg:version('ffmpeg'),ffprobe:version('ffprobe')
+},outputs:[]}
 const start=performance.now()
 const run=(...args)=>execFileSync(process.execPath,[cli,...args],{encoding:'utf8'})
 const scene=(op,...args)=>run('scene',op,'.',...args)
@@ -184,7 +212,6 @@ if(mode==='prepare'){
   scene('compile')
   console.log('Review the log, draft, WAVs and silent MP4s before binding.')
 }else if(mode==='build'){
-  assert(approval==='--approved','Review the generated fixture before approval')
   process.chdir(project)
   scene('bind','--approved')
   const review=JSON.parse(scene('review'))
@@ -211,7 +238,17 @@ if(mode==='prepare'){
     if(baseline) assert(result.every((x,i)=>x.equals(baseline[i])))
     else baseline=result
     save(dir+'/qa.json',qa)
-    console.log(film,qa.width,qa.height,qa.frames,qa.seconds,qa.peakDB)
+    if(json){
+      const {width,height,frames,seconds,fps}=qa
+      assert([width,height,frames,seconds,fps].every(Number.isFinite) && qa.signal && qa.voice.signal)
+      receipt.outputs.push({aspect,width,height,frames,seconds,fps})
+    }else console.log(film,qa.width,qa.height,qa.frames,qa.seconds,qa.peakDB)
   }
 }
-console.log(mode,((performance.now()-start)/1000).toFixed(2),'seconds')
+if(json){
+  assert.equal(receipt.outputs.length,2)
+  console.log(JSON.stringify({...receipt,elapsedMs:Math.round(performance.now()-start),
+    checks:['aspect, frames and duration','mix and dialogue signal','three located anchors and illustrative visuals',
+      'SRT matches review','rain tail, stop and credit offset','matching dialogue and environment PCM across formats'],
+    unmeasured:['intelligibility','device playback','independent reproduction']},null,2))
+}else console.log(mode,((performance.now()-start)/1000).toFixed(2),'seconds')

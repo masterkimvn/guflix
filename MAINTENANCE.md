@@ -20,7 +20,7 @@ These are targets. Assess progress against linked commits and reproducible check
 No independently reproduced run is documented here yet. No telemetry is required. A tester can keep the following record locally:
 
 1. Record commit SHA, operating system, CPU quota, Node, FFmpeg and ffprobe versions.
-2. Follow [the clean demo](HARBOR.md) without prior project files. Record timings, failures and any manual fixes.
+2. Follow [the clean demo](HARBOR.md) without prior project files. Use the optional `--json` build receipt in that guide to copy measured results. Add preparation time, failures and manual fixes separately. Share only what you choose after inspecting the file.
 3. Check both dimensions, frame counts, anchors, credits, the rain across the cut and SRT timing. Listen on the target device and note any missing words with timecodes.
 4. If choosing to contribute, use the [issue form](.github/ISSUE_TEMPLATE/bug.md) for a minimal synthetic reproduction. Follow [CONTRIBUTING](CONTRIBUTING.md) for a focused PR. Include commands, results and untested cases. Remove personal paths, credentials and unlicensed media. Reviewers should reproduce the issue and inspect source rights before accepting a change.
 

@@ -36,6 +36,16 @@ node scripts/harbor.js build local/harbor --approved
 node scripts/cli.js scene review local/harbor
 ```
 
+For a local JSON receipt, **replace** the build command above on a fresh prepared project. Inspect the file only after a successful exit.
+
+```sh
+node scripts/harbor.js build local/harbor --approved --json > local/receipt.json && cat local/receipt.json
+```
+
+Only a successful pair of renders prints a receipt. Shell redirection can leave an empty file on failure. The receipt lists the mechanical checks, measured outputs, numeric tool versions and elapsed milliseconds from binding through QA (excluding preparation and version probes). Git reports checkout HEAD and tracked changes at build start, ignoring untracked files and submodules. Unknown metadata is null, including when running an archive outside a checkout or with unsupported Git options. A modified checkout cannot be reproduced from HEAD alone.
+
+No telemetry or upload occurs. Inspect the JSON before copying it. Record listening and device observations separately. The receipt cannot establish intelligibility or independent reproduction. To exercise both output modes and failure handling from the checkout, run `node scripts/harbortest.js --build` with the same prerequisites.
+
 The helper runs [scene commands](SCENES.md) for compilation, approval binding, review and both renders. It prints both film paths and the elapsed seconds for each invocation. In local/harbor, open review.json and both build-*/film.mp4 files. Load the adjacent film.srt as external subtitles. Each build also contains timeline.json, credits.json, separate WAV stems and qa.json. Keep these local. After a failed run, inspect the error and start in a fresh directory.
 
 | Time | Check by eye and ear |
