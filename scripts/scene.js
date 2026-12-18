@@ -102,14 +102,19 @@ function compile() {
       assert(e?.reviewed===true,'Review photo against the claim, place and event separately from rights')
       shape(e,'reviewed note expected observed')
       text(e.note)
-      for(const record of [e.expected,e.observed]) {
-        shape(record,'place event')
-        for(const value of Object.values(record)) if(value!==null) text(value,120)
-      }
+      shape(e.expected,'place event')
       for(const key of ['place','event']) {
-        const expected=e.expected[key], observed=e.observed[key]
-        assert(expected===null || observed===null || expected===observed,'Photo '+key+' mismatch in '+s.id)
+        const expected=e.expected[key], observed=e.observed?.[key]
+        if(expected!==null) {
+          text(expected,120)
+          assert(typeof observed==='string' && observed.trim(),
+            'Missing observed.'+key+' in '+s.id+'. Document the required '+key+' from the source or replace the photo.')
+          assert(expected===observed,
+            'Photo '+key+' mismatch in '+s.id+'. Check the source IDs or choose a matching photo.')
+        }
+        if(observed!==null) text(observed,120)
       }
+      shape(e.observed,'place event')
     }
     rights(v.rights)
     assert(['photo','illustration','animation'].includes(v.kind) && ['contain','crop'].includes(v.fit))
@@ -191,12 +196,13 @@ function review(m) {
       assert(mediaCatalog(item)===item.sha256,'Catalog hash mismatch')
     }
     const {kind,file,evidence}=s.visual
+    const context=kind==='photo' && evidence.expected.place===null && evidence.expected.event===null
     return {
       scene:s.id,shot:{start:s.start,end:s.end},
       dialogue:{start:cues[i].start,end:cues[i].end,srt:subtitles[i].split('\n')[1]},
       character:s.character,line:s.line,claim:s.claim,refs:s.refs,
       visual:{kind,file,action:s.action,camera:s.camera,
-        status:kind==='photo'?'manual-review-recorded':'illustrative',
+        status:context?'context-only':kind==='photo'?'manual-review-recorded':'illustrative',
         ...(evidence && {evidence})}
     }
   })

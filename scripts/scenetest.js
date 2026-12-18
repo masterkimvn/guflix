@@ -26,7 +26,6 @@ try {
   assert.equal(hit.creator,'X')
   run(false,'search','test')
   for(const change of [s=>s.start++,s=>s.refs=['missing'],s=>s.visual.rights.verified=false,
-    s=>s.visual.evidence.observed.place='another-location',s=>s.visual.evidence.observed.event='different-event',
     s=>s.visual.evidence.reviewed=false,s=>delete s.visual.evidence,
     s=>s.sounds[0].carry='true',s=>s.sounds[1].carry=true,
     s=>s.visual.rights.license='Unknown',s=>s.sounds[0].at=s.end,s=>s.extra=true]){
@@ -34,6 +33,19 @@ try {
     change(copy.scenes[0])
     save('draft.json',copy)
     run(false,'compile','.')
+  }
+  const evidence=scene.visual.evidence
+  const match=structuredClone(evidence)
+  for(const key of ['place','event']){
+    evidence.observed[key]='other'
+    saveDraft()
+    assert.match(run(false,'compile','.'),new RegExp('Photo '+key+' mismatch'))
+    for(const value of [null,undefined,' ']){
+      evidence.observed[key]=value
+      saveDraft()
+      assert(run(false,'compile','.').includes('Missing observed.'+key))
+    }
+    evidence.observed[key]=match.observed[key]
   }
   saveDraft()
   run(true,'compile','.')
@@ -49,6 +61,27 @@ try {
     writeFileSync(cwd+'/earth.jpg','hash fixture')
     writeFileSync(cwd+'/chord0.wav',readFileSync(cwd+'/earth.wav'))
     run(true,'bind','.','--approved')
+    const read=name=>JSON.parse(readFileSync(cwd+'/'+name))
+    const status=()=>JSON.parse(run(true,'review','.')).rows[0].visual.status
+    assert.equal(status(),'manual-review-recorded')
+    // Reproduce previously accepted metadata in all three records.
+    const manifest=read('manifest.json'), bound=read('takes.json')
+    function setEvidence(value){
+      scene.visual.evidence=manifest.scenes[0].visual.evidence=bound.media[0].visual.evidence=value
+      saveDraft()
+      save('manifest.json',manifest)
+      save('takes.json',bound)
+    }
+    evidence.observed.event=null
+    setEvidence(evidence)
+    for(const args of [['bind','.','--approved'],['review','.'],['render','.'],['render','.','--scene',scene.id]])
+      assert(run(false,...args).includes('Missing observed.event'))
+    const general={place:null,event:null}
+    setEvidence({...match,expected:general,observed:general,note:'Background only'})
+    assert.equal(status(),'context-only')
+    setEvidence({...match,expected:{place:match.expected.place,event:null},observed:{place:match.observed.place,event:null}})
+    assert.equal(status(),'manual-review-recorded')
+    setEvidence(match)
     // A short tone padded with silence passes the signal gate without any words.
     const take=JSON.parse(readFileSync(cwd+'/takes.json')).takes[0]
     assert.equal(take.seconds,5)

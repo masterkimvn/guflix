@@ -14,7 +14,7 @@ The installed equivalent is `guflix scene review local/line`. The command rechec
 
 Read each row across. Compare the character's line and claim with the source IDs, planned visual, action and camera. Shot and dialogue windows are absolute frames at 30 fps with exclusive ends. Dialogue starts at the shot start plus the authored offset. The WAV duration, including silence, rounds up to whole frames using the same logic as the render timeline and SRT. The dialogue.srt field shows the subtitle time range.
 
-A photo marked `manual-review-recorded` carries the author's evidence notes. Illustrations and animations are marked `illustrative`. Check relevance and factual accuracy yourself. These windows cannot align phrases or words within the recording. Speech content stays unchecked. Listen with picture before accepting the edit.
+A photo marked `manual-review-recorded` carries the author's notes for the requested fields only. A `context-only` photo provides background. Illustrations and animations are marked `illustrative`. Check relevance and factual accuracy yourself. These windows cannot align phrases or words within the recording. Speech content stays unchecked. Listen with picture before accepting the edit.
 
 ## Audition one scene
 
@@ -119,6 +119,23 @@ For each photo, compare the full image, original caption, date and reliable loca
 }
 ```
 
-Use consistent canonical IDs. A different known place or event fails compilation. Use null for unavailable metadata and explain independent corroboration in note. Reject an uncertain match. Never set reviewed based solely on a search hit. The compiler compares supplied fields and cannot geolocate an image or authenticate an assertion.
+For the Apollo 8 event above, `expected` records the scene's requirements and `observed` records what the source documents. Include both keys in each object. Compare place and event independently using consistent IDs. Each required value must match exactly. Missing, blank or null observations fail for a required field. A different ID produces a mismatch error. If a scene needs only a location, set expected.event to null. A location match alone cannot establish an event.
+
+For a general context photo, use this evidence object only when neither field is required:
+
+```json
+{
+  "reviewed": true,
+  "note": "Generic night sky for background only. No particular place or event is depicted.",
+  "expected": {"place":null,"event":null},
+  "observed": {"place":null,"event":null}
+}
+```
+
+Keep known observations even when the corresponding requirement is null. Label context as background and never use it as documentary proof. Do not clear requirements to pass a failed check.
+
+For an original illustration, set `visual.kind` to `"illustration"` and `visual.file` to a local file such as `"orbit-diagram.png"`. Supply the normal framing and rights fields and omit `visual.evidence`. Identify the diagram as illustrative.
+
+Compile, bind, review and render recheck the draft, including previously bound projects. For missing support, document the source or replace the photo, then recompile and reapprove. The CLI only compares supplied metadata. It cannot authenticate an image or determine its location from a filename.
 
 Before binding, play every take against the line. After rendering, listen with the picture on, following each clause through its associated action and checking the final word before every change. A padded clip with one sound can pass peak and duration checks while omitting a whole line. The media test demonstrates this with 100 ms of tone padded to five seconds. The take report leaves speechContent unchecked even after manual approval.
