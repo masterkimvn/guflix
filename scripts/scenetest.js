@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {execFileSync,spawnSync} from 'node:child_process'
-import {mkdirSync,mkdtempSync,writeFileSync,rmSync,readFileSync} from 'node:fs'
+import {readdirSync,mkdirSync,mkdtempSync,writeFileSync,rmSync,readFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 import {demo} from './scenedemo.js'
 
@@ -33,7 +33,28 @@ try {
     saveDraft()
     assert.match(run(false,'compile','.'),error)
   }
+  scene.anchor={source:'earthrise',quote:excerpt}
+  draft.scenes.push({...structuredClone(demo.scenes[1]),refs:['other']})
+  saveDraft()
+  const before=readdirSync(cwd)
+  const plan=run(true,'plan','.')
+  assert.deepEqual(readdirSync(cwd),before)
+  assert.doesNotMatch(plan,/Phà đỏ|Bến tàu|An unrelated ferry/)
+  const {stage,fps,rows}=JSON.parse(plan)
+  assert.equal(stage,'draft')
+  assert.equal(fps,30)
+  assert.deepEqual(rows.map(r=>[r.scene,r.shot,r.plannedVoiceStart,r.anchor,r.visual.kind,r.visual.file]),[
+    ['earth',{start:0,end:180},3,{status:'located',source:'earthrise'},'photo','earth.jpg'],
+    ['snow',{start:180,end:390},183,{status:'unanchored'},'animation','model.mp4']
+  ])
+  assert.deepEqual(rows.map(r=>[r.claim,r.refs]),draft.scenes.map(s=>[s.claim,s.refs]))
+  run(false,'plan','.','--approved')
+  writeFileSync(cwd+'/source.md','Changed note')
+  assert.match(run(false,'plan','.'),/No exact anchor match/)
+  writeFileSync(cwd+'/source.md',note)
+  draft.scenes.pop()
   delete scene.anchor
+  saveDraft()
   for(const p of ['short','long']){
     const prompt=JSON.parse(run(true,'prompt','.',p))
     assert.equal(prompt.profile,p)

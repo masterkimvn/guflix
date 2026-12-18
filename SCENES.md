@@ -2,6 +2,12 @@
 
 Use Node 22+, FFmpeg with libx264, ffprobe and local trusted files. The installed command is `guflix scene`. In the repository use `npm run -s scene --` or `node scripts/cli.js scene`. Scene assembly defaults to 960×540 landscape at 30 fps. The existing portrait renderer and brief format are unchanged.
 
+## Check the draft before recording
+
+Run `node scripts/cli.js scene plan local/line` to print a JSON storyboard from the current draft, local notes and voice profiles. It applies compile validation, including profile approval, rights fields and photo evidence requirements. It reads no takes or visual files and writes no manifest. Existing bindings and manifests are ignored.
+
+Each row pairs the line, claim and source IDs with the chosen visual, action and camera. Review `unanchored` claims. A `located` anchor means the passage matched once in the cited note. Check relevance and accuracy yourself. The report omits note excerpts but includes authored dialogue and claims. Shot ranges use absolute 30 fps frames [start, end). `plannedVoiceStart` is the absolute frame after the scripted offset. Use `scene review` after binding for recorded take windows.
+
 ## Review narration against picture before rendering
 
 After binding, run this read-only check in the source checkout:
