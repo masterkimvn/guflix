@@ -1,6 +1,9 @@
 # GUFLIX changelog
 
-## Unreleased
+## 1.0.1
+
+- **Inspect approved scenes.** Use `scene review` with `--text`, `--pace` or `--captions`, and `scene still --scene ID --frame N` for a local 30 fps frame. Preview in portrait with `--portrait`. Source anchors locate text and signal warnings guide listening. Check facts, speech and phone wrapping yourself.
+- **Prepare inputs.** Run `scene prompt`, `compile`, `bind` and `render`. Review photo evidence separately from licensing. Commons search requires explicit online consent. Supply approved voices and animation. FFmpeg and ffprobe are external prerequisites.
 
 - **Reproduce a complete edit.** Build [Two Lights](HARBOR.md) locally from original illustrations and synthetic narration in both orientations.
 
@@ -23,7 +26,7 @@ The landscape animated shorts in the showcase use custom scenes. The default ver
 
 ## Maintenance history
 
-Selected changes by Git commit date. Links identify the implementation, not historical test runs. The [1.0.0 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.0) was published on 2026-12-17 UTC. Later entries are available from source on main. See [Two Lights](HARBOR.md) for a current reproducibility check.
+Selected changes by Git commit date. Links identify the implementation, not historical test runs. The [1.0.0 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.0) was published on 2026-12-17 UTC. The next distribution includes the main changes marked 1.0.1. See [Two Lights](HARBOR.md) for a current reproducibility check.
 
 | Date | Track | Change and user benefit | Commit |
 | --- | --- | --- | --- |
@@ -35,21 +38,23 @@ Selected changes by Git commit date. Links identify the implementation, not hist
 | 2026-12-17 | In 1.0.0 | Search across local catalogs and follow the contributor guides. | [4dd0c6e](https://github.com/masterkimvn/guflix/commit/4dd0c6e8f7a778a0a45cf1fef73e38942640cd3b) |
 | 2026-12-17 | In 1.0.0 | Add offline installation checks for the optional sound pack. | [7a49468](https://github.com/masterkimvn/guflix/commit/7a494688a93b4b436ce69aeb2a095826c43c31e2) |
 | 2026-12-17 | In 1.0.0 | Prepare the stable CLI and scoped distribution. | [a7559e0](https://github.com/masterkimvn/guflix/commit/a7559e0350e247603aea0eb2173ccebab46000c6) |
-| 2026-12-18 | Main · unreleased | Route production tasks through six skills and try the timed ferry exercise. | [36eef18](https://github.com/masterkimvn/guflix/commit/36eef18e2e8484a4aaaf57badb2155f014818fbf) |
-| 2026-12-18 | Main · unreleased | Export SRT cues, inspect media locally and compare handoff camera angles. | [b194139](https://github.com/masterkimvn/guflix/commit/b1941397d62a5c0cb3eaae01c81ccfd05942174e) |
-| 2026-12-18 | Main · unreleased | Connect local notes, visuals, approved WAVs and credits in a shared scene manifest. | [60cdbed](https://github.com/masterkimvn/guflix/commit/60cdbed03cc628b0de29d1bafabe3003274a9417) |
-| 2026-12-18 | Main · unreleased | Separate editorial photo review from rights approval and expose unchecked speech content. | [01f2bc2](https://github.com/masterkimvn/guflix/commit/01f2bc251ec664621bdbe49289978744e350f80f) |
-| 2026-12-18 | Main · unreleased | Add vertical output to scene assembly while retaining landscape defaults. | [590bf33](https://github.com/masterkimvn/guflix/commit/590bf330773c9538bb52797dd8081403b906c67d) |
-| 2026-12-18 | Main · unreleased | Audition one bound scene with local timing and its own subtitles. | [a98c92d](https://github.com/masterkimvn/guflix/commit/a98c92dad71d63e323815052b5cc192dc32eee2d) |
-| 2026-12-18 | Main · unreleased | Carry an environment or Foley cue across one cut and preserve its position in previews. | [337dc71](https://github.com/masterkimvn/guflix/commit/337dc71739757132b18d4df736d5213bb631139b) |
-| 2026-12-18 | Main · unreleased | Show how to distinguish the source CLI from the stable download. | [b7350b2](https://github.com/masterkimvn/guflix/commit/b7350b2a53a4d5070c7f22b17cc08e639c990294) |
-| 2026-12-18 | Main · unreleased | Compare narration windows, claims and planned pictures before encoding. | [28cddbd](https://github.com/masterkimvn/guflix/commit/28cddbd0102e20c0493f174aaaea1066f4e82d4f) |
-| 2026-12-18 | Main · unreleased | Reject missing required photo observations and distinguish background context. | [3efeb8f](https://github.com/masterkimvn/guflix/commit/3efeb8f5c5b3bebd3ca685368ca55db382c97e2f) |
-| 2026-12-18 | Main · unreleased | Flag quiet edges and sparse takes for listening without changing approvals. | [9ed3430](https://github.com/masterkimvn/guflix/commit/9ed343097024261711a241aef21a0fd9800ff544) |
-| 2026-12-18 | Main · unreleased | Locate a unique passage in a cited local note and invalidate approval after edits. | [4e514cb](https://github.com/masterkimvn/guflix/commit/4e514cb3d0f0abe53d236abd494385fe2a5c4b2b) |
-| 2026-12-18 | Main · unreleased | Reproduce Two Lights with local illustrations and scratch speech in both orientations. | [3cdf85b](https://github.com/masterkimvn/guflix/commit/3cdf85b8f54623a7642a5322382bc77af4db98c6) |
-| 2026-12-18 | Main · unreleased | Check the Two Lights voice and codecs offline before creating files. | [ae089aa](https://github.com/masterkimvn/guflix/commit/ae089aa86f451145f0c2ce58fd97d28d6eab8e34) |
-| 2026-12-18 | Main · unreleased | Read approved storyboard and audio warnings in the terminal with scene review --text. | [11c96cc](https://github.com/masterkimvn/guflix/commit/11c96ccece80db3485b968cf80b48ac93cb0bdb0) |
-| 2026-12-18 | Main · unreleased | Inspect the first framed picture of an approved scene as PNG. | [ccc32fb](https://github.com/masterkimvn/guflix/commit/ccc32fb03660073a569f15877ca9f034392349f9) |
-| 2026-12-18 | Main · unreleased | Rank gaps between takes and review picture time around each take. | [a25161c](https://github.com/masterkimvn/guflix/commit/a25161c8cbe9e45aaf7b25948cba7c40a951c22f) |
-| 2026-12-18 | Main · unreleased | Review subtitle length and density over rounded SRT display windows. | [ce97e59](https://github.com/masterkimvn/guflix/commit/ce97e596cce5676b60fe09f17233945e2c5d93b6) |
+| 2026-12-18 | In 1.0.1 | Route production tasks through six skills and try the timed ferry exercise. | [36eef18](https://github.com/masterkimvn/guflix/commit/36eef18e2e8484a4aaaf57badb2155f014818fbf) |
+| 2026-12-18 | In 1.0.1 | Export SRT cues, inspect media locally and compare handoff camera angles. | [b194139](https://github.com/masterkimvn/guflix/commit/b1941397d62a5c0cb3eaae01c81ccfd05942174e) |
+| 2026-12-18 | In 1.0.1 | Connect local notes, visuals, approved WAVs and credits in a shared scene manifest. | [60cdbed](https://github.com/masterkimvn/guflix/commit/60cdbed03cc628b0de29d1bafabe3003274a9417) |
+| 2026-12-18 | In 1.0.1 | Separate editorial photo review from rights approval and expose unchecked speech content. | [01f2bc2](https://github.com/masterkimvn/guflix/commit/01f2bc251ec664621bdbe49289978744e350f80f) |
+| 2026-12-18 | In 1.0.1 | Add vertical output to scene assembly while retaining landscape defaults. | [590bf33](https://github.com/masterkimvn/guflix/commit/590bf330773c9538bb52797dd8081403b906c67d) |
+| 2026-12-18 | In 1.0.1 | Audition one bound scene with local timing and its own subtitles. | [a98c92d](https://github.com/masterkimvn/guflix/commit/a98c92dad71d63e323815052b5cc192dc32eee2d) |
+| 2026-12-18 | In 1.0.1 | Carry an environment or Foley cue across one cut and preserve its position in previews. | [337dc71](https://github.com/masterkimvn/guflix/commit/337dc71739757132b18d4df736d5213bb631139b) |
+| 2026-12-18 | In 1.0.1 | Show how to distinguish the source CLI from the stable download. | [b7350b2](https://github.com/masterkimvn/guflix/commit/b7350b2a53a4d5070c7f22b17cc08e639c990294) |
+| 2026-12-18 | In 1.0.1 | Compare narration windows, claims and planned pictures before encoding. | [28cddbd](https://github.com/masterkimvn/guflix/commit/28cddbd0102e20c0493f174aaaea1066f4e82d4f) |
+| 2026-12-18 | In 1.0.1 | Reject missing required photo observations and distinguish background context. | [3efeb8f](https://github.com/masterkimvn/guflix/commit/3efeb8f5c5b3bebd3ca685368ca55db382c97e2f) |
+| 2026-12-18 | In 1.0.1 | Flag quiet edges and sparse takes for listening without changing approvals. | [9ed3430](https://github.com/masterkimvn/guflix/commit/9ed343097024261711a241aef21a0fd9800ff544) |
+| 2026-12-18 | In 1.0.1 | Locate a unique passage in a cited local note and invalidate approval after edits. | [4e514cb](https://github.com/masterkimvn/guflix/commit/4e514cb3d0f0abe53d236abd494385fe2a5c4b2b) |
+| 2026-12-18 | In 1.0.1 | Reproduce Two Lights with local illustrations and scratch speech in both orientations. | [3cdf85b](https://github.com/masterkimvn/guflix/commit/3cdf85b8f54623a7642a5322382bc77af4db98c6) |
+| 2026-12-18 | In 1.0.1 | Check the Two Lights voice and codecs offline before creating files. | [ae089aa](https://github.com/masterkimvn/guflix/commit/ae089aa86f451145f0c2ce58fd97d28d6eab8e34) |
+| 2026-12-18 | In 1.0.1 | Read approved storyboard and audio warnings in the terminal with scene review --text. | [11c96cc](https://github.com/masterkimvn/guflix/commit/11c96ccece80db3485b968cf80b48ac93cb0bdb0) |
+| 2026-12-18 | In 1.0.1 | Inspect the first framed picture of an approved scene as PNG. | [ccc32fb](https://github.com/masterkimvn/guflix/commit/ccc32fb03660073a569f15877ca9f034392349f9) |
+| 2026-12-18 | In 1.0.1 | Rank gaps between takes and review picture time around each take. | [a25161c](https://github.com/masterkimvn/guflix/commit/a25161c8cbe9e45aaf7b25948cba7c40a951c22f) |
+| 2026-12-18 | In 1.0.1 | Review subtitle length and density over rounded SRT display windows. | [ce97e59](https://github.com/masterkimvn/guflix/commit/ce97e596cce5676b60fe09f17233945e2c5d93b6) |
+| 2026-12-18 | In 1.0.1 | Export local Two Lights JSON build receipts. | [a7b1331](https://github.com/masterkimvn/guflix/commit/a7b1331d39b576bfa78029c141acb2adee54b796) |
+| 2026-12-18 | In 1.0.1 | Inspect later frames at scene-local output indices. | [5b40b90](https://github.com/masterkimvn/guflix/commit/5b40b90a0cbef9c32a3144c9fefe66980d74e8fb) |

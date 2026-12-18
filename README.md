@@ -8,17 +8,17 @@
 
 **[Find assets](#find-an-asset-before-rendering) · [AI agent playbook](AGENT_PLAYBOOK.md) · [Developer guide](DEVELOPING.md) · [Demos](DEMOS.md)**
 
-**[GUFLIX 1.0.0 distribution](RELEASE.md) · [Changelog](CHANGELOG.md)**
+**[GUFLIX 1.0.1 distribution](RELEASE.md) · [Changelog](CHANGELOG.md)**
 
 **[Dated maintenance history](CHANGELOG.md#maintenance-history) · [Build the 27-second Two Lights demo](HARBOR.md) · [Maintenance plan](MAINTENANCE.md)**
 
-### New on main / not in stable 1.0.0
+### Narrated scenes in 1.0.1
 
-For `scene`, `cues` and `qa`, use the source checkout below. Both builds report `1.0.0`. With Node.js 22+ and a POSIX shell, check for the specific render options before running the [scene walkthrough](SCENES.md).
+[Download the 1.0.1 archive and checksum](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1) or use the tagged source below. This version adds `scene`, `cues` and `qa` to the 1.0.0 CLI. With Node.js 22+ and a POSIX shell, check for the specific render options before running the [scene walkthrough](SCENES.md).
 
 ```sh
-git clone --branch main https://github.com/masterkimvn/guflix.git guflix-main
-cd guflix-main
+git clone --branch v1.0.1 https://github.com/masterkimvn/guflix.git guflix-101
+cd guflix-101
 help_text=$(node scripts/cli.js scene help) &&
   printf '%s\n' "$help_text" | grep -F -- 'render DIR [--scene ID] [--portrait]'
 ```
@@ -81,7 +81,7 @@ Open `dist/episode.mp4` and `dist/review.png`. Copy them before rendering again.
 <details>
 <summary>Setup and troubleshooting</summary>
 
-Run `npm run setup` to check installed programs. Set `HYPERFRAMES_BROWSER_PATH` if Chromium is outside PATH. Use a writable home directory and npm cache. Installation needs registry access or a populated cache. The npm private flag prevents accidental registry publication.
+Run `npm run setup` to check installed programs. Set `HYPERFRAMES_BROWSER_PATH` if Chromium is outside PATH. Use a writable home directory and npm cache. Installation needs registry access or a populated cache. The scoped package targets GitHub Packages.
 
 Linux is the tested platform. Minimum hardware requirements and other operating systems remain unverified. Allow memory for Chromium and disk space for temporary frames. Only in an isolated, trusted container without Chromium sandbox support, `STUDIO_CONTAINER=1` disables the sandbox for gallery and seek tests.
 

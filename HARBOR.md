@@ -4,7 +4,7 @@ A boat approaches two lights in the rain. A note tells the narrator which one to
 
 ## From a clean checkout
 
-Use Git, Node.js 22+ and matching FFmpeg and ffprobe binaries on PATH. Use a build with Flite voice `slt`, libx264, AAC and Ogg Vorbis decoding. This example uses Node built-ins and the repository CLI directly. No npm install, browser, account or API key is required for this example. The stable 1.0.0 tag predates the scene commands.
+Use Git, Node.js 22+ and matching FFmpeg and ffprobe binaries on PATH. Use a build with Flite voice `slt`, libx264, AAC and Ogg Vorbis decoding. This example uses Node built-ins and the repository CLI directly. No npm install, browser, account or API key is required for this example. The earlier 1.0.0 tag predates the scene commands.
 
 ```sh
 git clone --branch main https://github.com/masterkimvn/guflix.git guflix-harbor

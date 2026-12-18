@@ -1,12 +1,16 @@
-# GUFLIX 1.0.0 distribution
+# GUFLIX 1.0.1 distribution
 
 ## Core package
+
+Download the TGZ and SHA256SUMS.txt together from [v1.0.1](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1). Run `sha256sum -c SHA256SUMS.txt` in that directory before installation. With authenticated GitHub Packages access, configure the `@masterkimvn` scope for `https://npm.pkg.github.com` and install `@masterkimvn/guflix@1.0.1`. Keep the default registry for public dependencies.
+
+For a 1.0.0 project, initialize a separate folder, copy your briefs and their referenced inputs there, and validate before switching. Keep the original for rollback. For a Linux smoke check run `node scripts/packtest.js PATH_TO_TGZ` from a checkout. It installs the trusted archive with lifecycle scripts disabled in a temporary folder.
 
 Node.js 22+ for local lookup; install the render dependencies from [the quick start](README.md#quick-start) for video output. The portable npm archive includes the CLI, renderer, code, documentation, examples, catalogs and starter sound effects. It does **not** include optional 3D or full SFX pack bytes.
 
 ```sh
-npm exec --package ./masterkimvn-guflix-1.0.0.tgz -- guflix --version
-npm exec --package ./masterkimvn-guflix-1.0.0.tgz -- guflix init my-film
+npm exec --package ./masterkimvn-guflix-1.0.1.tgz -- guflix --version
+npm exec --package ./masterkimvn-guflix-1.0.1.tgz -- guflix init my-film
 cd my-film
 npm ci
 npm run setup
