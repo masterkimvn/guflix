@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
+import {execFileSync,spawnSync} from 'node:child_process'
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 
@@ -23,9 +23,17 @@ try {
       visual:{kind:'illustration',file:'bars.png',fit,x:1,y:0.5,in:0,
         rights:{creator:'Fixture',source,date:'2026-01-01',license:'Original',verified:true}}}
   })
+  ff('-f','lavfi','-i','sine=d=0.1:f=1200','cue.wav')
+  scenes[1].sounds.push({bus:'foley',at:21,db:0,file:'cue.wav',rights:scenes[1].visual.rights})
   save('draft.json',{title:'Bars',scenes})
   cli('scene','compile','.')
   cli('scene','bind','.','--approved')
+  const reject=(scene,why)=>{
+    const r=spawnSync(process.execPath,[resolve('scripts/cli.js'),'scene','render','.','--scene',scene],{cwd,encoding:'utf8'})
+    assert.equal(r.status,1)
+    assert.match(r.stderr,why)
+  }
+  reject('absent',/Unknown scene ID/)
   const renders=[]
   for(const [profile,width,height,aspect] of [['landscape',960,540,'16:9'],['portrait',540,960,'9:16']]){
     const {film,output}=JSON.parse(cli('scene','render','.',...(profile==='portrait'?['--portrait']:[])))
@@ -43,9 +51,33 @@ try {
       assert(rgb(first,20,300)[0]<50 && rgb(first,20,340)[0]>220)
       assert(rgb(second,20,20)[2]>220 && rgb(second,500,900)[2]>220)
     }else assert(rgb(first,20,20)[0]>220)
+    const args=profile==='portrait'?['--portrait','--scene','crop']:['--scene','crop']
+    const preview=JSON.parse(cli('scene','render','.',...args))
+    assert.equal(preview.film,undefined)
+    assert.match(preview.preview,/^preview-crop-[^/]+\/preview\.mp4$/)
+    const base=preview.preview.slice(0,-11)
+    const local=JSON.parse(read(base+'timeline.json'))
+    assert.deepEqual(local.preview,{scene:'crop',sourceStart:30,sourceEnd:60})
+    assert.equal(local.scenes.length,1)
+    assert.deepEqual([local.scenes[0].start,local.scenes[0].end,local.cues[0].start,local.cues[0].end],[0,30,3,15])
+    assert.equal(read(base+'preview.srt').toString().trim(),'1\n00:00:00,100 --> 00:00:00,500\ncrop')
+    const check=JSON.parse(cli('qa',preview.preview,'--frames','30','--aspect',aspect,'--duration','1','--require-audio'))
+    assert.deepEqual([check.width,check.height],[width,height])
+    const pixels=ff('-ss','0.5','-i',preview.preview,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
+    assert.deepEqual(rgb(pixels,20,20),rgb(second,20,20))
+    const pcm=ff('-i',preview.preview,'-ac','1','-ar','48000','-f','s16le','-')
+    const onset=start=>{
+      for(let i=start;i<pcm.length/2;i++) if(Math.abs(pcm.readInt16LE(i*2))>500) return i/48000
+      throw Error('Missing cue')
+    }
+    const voice=onset(0), effect=onset(28800)
+    assert(Math.abs(voice-.1)<.002 && Math.abs(effect-.7)<.002)
+    console.log('Preview',profile,check.frames,voice,effect)
     renders.push({srt:read(dir+'film.srt'),cues:timeline.cues,audio:ff('-i',film,'-vn','-f','s16le','-')})
     console.log(profile,width,height,qa.frames,qa.seconds)
   }
   assert.deepEqual(renders[0],renders[1])
+  writeFileSync(cwd+'/contain.wav',read('crop.wav'))
+  reject('crop',/Stale voice/)
   console.log('Framing, decoded audio, cues and SRT passed')
 } finally {rmSync(cwd,{recursive:true,force:true})}

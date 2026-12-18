@@ -1,3 +1,4 @@
+import {parseArgs} from 'node:util'
 import assert from 'node:assert/strict'
 import { readFileSync, writeFileSync, lstatSync, mkdirSync, mkdtempSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -165,22 +166,37 @@ function approvedMedia(m) {
     sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
   }))
 }
-function render(m,flag) {
-  assert(flag===undefined || flag==='--portrait','Expected render DIR [--portrait]')
+function render(project,args) {
+  const {values}=parseArgs({args,options:{portrait:{type:'boolean',multiple:true},scene:{type:'string',multiple:true}}})
+  const flag=values.portrait?.length
+  assert((flag??0)<=1 && (values.scene?.length??0)<=1,'Duplicate render option')
+  const selected=values.scene?.[0]
+  const index=selected===undefined ? -1 : project.scenes.findIndex(s=>s.id===selected)
+  assert(selected===undefined || index>=0,'Unknown scene ID')
   const output=flag
     ? {profile:'portrait',width:540,height:960,aspect:'9:16'}
     : {profile:'landscape',width:960,height:540,aspect:'16:9'}
-  const takes=bind(m)
+  const allTakes=bind(project)
   const approved=json('takes.json')
-  assert(digest(takes)===digest(approved.takes),'Stale voice. Review and bind takes again.')
-  assert(digest(approvedMedia(m))===digest(approved.media),'Stale media or rights')
-  const dir=mkdtempSync('build-')
+  assert(digest(allTakes)===digest(approved.takes),'Stale voice. Review and bind takes again.')
+  assert(digest(approvedMedia(project))===digest(approved.media),'Stale media or rights')
+  // Select only after the full project's approval and hashes have been checked.
+  const one=rows=>index<0?rows:[rows[index]]
+  const takes=one(allTakes), mediaRows=one(approved.media)
+  const source=project.scenes[index]
+  const m=index<0?project:{
+    ...project,preview:{scene:selected,sourceStart:source.start,sourceEnd:source.end},
+    scenes:[{...source,start:0,end:source.end-source.start}],
+    cues:[{...project.cues[index],start:source.offset,end:source.end-source.start}]
+  }
+  const name=index<0?'film':'preview'
+  const dir=mkdtempSync(index<0?'build-':'preview-'+selected+'-')
   const out=name=>dir+'/'+name
   const credits=[], buses=['dialogue','environment','foley','music']
   const cues=[]
   for(const [i,s] of m.scenes.entries()){
     const v=s.visual, n=s.end-s.start, duration=n/30
-    const sha256=approved.media[i].visual.sha256
+    const sha256=mediaRows[i].visual.sha256
     const size=output.width+':'+output.height
     const contain=v.fit==='contain'
     // Account for source sample aspect in portrait. Keep the original landscape graph.
@@ -194,7 +210,7 @@ function render(m,flag) {
     ff(...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
        ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1','-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p',clip)
     assert(Number(execFileSync('ffprobe',['-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',clip]).toString().split(',')[0])===n,'Short visual '+s.id)
-    const sounds=approved.media[i].sounds.map(a=>{
+    const sounds=mediaRows[i].sounds.map(a=>{
       if(!a.catalog) return a
       const item=catalog.find(x=>x.id===a.catalog)
       assert(mediaCatalog(item)===item.sha256,'Catalog hash mismatch')
@@ -211,7 +227,7 @@ function render(m,flag) {
     }
   }
   const {subtitles}=validateCues(m.scenes.map(s=>({layout:s.id,frames:s.end-s.start})),{fps:30,cues})
-  writeFileSync(out('film.srt'),subtitles.join('\n'))
+  writeFileSync(out(name+'.srt'),subtitles.join('\n'))
   save(out('credits.json'),credits)
   save(out('timeline.json'),{...m,cues,output})
   for(const key of [...buses,'video']){
@@ -222,8 +238,8 @@ function render(m,flag) {
   ff(...buses.flatMap(b=>input(out(b+'.wav'))),'-filter_complex',
     '[0:a]asplit[vo][key];[3:a][key]sidechaincompress=threshold=0.015:ratio=6:attack=8:release=300[bed];[vo][1:a][2:a][bed]amix=inputs=4:normalize=0:duration=first,alimiter=limit=0.89:level=false:latency=true',
     '-c:a','pcm_s24le',out('mix.wav'))
-  ff(...input(out('video.mp4')),...input(out('mix.wav')),'-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out('film.mp4'))
-  show({film:out('film.mp4'),output,frames:m.scenes.at(-1).end})
+  ff(...input(out('video.mp4')),...input(out('mix.wav')),'-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out(name+'.mp4'))
+  show({[name]:out(name+'.mp4'),scene:selected,output,frames:m.scenes.at(-1).end})
 }
 function mediaCatalog(item){return hash(readFileSync(resolve(root,item.path)))}
 
@@ -244,8 +260,8 @@ function candidates(data){
   })
 }
 try {
-  assert(!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | render DIR [--portrait] | search QUERY --online | fixture FILE')
+  assert(op==='render'||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -270,7 +286,7 @@ try {
         if(op==='bind'){
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
-        }else if(op==='render') render(m,option)
+        }else if(op==='render') render(m,process.argv.slice(4))
         else throw Error('Unknown scene command')
       }
     }

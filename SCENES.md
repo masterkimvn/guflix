@@ -2,6 +2,19 @@
 
 Use Node 22+, FFmpeg with libx264, ffprobe and local trusted files. The installed command is `guflix scene`. In the repository use `npm run -s scene --` or `node scripts/cli.js scene`. Scene assembly defaults to 960×540 landscape at 30 fps. The existing portrait renderer and brief format are unchanged.
 
+## Audition one scene
+
+After binding, select a scene ID from the manifest. For example, review the lantern handoff in the sample project:
+
+```sh
+guflix scene render local/line --scene pass
+guflix scene render local/line --scene pass --portrait
+```
+
+The command checks the full project's manifest, approved takes and media before encoding only that scene. Use the printed preview path. Each run creates a fresh preview-ID directory with a random suffix, preview.mp4, preview.srt, stems, credits and timeline.json. The timeline keeps original frame bounds under preview.sourceStart and preview.sourceEnd. The clip starts at zero and retains the visual in-point, framing and scene-relative sound and voice delays.
+
+Listen with picture on to check the words and the action. Audio signal checks cannot establish what was said. Dynamics processors start fresh, so review transitions and the final mix in the complete render. Omit --scene to build the whole film.
+
 ## Portrait Shorts
 
 After binding the same project, add `--portrait` to render directly to 540×960 at 30 fps. Each run creates a separate build. Use the exact film path printed by render in place of BUILD below.
