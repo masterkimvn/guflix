@@ -16,6 +16,15 @@ Read each row across. Compare the character's line and claim with the source IDs
 
 A photo marked `manual-review-recorded` carries the author's notes for the requested fields only. A `context-only` photo provides background. Illustrations and animations are marked `illustrative`. Check relevance and factual accuracy yourself. These windows cannot align phrases or words within the recording. Speech content stays unchecked. Listen with picture before accepting the edit.
 
+### Find takes worth listening to
+
+Each review row includes `voiceSignal` for the WAV alone, excluding the scene offset. The check reuses the mono 24 kHz signed 16-bit decode. `peak` is the largest absolute sample (0–32768). Consecutive 20 ms windows with RMS at or above −50 dBFS count as active. The final partial window counts only its actual samples.
+
+- `leadingMs` and `trailingMs` measure low-signal time at each edge. At 1,000 ms or more, look for `long-leading-gap` or `long-trailing-gap`. With no active window both values span the full take.
+- `activeFraction` is active time divided by total time (0–1). Values below 0.10 trigger `low-active-fraction`.
+
+Use the warnings to choose takes to audition. Deliberate pauses and quiet voices can trigger them, while noise or music can hide gaps. They never change approval, timing, subtitles or audio. The existing silent-take gate still applies. `speechContent` stays `unchecked` even with no warnings. Listen for missing or unclear words yourself.
+
 ## Audition one scene
 
 After binding, select a scene ID from the manifest. For example, review the lantern handoff in the sample project:

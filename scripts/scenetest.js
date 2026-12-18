@@ -86,6 +86,30 @@ try {
     const take=JSON.parse(readFileSync(cwd+'/takes.json')).takes[0]
     assert.equal(take.seconds,5)
     assert.equal(take.speechContent,'unchecked')
+    const row=()=>JSON.parse(run(true,'review','.')).rows[0]
+    const padded=row()
+    assert.equal(padded.speechContent,'unchecked')
+    assert.deepEqual(padded.voiceSignal.warnings,['long-trailing-gap','low-active-fraction'])
+    assert.equal(padded.voiceSignal.trailingMs,4900)
+    assert.equal(padded.voiceSignal.activeFraction,0.02)
+    function compare(source){
+      rmSync(cwd+'/takes.json')
+      tone(source)
+      run(true,'bind','.','--approved')
+      const result=row()
+      assert.deepEqual(result.dialogue,padded.dialogue)
+      return result.voiceSignal
+    }
+    const baseline=compare('sine=d=5')
+    assert.equal(baseline.peak,padded.voiceSignal.peak)
+    assert.deepEqual(baseline.warnings,[])
+    assert.equal(baseline.activeFraction,1)
+    const delayed=compare('sine=d=4,adelay=1000:all=1')
+    assert.deepEqual(delayed.warnings,['long-leading-gap'])
+    assert.equal(delayed.leadingMs,1000)
+    assert.deepEqual(compare('sine=d=4.02,adelay=980:all=1').warnings,[])
+    assert.deepEqual(compare('sine=d=0.1,apad=whole_dur=5'),padded.voiceSignal)
+    console.log('Matched peak',baseline.peak,'trailing ms',padded.voiceSignal.trailingMs,'leading ms',delayed.leadingMs)
     writeFileSync(cwd+'/earth.jpg','new bytes')
     assert.match(run(false,'render','.'),/Stale media/)
     assert.match(run(false,'review','.'),/Stale media/)

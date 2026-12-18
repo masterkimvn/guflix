@@ -155,13 +155,42 @@ function wav(file) {
   assert(info.format.format_name==='wav' && info.streams.length===1 && info.streams[0].codec_name.startsWith('pcm_'),'PCM WAV required')
   return {sha256,seconds:Number(info.format.duration)}
 }
-function bind(m) {
+// Reuse the binding decode. Keep advisory data outside the signed-off take record.
+function measureSignal(pcm,diagnostics) {
+  const samples=pcm.length/2, block=480 // 20 ms at 24 kHz
+  const thresholdPower=32768**2 * 10**(-50/10)
+  let peak=0, active=0, first=samples, last=0
+  for(let start=0;start<samples;start+=block){
+    const end=Math.min(start+block,samples)
+    let power=0
+    for(let j=start;j<end;j++){
+      const x=pcm.readInt16LE(j*2)
+      peak=Math.max(peak,Math.abs(x))
+      if(diagnostics) power+=x*x
+    }
+    if(diagnostics && power>=(end-start)*thresholdPower){
+      first=Math.min(first,start)
+      last=end
+      active+=end-start
+    }
+  }
+  if(diagnostics && samples){
+    const warnings=[]
+    if(first>=24000) warnings.push('long-leading-gap')
+    if(samples-last>=24000) warnings.push('long-trailing-gap')
+    if(active*10<samples) warnings.push('low-active-fraction')
+    diagnostics.push({peak,leadingMs:first/24,trailingMs:(samples-last)/24,
+      activeFraction:active/samples,warnings})
+  }
+  return peak
+}
+
+function bind(m,diagnostics) {
   return m.scenes.map(s=>{
     const file=s.id+'.wav', take=wav(file)
     assert(take.seconds>0 && take.seconds*30<=s.end-s.start-s.offset+.001,'Voice overruns '+file)
     const pcm=ff('-f','wav',...input(file),'-ac','1','-ar','24000','-f','s16le','pipe:1')
-    let peak=0
-    for(let i=0;i<pcm.length;i+=2) peak=Math.max(peak,Math.abs(pcm.readInt16LE(i)))
+    const peak=measureSignal(pcm,diagnostics)
     assert(peak>33,'Silent voice '+file)
     return {file,...take,speechContent:'unchecked',binding:digest([s.character,m.profiles[s.character],s.line])}
   })
@@ -173,8 +202,8 @@ function approvedMedia(m) {
     sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
   }))
 }
-function checkApproval(project) {
-  const allTakes=bind(project)
+function checkApproval(project,diagnostics) {
+  const allTakes=bind(project,diagnostics)
   const approved=json('takes.json')
   assert(digest(allTakes)===digest(approved.takes),'Stale voice. Review and bind takes again.')
   assert(digest(approvedMedia(project))===digest(approved.media),'Stale media or rights')
@@ -188,7 +217,8 @@ function timedCues(m,takes) {
 }
 
 function review(m) {
-  const {allTakes}=checkApproval(m)
+  const diagnostics=[]
+  const {allTakes}=checkApproval(m,diagnostics)
   const {cues,subtitles}=timedCues(m,allTakes)
   const rows=m.scenes.map((s,i)=>{
     for(const a of s.sounds.filter(a=>a.catalog)){
@@ -198,6 +228,7 @@ function review(m) {
     const {kind,file,evidence}=s.visual
     const context=kind==='photo' && evidence.expected.place===null && evidence.expected.event===null
     return {
+      voiceSignal:diagnostics[i],speechContent:allTakes[i].speechContent,
       scene:s.id,shot:{start:s.start,end:s.end},
       dialogue:{start:cues[i].start,end:cues[i].end,srt:subtitles[i].split('\n')[1]},
       character:s.character,line:s.line,claim:s.claim,refs:s.refs,
