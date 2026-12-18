@@ -74,6 +74,23 @@ function rights(r) {
   assert(r.verified===true && ['CC0-1.0','Public-Domain','CC-BY-4.0','CC-BY-SA-4.0','Original'].includes(r.license),'Unverified rights')
 }
 const catalog=JSON.parse(readFileSync(resolve(root,'sound-effects.json'))).sounds
+// Locate a single passage without copying note text into the compiled outputs.
+function locateAnchor(scene,sources) {
+  const anchor=scene.anchor
+  assert(anchor && typeof anchor==='object','Expected anchor object in '+scene.id)
+  shape(anchor,'source quote')
+  const {source,quote}=anchor
+  assert(scene.refs.includes(source),'Anchor source must be in refs for '+scene.id)
+  assert(typeof quote==='string' && quote.trim() && quote.isWellFormed() &&
+    quote.length<=240 && !/[\r\n]/.test(quote),'Expected a nonblank single-line quote up to 240 characters in '+scene.id)
+  const {notes}=sources.find(s=>s.id===source)
+  const start=notes.indexOf(quote)
+  assert(start>=0,'No exact anchor match in '+source+' for '+scene.id)
+  assert(notes.indexOf(quote,start+1)<0,'Ambiguous anchor in '+source+'. Include more surrounding text.')
+  const startByte=Buffer.byteLength(notes.slice(0,start))
+  return {source,startByte,endByte:startByte+Buffer.byteLength(quote),sha256:hash(quote)}
+}
+
 function compile() {
   const refs=sources(), draft=json('draft.json'), profiles=json('voices.json')
   shape(draft,'title scenes')
@@ -82,7 +99,7 @@ function compile() {
   const ids=new Set(), cues=[]
   let cursor=0
   for(const s of draft.scenes) {
-    shape(s,'id start end line character offset claim refs action camera query illustration visual sounds')
+    shape(s,'id start end line character offset claim refs action camera query illustration visual sounds'+(Object.hasOwn(s,'anchor')?' anchor':''))
     assert(!ids.has(id(s.id)) && s.start===cursor,'Duplicate ID or timeline gap')
     ids.add(s.id)
     cursor=range(s.end,s.start+1,54000)
@@ -90,6 +107,7 @@ function compile() {
     range(s.offset,0,s.end-s.start-1)
     for(const k of ['line','claim','action','camera','query','illustration']) text(s[k],k==='query'?120:400)
     assert(Array.isArray(s.refs) && s.refs.length && s.refs.every(x=>refs.some(r=>r.id===x)),'Unknown source')
+    if(Object.hasOwn(s,'anchor')) s.anchor=locateAnchor(s,refs)
     assert(Object.hasOwn(profiles,id(s.character)), 'Missing voice profile')
     const p=profiles[s.character]
     shape(p,'engine model preset provenance approved')
@@ -196,8 +214,8 @@ function bind(m,diagnostics) {
   })
 }
 function approvedMedia(m) {
-  return m.scenes.map(({visual,sounds,claim,refs})=>({
-    claim,refs,sourceDigest:digest(m.sources),
+  return m.scenes.map(({visual,sounds,claim,refs,anchor})=>({
+    claim,refs,...(anchor && {anchor}),sourceDigest:digest(m.sources),
     visual:{...visual,sha256:media(visual.file)},
     sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
   }))
@@ -232,6 +250,7 @@ function review(m) {
       scene:s.id,shot:{start:s.start,end:s.end},
       dialogue:{start:cues[i].start,end:cues[i].end,srt:subtitles[i].split('\n')[1]},
       character:s.character,line:s.line,claim:s.claim,refs:s.refs,
+      anchor:s.anchor?{status:'located',...s.anchor}:{status:'unanchored'},
       visual:{kind,file,action:s.action,camera:s.camera,
         status:context?'context-only':kind==='photo'?'manual-review-recorded':'illustrative',
         ...(evidence && {evidence})}

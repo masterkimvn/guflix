@@ -87,6 +87,23 @@ Start from the generated folder or the [worked draft generator](scripts/scenedem
 4. In voices.json key each approved profile by character. Include engine, model, preset, provenance and approved (boolean). For a recorded performer use the recording session and consent reference. Use an authorized PCM WAV named after the scene ID. Trim leading silence, then set offset from the scratch read. No substitute speech is generated on failure.
 5. Bind after review. The approval record ties each WAV to its role, profile and text and includes hashes for visuals and local effects. Render rejects changed files, notes and stale approvals. Archive manifest.json before recompiling and takes.json before rebinding. Neither is overwritten. Recheck changed words and takes yourself. Peaks and hashes cannot verify speaker identity, consent or intelligibility.
 
+### Point a claim to a local passage
+
+Optionally add one `anchor` to a draft scene. For example, if the local note registered as `harbor` contains the exact sentence below, these fields belong alongside the scene's other fields:
+
+```json
+{
+  "refs": ["harbor"],
+  "anchor": {"source": "harbor", "quote": "A red ferry arrived."}
+}
+```
+
+The source ID must be in that scene's refs. Use a nonblank single line of up to 240 UTF-16 code units. Matching is literal, including case, spacing and Unicode composition. If the text occurs more than once, even in overlapping matches, choose a longer unique passage. Missing or ambiguous matches block compilation.
+
+`scene review` reports `anchor.status` as `located`, with source ID, SHA-256 of the matched UTF-8 passage and zero-based startByte (inclusive) and endByte (exclusive) in the decoded note encoded as UTF-8 without an initial BOM. Use sources.json to find the file. The draft retains the quote, while the compiled anchor stores only the locator and hash. Omit anchor for `unanchored`. Existing projects need no changes. After changing an anchor or note, recompile and reapprove the project.
+
+This locates text for a human reviewer. Read the surrounding context and check the original evidence yourself. A note can be inaccurate or unrelated to the claim. The command never fetches the cited URL or executes the note.
+
 ## Select and process pictures
 
 ```sh

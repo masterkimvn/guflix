@@ -16,9 +16,23 @@ try {
   const scene=structuredClone(demo.scenes[0])
   const draft={title:'Example',scenes:[scene]}
   const saveDraft=()=>save('draft.json',draft)
-  save('sources.json',[{id:'earthrise',file:'source.md',url:'https://www.nasa.gov/'}])
-  writeFileSync(cwd+'/source.md','A fictional observation.')
+  save('sources.json',[{id:'earthrise',file:'source.md',url:'https://www.nasa.gov/'},
+    {id:'other',file:'other.txt',url:'https://www.nasa.gov/other'}])
   save('voices.json',{maker:{engine:'fixture',model:'test',preset:'default',provenance:'synthetic',approved:true}})
+  const note='Bến tàu 🌊\nA red ferry arrived. A red ferry left.'
+  writeFileSync(cwd+'/source.md',note)
+  writeFileSync(cwd+'/other.txt','An unrelated ferry.')
+  for(const [source,quote,error] of [
+    ['earthrise','a red ferry arrived.',/No exact/],
+    ['earthrise','A red ferry',/Ambiguous/],
+    ['other','An unrelated ferry.',/must be in refs/],
+    ['earthrise',' ',/nonblank/],['earthrise','a'.repeat(241),/240/]
+  ]){
+    scene.anchor={source,quote}
+    saveDraft()
+    assert.match(run(false,'compile','.'),error)
+  }
+  delete scene.anchor
   for(const p of ['short','long']) assert.equal(JSON.parse(run(true,'prompt','.',p)).profile,p)
   save('result.json',{query:{pages:{1:{title:'Sample',imageinfo:[{extmetadata:{Artist:{value:'<b>X</b>'}}}]}}}})
   const hit=JSON.parse(run(true,'fixture','result.json')).results[0]
@@ -64,6 +78,7 @@ try {
     const read=name=>JSON.parse(readFileSync(cwd+'/'+name))
     const status=()=>JSON.parse(run(true,'review','.')).rows[0].visual.status
     assert.equal(status(),'manual-review-recorded')
+    assert.equal(JSON.parse(run(true,'review','.')).rows[0].anchor.status,'unanchored')
     // Reproduce previously accepted metadata in all three records.
     const manifest=read('manifest.json'), bound=read('takes.json')
     function setEvidence(value){
@@ -110,6 +125,37 @@ try {
     assert.deepEqual(compare('sine=d=4.02,adelay=980:all=1').warnings,[])
     assert.deepEqual(compare('sine=d=0.1,apad=whole_dur=5'),padded.voiceSignal)
     console.log('Matched peak',baseline.peak,'trailing ms',padded.voiceSignal.trailingMs,'leading ms',delayed.leadingMs)
+    const recompile=()=>{
+      rmSync(cwd+'/manifest.json')
+      saveDraft()
+      run(true,'compile','.')
+    }
+    scene.anchor={source:'earthrise',quote:'A red ferry arrived.'}
+    recompile()
+    assert.match(run(false,'review','.'),/Stale media/)
+    rmSync(cwd+'/takes.json')
+    run(true,'bind','.','--approved')
+    const located=row().anchor
+    assert.equal(located.source,'earthrise')
+    assert.equal(located.status,'located')
+    assert.equal(located.startByte,Buffer.byteLength('Bến tàu 🌊\n'))
+    assert.equal(Buffer.from(note).subarray(located.startByte,located.endByte).toString(),scene.anchor.quote)
+    assert(!JSON.stringify(row()).includes(scene.anchor.quote))
+    writeFileSync(cwd+'/source.md','A blue ferry arrived.')
+    assert.match(run(false,'review','.'),/No exact/)
+    writeFileSync(cwd+'/source.md',note+' More context.')
+    assert.match(run(false,'review','.'),/Stale manifest/)
+    recompile()
+    assert.match(run(false,'review','.'),/Stale media/)
+    writeFileSync(cwd+'/source.md',note)
+    scene.anchor.quote='A red ferry left.'
+    recompile()
+    assert.match(run(false,'render','.'),/Stale media/)
+    delete scene.anchor
+    recompile()
+    assert.match(run(false,'review','.'),/Stale media/)
+    rmSync(cwd+'/takes.json')
+    run(true,'bind','.','--approved')
     writeFileSync(cwd+'/earth.jpg','new bytes')
     assert.match(run(false,'render','.'),/Stale media/)
     assert.match(run(false,'review','.'),/Stale media/)
