@@ -13,12 +13,19 @@ git rev-parse HEAD
 node -v
 ffmpeg -version
 ffprobe -version
+node scripts/harbor.js preflight
 node scripts/harbor.js prepare local/harbor
 ```
 
 Record the SHA. To replay the same revision in another clean clone, run `git switch --detach SHA` with that recorded value before preparing. Use a new lowercase directory directly under local for each run. The script refuses to overwrite an existing project.
 
-If preparation reports a missing filter, check `ffmpeg -hide_banner -filters` for flite and `ffmpeg -hide_banner -encoders` for libx264 and AAC. Test the voice directly with `ffmpeg -v error -f lavfi -i flite=text=ready:voice=slt -f null -`. Use a compatible local build from a trusted distributor if needed. There is no tone or cloud fallback.
+### Check the tools before creating a project
+
+Run `node scripts/harbor.js preflight` on its own first. It prints the resolved executable paths, inspects the bundled rain cue with ffprobe, decodes a short Vorbis segment, synthesizes “ready” with Flite slt, encodes one H.264 frame and encodes 0.1 seconds of silence to AAC. Output goes to memory. It needs no project folder, network, telemetry, installation or demo render. Each operation has a ten-second timeout. Preparation repeats these checks before creating directories.
+
+Stop on a nonzero exit. Check the printed paths and first failed operation. Restore a missing or damaged `docs/media/sfx/rain-window.ogg` from the same checkout. For decoding, check the Ogg demuxer, Vorbis decoder and PCM output. For speech, check the Flite filter and slt voice. For encoding, check libx264 and the H.264 muxer, or the native AAC encoder and ADTS muxer. Select a compatible local tool pair on PATH and retry. There is no fallback voice.
+
+Tested on Debian 13 Linux x86-64 with Node 24.22.3 and FFmpeg/ffprobe 7.1.5. Other operating systems are untested. A pass covers these small operations only. The full build also needs working filters, MP4 muxing and writable project storage.
 
 ## Review before binding
 

@@ -2,13 +2,15 @@
 import assert from 'node:assert/strict'
 import {execFileSync,spawn} from 'node:child_process'
 import {once} from 'node:events'
-import {mkdirSync,readFileSync,writeFileSync} from 'node:fs'
-import {dirname,resolve} from 'node:path'
+import {accessSync,constants,statSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
+import {delimiter,dirname,resolve} from 'node:path'
+import {fileURLToPath} from 'node:url'
 import {performance} from 'node:perf_hooks'
 
 const [mode,project,approval]=process.argv.slice(2)
-assert(['prepare','build'].includes(mode) && /^local\/[a-z][a-z0-9-]*$/.test(project),
-  'Use prepare local/harbor or build local/harbor --approved')
+const standalone=mode==='preflight' && process.argv.length===3
+assert(standalone || (['prepare','build'].includes(mode) && /^local\/[a-z][a-z0-9-]*$/.test(project)),
+  'Use preflight, prepare local/harbor or build local/harbor --approved')
 const cli=resolve('scripts/cli.js')
 const start=performance.now()
 const run=(...args)=>execFileSync(process.execPath,[cli,...args],{encoding:'utf8'})
@@ -107,14 +109,58 @@ async function animate(id,shot){
   assert.equal((await finished)[0],0,'Illustration encoding failed')
 }
 
-if(mode==='prepare'){
-  try{
-    ff('-f','lavfi','-i','flite=text=ready:voice=slt','-f','null','-')
-    ff('-f','lavfi','-i','color=s=64x64','-frames:v','1','-c:v','libx264','-f','null','-')
-    execFileSync('ffprobe',['-version'])
-  }catch{
-    throw Error('Need ffprobe and FFmpeg with libx264 and Flite voice slt. See HARBOR.md.')
+function executable(name){
+  for(const dir of (process.env.PATH??'').split(delimiter)){
+    const path=resolve(dir,process.platform==='win32'?name+'.exe':name)
+    try{
+      accessSync(path,constants.X_OK)
+      if(statSync(path).isFile()) return path
+    }catch{ /* Continue searching PATH. */ }
   }
+  throw Error('Missing '+name+'. Put the executable on PATH and retry.')
+}
+
+function preflight(){
+  const ffmpeg=executable('ffmpeg'), probe=executable('ffprobe')
+  console.log('ffmpeg',ffmpeg)
+  console.log('ffprobe',probe)
+  const cue=fileURLToPath(new URL('../docs/media/sfx/rain-window.ogg',import.meta.url))
+  const env={...process.env}
+  delete env.FFREPORT
+  function check(label,tool,args,valid=buf=>buf.length>0){
+    try{
+      const data=execFileSync(tool,['-v','error',...args],{
+        env,timeout:10000,maxBuffer:1048576,stdio:['ignore','pipe','pipe']
+      })
+      if(!valid(data))throw Error('No usable output')
+    }catch(err){
+      const detail=err.stderr?.toString().trim().slice(0,240)||err.message
+      throw Error(label+' failed. '+detail)
+    }
+    console.log('OK',label)
+  }
+  try{accessSync(cue,constants.R_OK)}
+  catch{throw Error('Restore docs/media/sfx/rain-window.ogg from the checkout.')}
+  const input=['-protocol_whitelist','file','-f','ogg','-i',cue]
+  check('ffprobe Vorbis stream inspection',probe,[...input,'-select_streams','a:0',
+    '-show_entries','stream=codec_name','-of','csv=p=0'],buf=>buf.toString().trim()==='vorbis')
+  check('Ogg Vorbis decoding',ffmpeg,[...input,'-t','0.1','-f','s16le','pipe:1'])
+  check('Flite slt voice',ffmpeg,['-f','lavfi','-i','flite=text=ready:voice=slt','-f','s16le','pipe:1'],
+    buf=>buf.some(Boolean))
+  check('H.264 libx264 encoding',ffmpeg,['-f','lavfi','-i','color=s=64x64','-frames:v','1',
+    '-c:v','libx264','-f','h264','pipe:1'])
+  check('AAC encoding',ffmpeg,['-f','lavfi','-i','anullsrc=r=48000:cl=mono','-t','0.1',
+    '-c:a','aac','-f','adts','pipe:1'])
+}
+
+if(standalone || mode==='prepare'){
+  try{ preflight() }
+  catch(err){
+    console.error(err.message+' Check the bundled cue and tool requirements in HARBOR.md.')
+    process.exit(1)
+  }
+}
+if(mode==='prepare'){
   mkdirSync('local',{recursive:true})
   mkdirSync(project)
   process.chdir(project)
@@ -137,7 +183,7 @@ if(mode==='prepare'){
   save('draft.json',{title:'Two lights',scenes})
   scene('compile')
   console.log('Review the log, draft, WAVs and silent MP4s before binding.')
-}else{
+}else if(mode==='build'){
   assert(approval==='--approved','Review the generated fixture before approval')
   process.chdir(project)
   scene('bind','--approved')
