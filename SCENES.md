@@ -2,6 +2,20 @@
 
 Use Node 22+, FFmpeg with libx264, ffprobe and local trusted files. The installed command is `guflix scene`. In the repository use `npm run -s scene --` or `node scripts/cli.js scene`. Scene assembly defaults to 960×540 landscape at 30 fps. The existing portrait renderer and brief format are unchanged.
 
+## Review narration against picture before rendering
+
+After binding, run this read-only check in the source checkout:
+
+```sh
+node scripts/cli.js scene review local/line
+```
+
+The installed equivalent is `guflix scene review local/line`. The command rechecks the manifest, bound takes, media and catalog hashes locally. It uses FFmpeg and ffprobe to inspect audio. It prints JSON to stdout without writing a build or encoding picture.
+
+Read each row across. Compare the character's line and claim with the source IDs, planned visual, action and camera. Shot and dialogue windows are absolute frames at 30 fps with exclusive ends. Dialogue starts at the shot start plus the authored offset. The WAV duration, including silence, rounds up to whole frames using the same logic as the render timeline and SRT. The dialogue.srt field shows the subtitle time range.
+
+A photo marked `manual-review-recorded` carries the author's evidence notes. Illustrations and animations are marked `illustrative`. Check relevance and factual accuracy yourself. These windows cannot align phrases or words within the recording. Speech content stays unchecked. Listen with picture before accepting the edit.
+
 ## Audition one scene
 
 After binding, select a scene ID from the manifest. For example, review the lantern handoff in the sample project:

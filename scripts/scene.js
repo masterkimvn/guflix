@@ -168,6 +168,41 @@ function approvedMedia(m) {
     sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
   }))
 }
+function checkApproval(project) {
+  const allTakes=bind(project)
+  const approved=json('takes.json')
+  assert(digest(allTakes)===digest(approved.takes),'Stale voice. Review and bind takes again.')
+  assert(digest(approvedMedia(project))===digest(approved.media),'Stale media or rights')
+  return {allTakes,approved}
+}
+
+function timedCues(m,takes) {
+  const cues=m.cues.map((cue,i)=>({...cue,end:cue.start+Math.ceil(takes[i].seconds*30-1e-6)}))
+  const bounds=m.scenes.map(s=>({layout:s.id,frames:s.end-s.start}))
+  return {cues,...validateCues(bounds,{fps:m.fps,cues})}
+}
+
+function review(m) {
+  const {allTakes}=checkApproval(m)
+  const {cues,subtitles}=timedCues(m,allTakes)
+  const rows=m.scenes.map((s,i)=>{
+    for(const a of s.sounds.filter(a=>a.catalog)){
+      const item=catalog.find(x=>x.id===a.catalog)
+      assert(mediaCatalog(item)===item.sha256,'Catalog hash mismatch')
+    }
+    const {kind,file,evidence}=s.visual
+    return {
+      scene:s.id,shot:{start:s.start,end:s.end},
+      dialogue:{start:cues[i].start,end:cues[i].end,srt:subtitles[i].split('\n')[1]},
+      character:s.character,line:s.line,claim:s.claim,refs:s.refs,
+      visual:{kind,file,action:s.action,camera:s.camera,
+        status:kind==='photo'?'manual-review-recorded':'illustrative',
+        ...(evidence && {evidence})}
+    }
+  })
+  show({fps:m.fps,speechContent:'unchecked',rows})
+}
+
 function render(project,args) {
   const {values}=parseArgs({args,options:{portrait:{type:'boolean',multiple:true},scene:{type:'string',multiple:true}}})
   const flag=values.portrait?.length
@@ -178,10 +213,7 @@ function render(project,args) {
   const output=flag
     ? {profile:'portrait',width:540,height:960,aspect:'9:16'}
     : {profile:'landscape',width:960,height:540,aspect:'16:9'}
-  const allTakes=bind(project)
-  const approved=json('takes.json')
-  assert(digest(allTakes)===digest(approved.takes),'Stale voice. Review and bind takes again.')
-  assert(digest(approvedMedia(project))===digest(approved.media),'Stale media or rights')
+  const {allTakes,approved}=checkApproval(project)
   // Select only after the full project's approval and hashes have been checked.
   const one=rows=>index<0?rows:[rows[index]]
   const takes=one(allTakes), mediaRows=one(approved.media)
@@ -195,7 +227,7 @@ function render(project,args) {
   const dir=mkdtempSync(index<0?'build-':'preview-'+selected+'-')
   const out=name=>dir+'/'+name
   const credits=[], buses=['dialogue','environment','foley','music']
-  const cues=[]
+  const {cues,subtitles}=timedCues(m,takes)
   for(const [i,s] of m.scenes.entries()){
     const v=s.visual, n=s.end-s.start, duration=n/30
     const sha256=mediaRows[i].visual.sha256
@@ -226,7 +258,6 @@ function render(project,args) {
       return {...a,...item}
     })
     credits.push({scene:s.id,visual:{...v,sha256},sounds,voice:takes[i],profile:m.profiles[s.character]})
-    cues.push({...m.cues[i],end:s.start+s.offset+Math.ceil(takes[i].seconds*30-1e-6)})
     for(const bus of buses){
       const clips=bus==='dialogue'?[{file:takes[i].file,at:s.offset,db:0}]:sounds.filter(a=>a.bus===bus)
       const filters=clips.map((a,j)=>{
@@ -239,7 +270,6 @@ function render(project,args) {
         '-filter_complex',filters.join(';'),'-ac','1','-c:a','pcm_f32le',out(bus+i+'.wav'))
     }
   }
-  const {subtitles}=validateCues(m.scenes.map(s=>({layout:s.id,frames:s.end-s.start})),{fps:30,cues})
   writeFileSync(out(name+'.srt'),subtitles.join('\n'))
   save(out('credits.json'),credits)
   save(out('timeline.json'),{...m,cues,output})
@@ -274,7 +304,7 @@ function candidates(data){
 }
 try {
   assert(op==='render'||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | review DIR | render DIR [--scene ID] [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -299,6 +329,9 @@ try {
         if(op==='bind'){
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
+        }else if(op==='review'){
+          assert(option===undefined,'Expected review DIR')
+          review(m)
         }else if(op==='render') render(m,process.argv.slice(4))
         else throw Error('Unknown scene command')
       }

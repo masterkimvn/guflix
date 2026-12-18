@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {execFileSync,spawnSync} from 'node:child_process'
-import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {readdirSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {resolve} from 'node:path'
 
 mkdirSync('local',{recursive:true})
@@ -12,15 +12,17 @@ const ff=(...args)=>execFileSync('ffmpeg',['-v','error',...args],{cwd,maxBuffer:
 try {
   assert.match(cli('scene','help'),/--portrait/)
   const source='https://github.com/masterkimvn/guflix'
-  save('sources.json',[{id:'pattern',url:source,file:'notes.txt'}])
+  save('sources.json',[{id:'pattern',url:source,file:'notes.txt'},{id:'detail',url:source+'/tree/main',file:'detail.txt'}])
   writeFileSync(cwd+'/notes.txt','Synthetic framing test')
   save('voices.json',{tone:{engine:'test',model:'sine',preset:'440',provenance:'Signal only',approved:true}})
   ff('-f','lavfi','-i','color=red:s=320x180,drawbox=x=160:y=0:w=160:h=180:c=blue:t=fill','-frames:v','1','bars.png')
+  writeFileSync(cwd+'/detail.txt','Synthetic crop test')
+  ff('-i','bars.png','-vf','drawbox=x=0:y=0:w=50:h=180:c=green:t=fill','detail.png')
   const scenes=['contain','crop'].map((fit,i)=>{
-    ff('-f','lavfi','-i','sine=d=0.4:f='+(440+i*220),fit+'.wav')
+    ff('-f','lavfi','-i','sine=d='+(i?0.4:0.411)+':f='+(440+i*220),fit+'.wav')
     return {id:fit,start:i*30,end:(i+1)*30,offset:3,character:'tone',line:fit,claim:'Fixture',
-      refs:['pattern'],action:'Hold',camera:'Locked',query:'bars',illustration:'Color bars',sounds:[],
-      visual:{kind:'illustration',file:'bars.png',fit,x:1,y:0.5,in:0,
+      refs:[i?'detail':'pattern'],action:'Hold',camera:'Locked',query:'bars',illustration:'Color bars',sounds:[],
+      visual:{kind:'illustration',file:i?'detail.png':'bars.png',fit,x:1,y:0.5,in:0,
         rights:{creator:'Fixture',source,date:'2026-01-01',license:'Original',verified:true}}}
   })
   ff('-f','lavfi','-i','sine=d=0.1:f=1200','cue.wav')
@@ -34,6 +36,18 @@ try {
     assert.match(r.stderr,why)
   }
   reject('absent',/Unknown scene ID/)
+  const before=readdirSync(cwd)
+  const sheet=JSON.parse(cli('scene','review','.'))
+  assert.deepEqual(readdirSync(cwd),before)
+  assert.equal(sheet.speechContent,'unchecked')
+  assert.equal(sheet.rows.length,2)
+  for(const [i,r] of sheet.rows.entries()){
+    const s=scenes[i]
+    assert.deepEqual(r.shot,{start:s.start,end:s.end})
+    assert.deepEqual([r.scene,r.line,r.claim,r.character,r.refs,r.visual.file,r.visual.status],
+      [s.id,s.line,s.claim,s.character,s.refs,s.visual.file,'illustrative'])
+    assert.deepEqual([r.dialogue.start,r.dialogue.end],i?[33,45]:[3,16])
+  }
   const renders=[]
   for(const [profile,width,height,aspect] of [['landscape',960,540,'16:9'],['portrait',540,960,'9:16']]){
     const {film,output}=JSON.parse(cli('scene','render','.',...(profile==='portrait'?['--portrait']:[])))
@@ -41,6 +55,12 @@ try {
     const timeline=JSON.parse(read(dir+'timeline.json'))
     assert.deepEqual(output,{profile,width,height,aspect})
     assert.deepEqual(timeline.output,output)
+    const blocks=read(dir+'film.srt').toString().trim().split('\n\n')
+    for(const [i,{dialogue,line}] of sheet.rows.entries()){
+      const cue=timeline.cues[i]
+      assert.deepEqual([cue.start,cue.end],[dialogue.start,dialogue.end])
+      assert.equal(blocks[i],[i+1,dialogue.srt,line].join('\n'))
+    }
     const qa=JSON.parse(cli('qa',film,'--aspect',aspect,'--duration','2','--frames','60','--voice',dir+'dialogue.wav'))
     assert.deepEqual([qa.width,qa.height,qa.fps],[width,height,30])
     const frame=t=>ff('-ss',t,'-i',film,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')

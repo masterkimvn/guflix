@@ -37,6 +37,7 @@ try {
   }
   saveDraft()
   run(true,'compile','.')
+  run(false,'review','.')
   run(false,'bind','.','--approved')
   if(process.argv[2]==='media'){
     const tone=source=>execFileSync('ffmpeg',['-v','error','-y','-f','lavfi','-i',source,'earth.wav'],{cwd})
@@ -54,11 +55,14 @@ try {
     assert.equal(take.speechContent,'unchecked')
     writeFileSync(cwd+'/earth.jpg','new bytes')
     assert.match(run(false,'render','.'),/Stale media/)
+    assert.match(run(false,'review','.'),/Stale media/)
     tone('sine=d=3')
     assert.match(run(false,'render','.'),/Stale voice/)
+    assert.match(run(false,'review','.'),/Stale voice/)
     scene.line='A different line.'
     saveDraft()
     assert.match(run(false,'render','.'),/Stale manifest/)
+    assert.match(run(false,'review','.'),/Stale manifest/)
     rmSync(cwd+'/manifest.json')
     run(true,'compile','.')
     tone('sine=d=0.1,apad=whole_dur=5')
