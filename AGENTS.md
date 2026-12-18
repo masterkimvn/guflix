@@ -10,7 +10,7 @@ Scope: this public GUFLIX repository. Keep user media, private brand assets, ren
 - Draft under `local/` with `npm run studio -- profiles draft PROFILE NAME`. Add `--posters` only after installing the required, verified local packs and optional renderer per [ASSETS.md](ASSETS.md). Use existing models only if they add a visible explanation and preserve credits. A 3D still is not footage, animation, or evidence.
 
 ## Sound effects
-- Read [the SFX guide](SOUND_EFFECTS.md). Search by action and surface; use `npm run sfx -- browse` to audition alternatives. Record cue ID, contact time, gain and why that sound belongs. Distinguish a real recording from a substitute. Check a cut with dialogue and music muted, then check the final mix. Never import private or unverified audio into this public repo.
+- Read [the SFX guide](SOUND_EFFECTS.md). Search by action and surface; use `npm run sfx -- browse` to audition alternatives. Record cue ID, contact time, gain and why that sound belongs. Distinguish a real recording from a substitute. For narrated work review voice against picture first, without music. Then isolate effects for timing and listen to the final mix. For motion-only work begin with a silent pass. Never import private or unverified audio into this public repo.
 
 ## Editorial and render gates
 1. Write the spoken answer and verify its dated primary source before choosing motion. Compare questions, payoffs and opening layouts with the last two available briefs. If history is missing say so. Rewording alone does not count as a new story. Vary at least two shots.

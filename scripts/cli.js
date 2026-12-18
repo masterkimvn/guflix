@@ -8,6 +8,11 @@ const manifest=JSON.parse(readFileSync(resolve(root,'package.json'),'utf8'));
 const [op='help',...args]=process.argv.slice(2);
 try{
  if(op==='--version'||op==='-v')console.log(manifest.version);
+ else if(op==='cues'||op==='qa'){
+  const result=spawnSync(process.execPath,[resolve(root,'scripts/review.js'),op,...args],{stdio:'inherit'});
+  if(result.error)throw result.error;
+  process.exitCode=result.status??1;
+ }
  else if(op==='init'){
   if(args.length!==1||!/^[a-z][a-z0-9-]{1,62}$/i.test(args[0]))throw Error('Choose a new folder name: guflix init my-film');
   const dest=resolve(args[0]);if(existsSync(dest))throw Error('Folder already exists: '+dest);
@@ -28,6 +33,6 @@ try{
   const child=spawnSync(process.execPath,[resolve(root,'scripts',op+'.js'),...args],{cwd:root,stdio:'inherit'});
   if(child.error)throw child.error; process.exitCode=child.status??1;
  } else if(op==='help'||op==='--help') {
-  console.log('GUFLIX '+manifest.version+'\nguflix discover search QUERY [--json]\nguflix sfx search QUERY\nguflix init my-film\nRun authoring, rendering and audio browsing in an initialized project.');
+  console.log('GUFLIX '+manifest.version+'\nguflix discover search QUERY [--json]\nguflix sfx search QUERY\nguflix init my-film\nguflix cues BRIEF SHEET [--voice FILE] [--srt NEW_FILE]\nguflix qa VIDEO [--aspect W:H] [--duration SEC] [--frames N] [--require-audio] [--voice FILE]\nRun authoring, rendering and audio browsing in an initialized project.');
  } else throw Error('Unknown command. Run guflix --help; render and browse inside your project.');
 }catch(e){console.error(e.message);process.exitCode=1;}

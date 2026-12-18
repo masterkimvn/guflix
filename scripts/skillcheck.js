@@ -9,7 +9,8 @@ const index = text(root + '/README.md')
 const skills = readdirSync(root, { withFileTypes: true })
   .filter(entry => entry.isDirectory())
   .map(entry => entry.name)
-assert.equal(skills.length, 6)
+const core = ['narrator-first', 'character-contact', 'camera-continuity', 'asset-research', 'sound-mix', 'delivery-review']
+for (const id of core) assert(skills.includes(id), 'Missing required skill ' + id)
 for (const file of ['AGENTS.md', 'AGENT_PLAYBOOK.md', 'README.md'])
   assert(text(file).includes('](docs/skills/README.md)'), file)
 
@@ -47,7 +48,7 @@ for (const [i, scene] of scenes.entries()) {
   assert.equal(cue.start, frame)
   frame += scene.frames
   assert.equal(cue.end, frame)
-  for (const key of ['line', 'picture', 'sound'])
+  for (const key of ['line', 'picture', 'camera', 'asset', 'sound'])
     assert(typeof cue[key] === 'string' && cue[key].trim(), 'Missing ' + key)
 }
 assert.equal(frame, 6 * fps)

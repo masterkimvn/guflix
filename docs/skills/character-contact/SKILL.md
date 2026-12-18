@@ -25,3 +25,5 @@ At 24 fps inspect frames 327–345 inclusive. The final tile is empty. In the so
 - [ ] The same frame gives the same result after a reverse seek. A still grid alone cannot establish this.
 
 See [Three.js Object3D](https://threejs.org/docs/pages/Object3D.html#worldToLocal), [custom demo setup](../../../DEMOS.md) and [camera continuity](../camera-continuity/SKILL.md).
+
+See [local review commands and their limits](../../../REVIEW.md).

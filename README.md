@@ -45,6 +45,7 @@ GUFLIX renders vertical motion-layout videos locally. Optional 3D models can bec
 ## Video production skills
 
 [Choose a practical skill](docs/skills/README.md) for storyboarding, hand contact, camera moves, asset research, sound or phone review. Try the six-second ferry exercise with a silent preview or your own scratch narration.
+See [local review tools](REVIEW.md) for cue validation, SRT, media QA, paired lantern views and catalog license filters.
 
 ## Quick start
 

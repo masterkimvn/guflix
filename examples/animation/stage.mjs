@@ -210,12 +210,15 @@ function composite(t){
    ctx.fillStyle='#fff0d3';ctx.fillText(s,(W-w)/2,492);ctx.globalAlpha=1;
  }
 }
-window.draw=(t)=>{for(const f of pieces)pose(f,t);camAt(t);flagsAt(t);pAt(t);
+window.draw=(t,view="production")=>{for(const f of pieces)pose(f,t);camAt(t);flagsAt(t);pAt(t);
  if(lantern){
    scene.updateMatrixWorld(true);
    const a=lantern.from.getWorldPosition(new T.Vector3()), b=lantern.to.getWorldPosition(new T.Vector3());
    const mix=S(13.68,14.32,t);
-   lantern.prop.position.copy(a.lerp(b,mix));
+   if(view==='side'){cam.position.set(0,1.72,1.85);cam.lookAt(0,1.55,-.35)}
+   const prop=lantern.prop.position.copy(a).lerp(b,mix);
+   window.contact={t,view,mix,camera:cam.position.toArray(),prop:prop.toArray(),
+     fromDistance:prop.distanceTo(a),toDistance:prop.distanceTo(b)};
    lantern.prop.rotation.z=.12*Math.sin(t*7)*(S(4.6,5.2,t)-S(10.9,11.7,t))+.11*Math.sin(Math.PI*mix);
    lantern.L.intensity=27+1.15*Math.sin(t*8)+.52*Math.sin(t*16);
  }

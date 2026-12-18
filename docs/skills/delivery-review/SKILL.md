@@ -26,3 +26,5 @@ The ferry changes scenes at frame 90. Compare both sides of that cut with the cu
 - [ ] Report each gate as passed, failed or untested with timestamp, file and device. A scaled strip only approximates a phone. Never infer publication approval from a technical pass.
 
 See [ffprobe options](https://ffmpeg.org/ffprobe.html) and [FFmpeg frame selection](https://ffmpeg.org/ffmpeg-filters.html#select_002c-aselect).
+
+See [local review commands and their limits](../../../REVIEW.md).

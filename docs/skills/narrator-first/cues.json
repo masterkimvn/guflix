@@ -3,6 +3,8 @@
   "cues": [
     {
       "layout": "map",
+      "camera": "Follow the trace, then hold the pier.",
+      "asset": "Native schematic route",
       "start": 0,
       "end": 90,
       "line": "She ran from the market to the pier.",
@@ -11,6 +13,8 @@
     },
     {
       "layout": "timeline",
+      "camera": "Locked view of both times.",
+      "asset": "Fictional timetable",
       "start": 90,
       "end": 180,
       "line": "The ferry left a minute before she arrived.",

@@ -23,6 +23,7 @@ npm run studio -- preview docs/skills/narrator-first/brief.json
 The default example is silent. To hear it, record both lines in a single file with the second starting at 3.0 seconds. Keep the total within six seconds and save as `local/scratch.wav`.
 
 ```sh
+npm run -s cues -- docs/skills/narrator-first/brief.json docs/skills/narrator-first/cues.json --voice local/scratch.wav
 VOICE_PATH=local/scratch.wav npm run studio -- preview docs/skills/narrator-first/brief.json
 ```
 

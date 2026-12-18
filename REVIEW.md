@@ -1,0 +1,56 @@
+# From a scratch read to a render check
+
+Run from an initialized project. The installed CLI equivalents are `guflix cues` and `guflix qa`. Both print JSON and exit nonzero on failure. Use local trusted inputs. Media checks require FFmpeg and ffprobe on PATH.
+
+## Time the fictional ferry story
+
+```sh
+mkdir -p local
+sample=docs/skills/narrator-first
+npm run -s cues -- "$sample/brief.json" "$sample/cues.json" --srt local/ferry.srt
+```
+
+Use a new SRT filename on each run. The [sheet](docs/skills/narrator-first/cues.json) contains fps 30 and a nonempty cues array. Each cue needs absolute integer start (inclusive) and end (exclusive), the matching scene layout, spoken line, picture action, camera direction and asset description. Optional sound and sfx are strings. Keep text single-line without angle brackets. Gaps and multiple phrases per scene are fine. Split at scene boundaries. The JSON handoff preserves frame numbers while SRT rounds to milliseconds. These are editorial instructions. Only the brief drives rendering.
+
+Record both lines in local/scratch.wav from timeline zero, second line starting at 3 seconds, ending by 6 seconds. Review the read with picture before adding music.
+
+```sh
+npm run -s cues -- "$sample/brief.json" "$sample/cues.json" --voice local/scratch.wav
+VOICE_PATH=local/scratch.wav CHECK_SEEK=1 npm run studio -- preview "$sample/brief.json"
+npm run -s qa -- dist/episode.mp4 --aspect 9:16 --duration 6 --frames 180 --voice local/scratch.wav
+```
+
+The sheet check requires the stem to extend past the last cue start and fit the timeline within 10 ms. Listen for the word “pier” before the change to the timetable. A padded tail can pass duration checks even if a line is missing.
+
+## Interpret QA
+
+QA decodes the first video and first audio stream if present. Expected display aspect allows 0.1% relative error, video duration allows one average frame, and decoded frame count must match exactly when specified. Supply --require-audio to reject missing or quiet program audio. With --voice the program and separate audio-only stem must both peak above −60 dBFS and the stem must fit within one frame of overrun. Without either switch silent animation is valid. Each probe or decode has a five-minute timeout. Use known frame counts for constant-rate exports.
+
+A click or music alone can pass the signal test. Listen to the exported mix for masking, missing words and clipping. Verify sync and subtitle readability on the intended device. Run `npm run test:media` for synthetic tone, silence and invalid-input checks.
+
+## Inspect the lantern
+
+Build the optional Three.js bundle following [DEMOS](DEMOS.md) after editing the stage. Use a fresh prefix because review files are replaced.
+
+```sh
+node examples/animation/render.mjs truce local/lantern contact
+node examples/animation/render.mjs truce local/detail contact 13.68,13.99,14.01,14.32
+npm run test:contact
+```
+
+Contact mode writes paired JPEGs plus a JSON report instead of a movie. Default samples span 13.60–14.40 s at 0.20 s intervals. Supply up to 60 increasing times in [0,21) seconds. Compare the moving production camera with a fixed side view. Check the fingers and silhouette as the light changes hands. The report measures the prop origin against both authored anchors in scene units and rechecks the first pose after seeking back. Zero endpoint distance does not establish continuous mesh contact. No IK, rig generation or lip-sync is performed.
+
+## Narrow a local search
+
+```sh
+npm run -s discover -- search --kind model --license CC0-1.0 --limit 3 --json
+npm run -s discover -- search --kind sound --license CC0-1.0 --limit 3 --json
+```
+
+License IDs match exactly ignoring case before ranking. Missing license fields are excluded. Verify rights at source and check optional packs locally.
+
+## Design decisions
+
+- [Three.js AnimationMixer.setTime](https://github.com/mrdoob/three.js/blob/dev/src/animation/AnimationMixer.js) resets action time before evaluating a seek. Keep absolute seconds for reproducible comparisons. The sample uses procedural transforms so adding clip playback would introduce a second clock.
+- The [doorlessai camera example](https://github.com/doorlessai/explainer-video/blob/main/styles/geopolitics-chokepoint/demo/index.html) keeps attention on a spatial anchor during moves. Keep the handoff as the reference point and add a locked angle to expose occlusion. No upstream runtime or artwork is needed.
+- [ffprobe stream fields](https://ffmpeg.org/ffprobe.html#Main-options) describe metadata. Count frames through decode to catch mismatches. [FFmpeg volumedetect](https://ffmpeg.org/ffmpeg-filters.html#volumedetect) measures sample levels at 16-bit precision. Keep speech review manual because peak levels contain no linguistic information.
