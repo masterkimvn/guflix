@@ -1,0 +1,65 @@
+import assert from 'node:assert/strict'
+import {execFileSync} from 'node:child_process'
+import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {dirname,resolve} from 'node:path'
+
+mkdirSync('local',{recursive:true})
+const root=mkdtempSync('local/carry-')
+function fixture(carry) {
+  const cwd=mkdtempSync(root+'/project-')
+  const save=(file,data)=>writeFileSync(cwd+'/'+file,JSON.stringify(data))
+  const ff=(...args)=>execFileSync('ffmpeg',['-v','error',...args],{cwd})
+  const cli=(...args)=>execFileSync(process.execPath,[resolve('scripts/cli.js'),'scene',...args],{cwd})
+  const pcm=file=>ff('-i',file,'-ar','48000','-f','f32le','-')
+  const source='https://github.com/masterkimvn/guflix'
+  const rights={creator:'Synthetic fixture',date:'2026-01-01',source,license:'Original',verified:true}
+  save('sources.json',[{id:'test',url:source,file:'note.txt'}])
+  writeFileSync(cwd+'/note.txt','Synthetic timing fixture')
+  save('voices.json',{tone:{engine:'fixture',model:'tone',preset:'default',provenance:'Synthetic',approved:true}})
+  ff('-f','lavfi','-i','color=s=160x90','-frames:v','1','black.png')
+  ff('-f','lavfi','-i','aevalsrc=0.2*sin(2*PI*(180*t+211*t*t)):s=48000:d=3','sweep.wav')
+  const cue={file:'sweep.wav',rights,db:0,at:24, ...(carry?{carry:true}:{})}
+  const scenes=['start','receive','stop'].map((id,i)=>{
+    ff('-f','lavfi','-i','sine=d=0.3:f='+(300+i*100),id+'.wav')
+    return {id,start:i*30,end:i*30+30,offset:3,character:'tone',line:id,claim:'Fixture',refs:['test'],
+      action:'Hold',camera:'Locked',query:'Black',illustration:'Black',
+      visual:{kind:'illustration',file:'black.png',fit:'contain',x:0,y:0,in:0,rights},
+      sounds:i===0?[{...cue,bus:'environment'},{bus:'foley',at:24,db:-6,catalog:'bell',carry}]
+        :i===2?[{...cue,bus:'foley'}]:[]}
+  })
+  save('draft.json',{title:'Sweep',scenes})
+  cli('compile','.')
+  cli('bind','.','--approved')
+  const full=dirname(JSON.parse(cli('render','.')).film)
+  const slice=(audio,start,end)=>audio.subarray(start*4,end*4)
+  const env=pcm(full+'/environment.wav'), foley=pcm(full+'/foley.wav'), sweep=pcm('sweep.wav')
+  assert.equal(env.length,144000*4)
+  assert.equal(foley.length,144000*4)
+  const end=carry?96000:48000
+  assert(slice(env,0,38400).every(x=>!x))
+  assert(slice(env,38400,end).equals(slice(sweep,0,end-38400)))
+  assert(slice(env,end,144000).every(x=>!x))
+  assert(slice(foley,134400,144000).equals(slice(sweep,0,9600)))
+  assert.equal(slice(foley,48000,96000).some(Boolean),carry)
+  if(carry){
+    const preview=dirname(JSON.parse(cli('render','.','--scene','receive')).preview)
+    for(const [bus,raw] of [['environment',env],['foley',foley]])
+      assert(pcm(preview+'/'+bus+'.wav').equals(slice(raw,48000,96000)),bus)
+    const credits=dir=>JSON.parse(readFileSync(cwd+'/'+dir+'/credits.json'))
+    const incoming=credits(preview)[0].sounds
+    assert.deepEqual(incoming,credits(full)[1].sounds)
+    assert.equal(incoming.length,2)
+    for(const [i,a] of incoming.entries()){
+      assert.equal(a.fromScene,'start')
+      assert.equal(a.skipSamples,9600)
+      assert.equal(a.sha256,credits(full)[0].sounds[i].sha256)
+      assert.match(a.sha256,/^[0-9a-f]{64}$/)
+    }
+  }
+  return [pcm(full+'/dialogue.wav'),readFileSync(cwd+'/'+full+'/film.srt')]
+}
+try {
+  const baseline=fixture(false), extended=fixture(true)
+  assert(baseline.every((data,i)=>data.equals(extended[i])))
+  console.log('Carry passed: start 38400, skip 9600, both preview stems exact, stop 96000, film end 144000, dialogue and SRT identical')
+} finally {rmSync(root,{recursive:true,force:true})}

@@ -78,9 +78,19 @@ For each visual and local effect supply rights with creator, canonical source UR
 
 ## Mix and check
 
-Each sounds entry has bus (environment, foley or music), at (relative frame), db (integer −60 through 0), and either catalog (bundled CC0 ID from `npm run sfx -- search bell`) or file plus rights. Clips end at scene boundaries. Original video sound is discarded. Supply separate stems for continuity. Render exports mono 48 kHz dialogue, environment, foley and music WAVs, a speech-ducked limited mix, film.mp4, credits.json and timeline.json. The latter and film.srt use actual WAV duration rounded up to frames via the same validator as [cues](REVIEW.md). Review each line with music off and then on. Keep only complete builds that pass QA. Intermediate files may remain after failures.
+Each sounds entry has bus (environment, foley or music), at (relative frame), db (integer −60 through 0), and either catalog (bundled CC0 ID from `npm run sfx -- search bell`) or file plus rights. Clips end at scene boundaries by default. Original video sound is discarded. For longer beds supply separate stems. Render exports mono 48 kHz dialogue, environment, foley and music WAVs, a speech-ducked limited mix, film.mp4, credits.json and timeline.json. The latter and film.srt use actual WAV duration rounded up to frames via the same validator as [cues](REVIEW.md). Review each line with music off and then on. Keep only complete builds that pass QA. Intermediate files may remain after failures.
 
 Run `npm test` for offline schema checks and `npm run test:media` for FFmpeg failures including changed media, silent, stale and overlong takes.
+
+### Continue a sound across one cut
+
+Add `"carry": true` to an environment or foley cue in the originating scene, then recompile and reapprove the project. For example:
+
+```json
+{"bus":"environment","catalog":"rain-window","at":24,"db":-18,"carry":true}
+```
+
+In a 30-frame scene this starts at 0.8 seconds. The next scene, even in isolation, starts at source sample 9,600 on the 48 kHz mix clock. The cue stops at source end, the next cut or film end, whichever comes first. There is no loop or automatic fade. Other sounds on that bus mix with the tail. Receiving credits retain the source and hash plus fromScene, originalAt and skipSamples. An exhausted source contributes silence. Omit carry or use false for a hard cut on these buses. Dialogue and music never carry. Compare raw stems for exact continuity because preview mix dynamics restart.
 
 ## Two independent editorial checks
 

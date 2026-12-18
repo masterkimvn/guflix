@@ -28,6 +28,7 @@ try {
   for(const change of [s=>s.start++,s=>s.refs=['missing'],s=>s.visual.rights.verified=false,
     s=>s.visual.evidence.observed.place='another-location',s=>s.visual.evidence.observed.event='different-event',
     s=>s.visual.evidence.reviewed=false,s=>delete s.visual.evidence,
+    s=>s.sounds[0].carry='true',s=>s.sounds[1].carry=true,
     s=>s.visual.rights.license='Unknown',s=>s.sounds[0].at=s.end,s=>s.extra=true]){
     const copy=structuredClone(draft)
     change(copy.scenes[0])

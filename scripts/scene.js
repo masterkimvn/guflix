@@ -122,12 +122,14 @@ function compile() {
       assert(['music','foley','environment'].includes(a.bus))
       range(a.at,0,s.end-s.start-1)
       range(a.db,-60,0)
+      const optional=Object.hasOwn(a,'carry')?' carry':''
+      if(optional) assert(typeof a.carry==='boolean' && a.bus!=='music','carry requires environment or foley and a boolean')
       if('catalog' in a){
-        shape(a,'bus at db catalog')
+        shape(a,'bus at db catalog'+optional)
         const entry=catalog.find(x=>x.id===a.catalog)
         assert(entry && entry.license==='CC0-1.0','Unknown sound')
       }else{
-        shape(a,'bus at db file rights')
+        shape(a,'bus at db file rights'+optional)
         assert(typeof a.file==='string' && /^[a-z0-9][a-z0-9_.-]*\.wav$/i.test(a.file))
         rights(a.rights)
       }
@@ -210,7 +212,14 @@ function render(project,args) {
     ff(...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
        ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1','-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p',clip)
     assert(Number(execFileSync('ffprobe',['-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',clip]).toString().split(',')[0])===n,'Short visual '+s.id)
-    const sounds=mediaRows[i].sounds.map(a=>{
+    // Use authored cues from the full project, never tails inherited by the previous scene.
+    const previousIndex=(index<0?i:index)-1
+    const previous=project.scenes[previousIndex]
+    const incoming=previous ? approved.media[previousIndex].sounds.filter(a=>a.carry).map(a=>({
+      ...a,fromScene:previous.id,originalAt:a.at,at:0,
+      skipSamples:(previous.end-previous.start-a.at)*1600
+    })) : []
+    const sounds=[...mediaRows[i].sounds,...incoming].map(a=>{
       if(!a.catalog) return a
       const item=catalog.find(x=>x.id===a.catalog)
       assert(mediaCatalog(item)===item.sha256,'Catalog hash mismatch')
@@ -220,7 +229,11 @@ function render(project,args) {
     cues.push({...m.cues[i],end:s.start+s.offset+Math.ceil(takes[i].seconds*30-1e-6)})
     for(const bus of buses){
       const clips=bus==='dialogue'?[{file:takes[i].file,at:s.offset,db:0}]:sounds.filter(a=>a.bus===bus)
-      const filters=clips.map((a,j)=>'['+(j+1)+':a]aresample=48000,volume='+a.db+'dB,adelay='+a.at*1600+'S:all=1[a'+j+']')
+      const filters=clips.map((a,j)=>{
+        // Trim after resampling so the source phase matches across the cut.
+        const trim=a.skipSamples?'atrim=start_sample='+a.skipSamples+',asetpts=PTS-STARTPTS,':''
+        return '['+(j+1)+':a]aresample=48000,'+trim+'volume='+a.db+'dB,adelay='+a.at*1600+'S:all=1[a'+j+']'
+      })
       filters.push('[0:a]'+clips.map((_,j)=>'[a'+j+']').join('')+'amix=inputs='+(clips.length+1)+':duration=first:normalize=0,atrim=end_sample='+n*1600)
       ff('-f','lavfi','-i','anullsrc=r=48000:cl=mono:d='+duration,...clips.flatMap(a=>['-f',a.catalog?'ogg':'wav',...input(a.catalog?resolve(root,a.path):a.file)]),
         '-filter_complex',filters.join(';'),'-ac','1','-c:a','pcm_f32le',out(bus+i+'.wav'))
