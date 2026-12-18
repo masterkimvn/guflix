@@ -382,7 +382,7 @@ function reviewText({fps,rows}){
 function anamorphicClip(v){
   if(v.kind!=='animation') return false
   const sar=execFileSync('ffprobe',['-v','error','-protocol_whitelist','file','-f','mov',
-    '-select_streams','v:0','-show_entries','stream=sample_aspect_ratio','-of','csv=p=0',v.file])
+    '-select_streams','V:0','-show_entries','stream=sample_aspect_ratio','-of','csv=p=0',v.file])
   const [num,den]=sar.toString().trim().split(':').map(Number)
   return num>0 && den>0 && num!==den
 }
@@ -399,7 +399,7 @@ function picture(v,output,frame=0){
   const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
     ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
   return [...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
-       ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1'+(frame?',trim=start_frame='+frame+',setpts=PTS-STARTPTS':'')]
+       ...input(v.file),...(v.kind==='animation'?['-map','0:V:0']:[]),'-an','-vf','fps=30,'+fit+',setsar=1'+(frame?',trim=start_frame='+frame+',setpts=PTS-STARTPTS':'')]
 }
 
 function render(project,args,still=false) {

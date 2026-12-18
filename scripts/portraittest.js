@@ -179,6 +179,34 @@ try {
       assert(Math.abs(dx-diameter)<5 && Math.abs(dy-diameter)<5)
     }
   }
+  for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)
+  // The larger default track is blue with 2:1 pixels. The first is red and square.
+  ff('-f','lavfi','-i','color=red:s=160x160:r=30:d=2',
+    '-f','lavfi','-i','color=blue:s=320x320:r=30:d=2,setsar=2',
+    '-map','0:v','-map','1:v','-disposition:v:0','0','-disposition:v:1','default',
+    '-c:v','libx264','tracks.mp4')
+  const tracks=structuredClone(scenes)
+  for(const s of tracks) Object.assign(s.visual,{kind:'animation',file:'tracks.mp4',in:15})
+  save('draft.json',{title:'Tracks',scenes:tracks})
+  cli('scene','compile','.')
+  cli('scene','bind','.','--approved')
+  for(const flags of [[],['--portrait']]){
+    const {preview}=JSON.parse(cli('scene','render','.','--scene','contain',...flags))
+    const png=still('--scene','contain',...flags)
+    assert.equal(png.status,0)
+    writeFileSync(cwd+'/tracks.png',png.stdout)
+    const [w,h]=flags.length?[540,960]:[960,540]
+    for(const file of ['tracks.png',preview]){
+      const rgb=ff('-i',file,'-frames:v','1','-pix_fmt','rgb24','-f','rawvideo','-')
+      const red=i=>rgb[i*3]>200 && rgb[i*3+2]<30
+      let dx=0,dy=0
+      for(let x=0;x<w;x++) if(red(w*h/2+x)) dx++
+      for(let y=0;y<h;y++) if(red(y*w+w/2)) dy++
+      console.log('Tracks',w,h,file,dx,dy)
+      assert.equal(dx,540)
+      assert.equal(dy,540)
+    }
+  }
   // 60 fps input. After the red lead-in, only output frame 14 is yellow and 29 is lime.
   ff('-f','lavfi','-i','color=red:s=320x180:r=60:d=2','-vf',"drawbox=color=blue:t=fill:enable='gte(n,60)',drawbox=color=yellow:t=fill:enable='between(n,88,89)',drawbox=color=lime:t=fill:enable='gte(n,118)'",'-c:v','libx264','switch.mp4')
   for(const file of ['draft.json','manifest.json','takes.json']) rmSync(cwd+'/'+file)
