@@ -1,4 +1,4 @@
-// Offline fictional acceptance fixture. Run from the checkout root.
+// Offline fictional acceptance fixture. Write the project under the caller’s local/ directory.
 import assert from 'node:assert/strict'
 import {execFileSync,spawn} from 'node:child_process'
 import {once} from 'node:events'
@@ -14,7 +14,7 @@ const prepare=mode==='prepare' && process.argv.length===4
 const standalone=mode==='preflight' && process.argv.length===3
 assert(standalone || ((prepare || build) && /^local\/[a-z][a-z0-9-]*$/.test(project)),
   'Use preflight, prepare local/harbor or build local/harbor --approved [--json]')
-const cli=resolve('scripts/cli.js')
+const cli=fileURLToPath(new URL('./cli.js',import.meta.url))
 function probe(binary,...args){
   try{
     return execFileSync(binary,args,{encoding:'utf8',stdio:['ignore','pipe','ignore'],
@@ -23,6 +23,7 @@ function probe(binary,...args){
 }
 function checkout(){
   const result={revision:null,trackedChanges:null}
+  if(dirname(dirname(cli))!==process.cwd()) return result
   const git=(...args)=>probe('git','--no-optional-locks','--no-lazy-fetch','-c','core.fsmonitor=false',...args)
   if(process.env.GIT_DIR || process.env.GIT_WORK_TREE || git('rev-parse','--show-toplevel')!==process.cwd()) return result
   const sha=git('rev-parse','--verify','HEAD')

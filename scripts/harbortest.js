@@ -29,6 +29,12 @@ printf 'sample'
         assert.deepEqual(readdirSync(cwd),files)
       }
     }
+    // Outside the checkout, the bundled CLI should reach project validation.
+    mkdirSync(cwd+'/local/empty',{recursive:true})
+    const empty=run('','build','local/empty','--approved')
+    assert.equal(empty.status,1)
+    assert.match(empty.stderr,/sources\.json/)
+    assert.doesNotMatch(empty.stderr,/MODULE_NOT_FOUND/)
     console.log('Preflight and prepare reject missing AAC or Ogg without creating local/')
   }finally{rmSync(cwd,{recursive:true,force:true})}
 }
