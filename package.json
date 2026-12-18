@@ -24,7 +24,7 @@
     "sfx": "node scripts/sfx.js",
     "discover": "node scripts/discover.js",
     "test:contact": "node scripts/contacttest.js",
-    "test:media": "node scripts/reviewtest.js media && node scripts/scenetest.js media",
+    "test:media": "node scripts/reviewtest.js media && node scripts/scenetest.js media && node scripts/portraittest.js",
     "scene": "node scripts/cli.js scene"
   },
   "dependencies": {

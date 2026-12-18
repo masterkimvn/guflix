@@ -165,7 +165,11 @@ function approvedMedia(m) {
     sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
   }))
 }
-function render(m) {
+function render(m,flag) {
+  assert(flag===undefined || flag==='--portrait','Expected render DIR [--portrait]')
+  const output=flag
+    ? {profile:'portrait',width:540,height:960,aspect:'9:16'}
+    : {profile:'landscape',width:960,height:540,aspect:'16:9'}
   const takes=bind(m)
   const approved=json('takes.json')
   assert(digest(takes)===digest(approved.takes),'Stale voice. Review and bind takes again.')
@@ -177,8 +181,15 @@ function render(m) {
   for(const [i,s] of m.scenes.entries()){
     const v=s.visual, n=s.end-s.start, duration=n/30
     const sha256=approved.media[i].visual.sha256
-    const fit=v.fit==='contain'?'scale=960:540:force_original_aspect_ratio=decrease:force_divisible_by=2,pad=960:540:(ow-iw)/2:(oh-ih)/2:color=0x101926':
-      'scale=960:540:force_original_aspect_ratio=increase,crop=960:540:(iw-ow)*'+v.x+':(ih-oh)*'+v.y
+    const size=output.width+':'+output.height
+    const contain=v.fit==='contain'
+    // Account for source sample aspect in portrait. Keep the original landscape graph.
+    const limit=contain?'min':'max'
+    const scale=flag
+      ? "scale='2*ceil("+limit+"(540,960*dar)/2)':'2*ceil("+limit+"(960,540/dar)/2)'"
+      : 'scale='+size+':force_original_aspect_ratio='+(contain?'decrease':'increase')+':force_divisible_by=2'
+    const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
+      ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
     const clip=out('video'+i+'.mp4')
     ff(...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
        ...input(v.file),'-an','-vf','fps=30,'+fit+',setsar=1','-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p',clip)
@@ -202,7 +213,7 @@ function render(m) {
   const {subtitles}=validateCues(m.scenes.map(s=>({layout:s.id,frames:s.end-s.start})),{fps:30,cues})
   writeFileSync(out('film.srt'),subtitles.join('\n'))
   save(out('credits.json'),credits)
-  save(out('timeline.json'),{...m,cues})
+  save(out('timeline.json'),{...m,cues,output})
   for(const key of [...buses,'video']){
     const ext=key==='video'?'.mp4':'.wav'
     writeFileSync(out(key+'.txt'),m.scenes.map((_,i)=>'file '+key+i+ext).join('\n')+'\n')
@@ -212,7 +223,7 @@ function render(m) {
     '[0:a]asplit[vo][key];[3:a][key]sidechaincompress=threshold=0.015:ratio=6:attack=8:release=300[bed];[vo][1:a][2:a][bed]amix=inputs=4:normalize=0:duration=first,alimiter=limit=0.89:level=false:latency=true',
     '-c:a','pcm_s24le',out('mix.wav'))
   ff(...input(out('video.mp4')),...input(out('mix.wav')),'-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out('film.mp4'))
-  show({film:out('film.mp4'),frames:m.scenes.at(-1).end})
+  show({film:out('film.mp4'),output,frames:m.scenes.at(-1).end})
 }
 function mediaCatalog(item){return hash(readFileSync(resolve(root,item.path)))}
 
@@ -234,7 +245,7 @@ function candidates(data){
 }
 try {
   assert(!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | render DIR | search QUERY --online | fixture FILE')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | compile DIR | bind DIR --approved | render DIR [--portrait] | search QUERY --online | fixture FILE')
   else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory))
@@ -259,7 +270,7 @@ try {
         if(op==='bind'){
           assert(option==='--approved','Confirm reviewed takes with --approved')
           save('takes.json',{takes:bind(m),media:approvedMedia(m)})
-        }else if(op==='render') render(m)
+        }else if(op==='render') render(m,option)
         else throw Error('Unknown scene command')
       }
     }

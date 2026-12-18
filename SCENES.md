@@ -1,6 +1,19 @@
 # A scene manifest from source notes to a mixed film
 
-Use Node 22+, FFmpeg with libx264, ffprobe and local trusted files. The installed command is `guflix scene`. In the repository use `npm run -s scene --` or `node scripts/cli.js scene`. This is a separate 960×540, 30 fps assembly path. The existing portrait renderer and brief format are unchanged.
+Use Node 22+, FFmpeg with libx264, ffprobe and local trusted files. The installed command is `guflix scene`. In the repository use `npm run -s scene --` or `node scripts/cli.js scene`. Scene assembly defaults to 960×540 landscape at 30 fps. The existing portrait renderer and brief format are unchanged.
+
+## Portrait Shorts
+
+After binding the same project, add `--portrait` to render directly to 540×960 at 30 fps. Each run creates a separate build. Use the exact film path printed by render in place of BUILD below.
+
+```sh
+guflix scene render local/line --portrait
+guflix qa local/line/BUILD/film.mp4 --aspect 9:16 --frames 990 --duration 33 --require-audio
+```
+
+These counts apply to the 33-second example. The render result and timeline.json record output.profile, width, height and aspect. QA reports encoded dimensions and checks display aspect. Omit the flag for 16:9. Other render flags are rejected.
+
+Portrait uses the source display ratio, rounding scaled dimensions up to even pixels. Contain centers the complete frame on dark padding. Crop fills the canvas using the existing x/y fractions of available travel. Check faces and embedded text after cropping because there is no automatic subject tracking. Audio, scene times and external subtitles use the same timeline. Run `npm run test:media` to compare both formats with an offline color and tone fixture.
 
 ## Reproduce Where is the line?
 

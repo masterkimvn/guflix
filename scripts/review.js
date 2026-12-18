@@ -92,7 +92,7 @@ function qa([input], opts) {
   const rotate = video.side_data_list?.some(x => Math.abs(x.rotation) % 180 === 90)
   const ratio = (video.width / video.height) * (w / h || 1)
   const aspect = rotate ? 1 / ratio : ratio
-  const result = { seconds, fps, aspect, audio, ...decode(path, true, audio), errors: [] }
+  const result = { seconds, fps, aspect, width: video.width, height: video.height, audio, ...decode(path, true, audio), errors: [] }
   if ('aspect' in opts) {
     assert(/^[1-9]\d*:[1-9]\d*$/.test(opts.aspect), 'Expected aspect W:H')
     const [x, y] = opts.aspect.split(':').map(Number)
