@@ -37,6 +37,22 @@ try {
   assert.deepEqual(report.errors, [{ cue: 2, code: 'past-video-end', ms: 1 }])
   assert(!existsSync(join(dir, 'blocked.vtt')))
 
+  const first = cue(1, '00,000', '02,000', 'First speaker.')
+  const second = cue(2, '03,000', '09,000', 'Lunch is 12:00 --> 12:30.')
+  const missingSeparator = first + '\n' + second
+  writeFileSync(join(dir, 'joined.srt'), missingSeparator)
+  ;[status, report] = inspect('joined.srt', '--duration', '10', '--vtt', 'joined.vtt')
+  assert.equal(status, 1)
+  assert.deepEqual(report.errors, [{ cue: 1, code: 'missing-cue-separator' }])
+  assert(!existsSync(join(dir, 'joined.vtt')))
+  assert.equal(readFileSync(join(dir, 'joined.srt'), 'utf8'), missingSeparator)
+  writeFileSync(join(dir, 'separated.srt'), first + '\n\n' + second)
+  ;[status, report] = inspect('separated.srt', '--duration', '10', '--vtt', 'separated.vtt')
+  assert.equal(status, 0)
+  assert.equal(report.cueCount, 2)
+  assert.equal(report.lastEndMs, 9000)
+  assert.match(readFileSync(join(dir, 'separated.vtt'), 'utf8'), /00:00:03\.000 --> 00:00:09\.000\nLunch is 12:00 --&gt; 12:30\./)
+
   const invalid = [
     cue(1, '01,000', '04,000', 'A'),
     cue(2, '02,000', '02,500', 'B\nC\nD'),

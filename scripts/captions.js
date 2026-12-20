@@ -42,6 +42,9 @@ function inspect(source, options) {
     if (lines.reduce((sum, line) => sum + line.length + 1, 0) > 8192) {
       errors.push({ cue, code: 'cue-text-too-large' }); continue
     }
+    if (lines.some((line, i) => i > 0 && /^[1-9]\d*$/.test(lines[i - 1].trim()) && timing.test(line.trim()))) {
+      errors.push({ cue, code: 'missing-cue-separator' }); continue
+    }
     const plain = lines.map(line => line.replace(/<\/?(?:b|i|u|s)>/gi, '').trim()).filter(Boolean)
     if (!plain.length) errors.push({ cue, code: 'empty-text' })
     if (start < priorStart) errors.push({ cue, code: 'out-of-order' })

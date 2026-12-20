@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Reject imported SRT cues missing their blank-line separator instead of exporting a merged caption.
+
 - Check existing UTF-8 SRT files offline with [`guflix captions`](REVIEW.md#check-existing-subtitles), flag timing and readability issues, and export plain-text WebVTT to a new file.
 
 - Review [scheduled sounds](SCENES.md#review-scheduled-sounds) with `--sounds` and [internal low-signal intervals](SCENES.md#find-takes-worth-listening-to) with `--gaps`. Listen to the mix to judge audibility and intentional pauses.
