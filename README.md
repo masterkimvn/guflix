@@ -62,7 +62,7 @@ GUFLIX renders vertical motion-layout videos locally. Optional 3D models can bec
 ## Video production skills
 
 [Choose a practical skill](docs/skills/README.md) for storyboarding, hand contact, camera moves, asset research, sound or phone review. Try the six-second ferry exercise with a silent preview or your own scratch narration.
-See [local review tools](REVIEW.md) for cue validation, SRT, media QA, paired lantern views and catalog license filters.
+See [local review tools](REVIEW.md) for cue validation, SRT, media QA, paired lantern views and catalog license filters. The [unreleased captions command](REVIEW.md#check-existing-subtitles) checks imported SRT files and exports WebVTT offline.
 Try the [33-second scene workflow](SCENES.md) to compile a draft, prepare credited visuals, bind WAV takes and export a mixed film.
 
 ## Quick start

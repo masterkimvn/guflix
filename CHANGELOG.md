@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Check existing UTF-8 SRT files offline with [`guflix captions`](REVIEW.md#check-existing-subtitles), flag timing and readability issues, and export plain-text WebVTT to a new file.
+
 - Review [scheduled sounds](SCENES.md#review-scheduled-sounds) with `--sounds` and [internal low-signal intervals](SCENES.md#find-takes-worth-listening-to) with `--gaps`. Listen to the mix to judge audibility and intentional pauses.
 - Both prompt profiles explain optional source anchors. Use [`scene review DIR --sources`](SCENES.md#point-a-claim-to-a-local-passage) in a private terminal to inspect matched excerpts. Check relevance and accuracy yourself.
 - Request [Commons dimensions](SCENES.md#select-and-process-pictures) with `--dimensions` to shortlist JPEG and PNG candidates. Inspect framing and rights separately.

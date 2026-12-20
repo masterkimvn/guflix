@@ -22,6 +22,16 @@ npm run -s qa -- dist/episode.mp4 --aspect 9:16 --duration 6 --frames 180 --voic
 
 The sheet check requires the stem to extend past the last cue start and fit the timeline within 10 ms. Listen for the word “pier” before the change to the timetable. A padded tail can pass duration checks even if a line is missing.
 
+## Check existing subtitles
+
+On `main`, inspect a UTF-8 SRT from any editor without uploading it or modifying the original. Supply the final video duration in seconds if known:
+
+```sh
+node scripts/cli.js captions local/episode.srt --duration 29.6 --vtt local/episode.vtt
+```
+
+The command returns JSON. It fails on broken timings, overlap, out-of-order cues, missing text or timestamps past the supplied duration. It warns when a cue exceeds 20 characters per second, a line exceeds 42 characters, or there are more than two lines. Adjust the first two thresholds with `--max-cps` and `--max-line`; characters are counted as visible Unicode clusters, including spaces. Warnings do not block export. The optional WebVTT export removes basic SRT style tags, escapes literal markup, and never overwrites a file. This does not align text to speech, measure pixel widths, detect faces, or burn captions into the video. Review actual placement and sync on a phone before posting.
+
 ## Interpret QA
 
 QA decodes the first video and first audio stream if present. Expected display aspect allows 0.1% relative error, video duration allows one average frame, and decoded frame count must match exactly when specified. Supply --require-audio to reject missing or quiet program audio. With --voice the program and separate audio-only stem must both peak above −60 dBFS and the stem must fit within one frame of overrun. Without either switch silent animation is valid. Each probe or decode has a five-minute timeout. Use known frame counts for constant-rate exports.
