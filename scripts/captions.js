@@ -1,7 +1,9 @@
-import { readFileSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, linkSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { dirname, join, resolve } from 'node:path'
 import { parseArgs, TextDecoder } from 'node:util'
 
-const usage = 'guflix captions INPUT.srt [--duration SECONDS] [--max-cps N] [--max-line N] [--vtt NEW_FILE.vtt]'
+const usage = 'guflix captions INPUT.srt [--duration SECONDS] [--max-cps N] [--max-line N] [--vtt NEW_FILE.vtt] [--video INPUT.mp4 --mux NEW_FILE.mp4]'
 const limit = 5 * 1024 * 1024
 const splitter = new Intl.Segmenter(undefined, { granularity: 'grapheme' })
 function length(text) {
@@ -82,10 +84,49 @@ function escapeText(text) {
   return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
+// Copy video and audio packets; only the subtitle track is encoded.
+function muxLocalVideo(input, output, validatedSrt, lastEndMs) {
+  if (!/\.mp4$/i.test(output)) throw Error('Choose a new .mp4 output path for muxing')
+  if (!/\.mp4$/i.test(input) || !statSync(input).isFile()) throw Error('Expected a local .mp4 video file')
+  const destination = resolve(output)
+  if (existsSync(destination)) throw Error('Mux output already exists')
+  const probe = spawnSync('ffprobe', [
+    '-v', 'error', '-protocol_whitelist', 'file', '-f', 'mov', '-select_streams', 'V:0',
+    '-show_entries', 'stream=duration,start_time', '-of', 'json', resolve(input)
+  ], { encoding: 'utf8' })
+  if (probe.error || probe.status !== 0) throw Error('ffprobe could not read the source video')
+  const video = JSON.parse(probe.stdout).streams?.[0]
+  const streamDuration = Number(video?.duration)
+  if (!(streamDuration > 0) || !Number.isFinite(streamDuration) || Number(video?.start_time) !== 0) {
+    throw Error('Expected a video track with known duration and a zero start time')
+  }
+  if (lastEndMs > Math.floor(streamDuration * 1000 + 1e-6)) throw Error('A caption ends after the video track')
+  const temp = mkdtempSync(join(dirname(destination), '.guflix-captions-'))
+  try {
+    const subtitles = join(temp, 'validated.srt')
+    const result = join(temp, 'result.mp4')
+    writeFileSync(subtitles, validatedSrt)
+    const run = spawnSync('ffmpeg', [
+      '-hide_banner', '-loglevel', 'error', '-nostdin', '-xerror',
+      '-protocol_whitelist', 'file', '-f', 'mov', '-i', resolve(input),
+      '-protocol_whitelist', 'file', '-f', 'srt', '-i', subtitles,
+      '-map', '0:V:0', '-map', '0:a?', '-map', '1:s:0',
+      '-c:v', 'copy', '-c:a', 'copy', '-c:s', 'mov_text', '-movflags', '+faststart', result
+    ], { encoding: 'utf8' })
+    if (run.error || run.status !== 0) {
+      throw Error('FFmpeg could not mux captions without re-encoding: ' +
+        (run.error?.message ?? run.stderr.trim().slice(0, 500) ?? ''))
+    }
+    linkSync(result, destination)
+  } finally {
+    rmSync(temp, { recursive: true, force: true })
+  }
+}
+
 try {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
-    options: { help: { type: 'boolean' }, duration: { type: 'string' }, vtt: { type: 'string' },
+    options: { help: { type: 'boolean' }, duration: { type: 'string' }, vtt: { type: 'string' }, video: { type: 'string' }, mux: { type: 'string' },
       'max-cps': { type: 'string' }, 'max-line': { type: 'string' } }
   })
   if (values.help || positionals[0] === 'help' && positionals.length === 1) {
@@ -100,6 +141,8 @@ try {
     const line = positive(values['max-line'], 42, 'max-line')
     if (!Number.isSafeInteger(line)) throw Error('Expected a positive integer for --max-line')
     if (values.vtt !== undefined && !/\.vtt$/i.test(values.vtt)) throw Error('Choose a new .vtt output path')
+    if ((values.video === undefined) !== (values.mux === undefined)) throw Error('--video and --mux must be supplied together')
+    if (values.mux !== undefined && values.vtt !== undefined) throw Error('Use separate calls for --mux and --vtt')
     const stat = statSync(input)
     if (!stat.isFile() || stat.size > limit) throw Error('Expected a local SRT file of at most 5 MiB')
     const bytes = readFileSync(input)
@@ -116,6 +159,15 @@ try {
       ].join('\n'))
       writeFileSync(values.vtt, 'WEBVTT\n\n' + blocks.join('\n\n') + '\n', { flag: 'wx' })
       report.vtt = values.vtt
+    }
+    if (report.ok && values.mux !== undefined) {
+      const sanitized = cues.map((cue, i) => [
+        String(i + 1),
+        timestamp(cue.start).replace('.', ',') + ' --> ' + timestamp(cue.end).replace('.', ','),
+        ...cue.lines.map(escapeText)
+      ].join('\n')).join('\n\n') + '\n'
+      muxLocalVideo(values.video, values.mux, sanitized, report.lastEndMs)
+      report.mux = { file: values.mux, video: 'copy', audio: 'copy-if-present', captions: 'mov_text' }
     }
     console.log(JSON.stringify(report, null, 2))
     if (!report.ok) process.exitCode = 1
