@@ -115,7 +115,7 @@ function compile(refs) {
     for(const k of ['engine','model','preset','provenance']) text(p[k])
     assert(p.approved===true,'Unapproved voice')
     const v=s.visual
-    shape(v,'kind file fit x y in rights'+(v.kind==='photo'?' evidence':''))
+    shape(v,'kind file fit x y in rights'+(v.kind==='photo'?' evidence':'')+(Object.hasOwn(v,'sourceAudio')?' sourceAudio':''))
     if(v.kind==='photo') {
       const e=v.evidence
       assert(e?.reviewed===true,'Review photo against the claim, place and event separately from rights')
@@ -136,6 +136,13 @@ function compile(refs) {
       shape(e.observed,'place event')
     }
     rights(v.rights)
+    if(Object.hasOwn(v,'sourceAudio')){
+      assert(v.kind==='animation','Source audio requires an MP4 animation')
+      shape(v.sourceAudio,'track db rights')
+      range(v.sourceAudio.track,0,63)
+      range(v.sourceAudio.db,-60,0)
+      rights(v.sourceAudio.rights)
+    }
     assert(['photo','illustration','animation'].includes(v.kind) && ['contain','crop'].includes(v.fit))
     assert(typeof v.file==='string' && /^[a-z0-9][a-z0-9_.-]{0,96}$/i.test(v.file))
     assert(v.kind==='animation'?/\.mp4$/i.test(v.file):/\.(jpg|jpeg|png)$/i.test(v.file))
@@ -220,10 +227,33 @@ function bind(m,diagnostics) {
     return {file,...take,speechContent:'unchecked',binding:digest([s.character,m.profiles[s.character],s.line])}
   })
 }
+// Source audio is a separately approved environment cue, not the narration.
+function checkSourceAudio(v){
+  const info=JSON.parse(execFileSync('ffprobe',['-v','error','-protocol_whitelist','file','-f','mov',
+    '-show_streams','-show_format','-of','json',v.file],{timeout:15000,maxBuffer:1048576}))
+  const picture=info.streams.find(s=>s.codec_type==='video'&&!s.disposition?.attached_pic)
+  assert(Number(info.format.start_time)===0 && Number(picture?.start_time)===0,
+    'Source audio requires zero-start MP4 picture and container: '+v.file)
+  assert(info.streams.filter(s=>s.codec_type==='audio')[v.sourceAudio.track],
+    'Requested source audio track is missing: '+v.file)
+}
+function approvedVisual(v){
+  const sha256=media(v.file)
+  if(v.sourceAudio) checkSourceAudio(v)
+  return {...v,sha256}
+}
+function sourceAudioStem(v,n,file){
+  // Trim in the picture clock, not relative to the first decoded audio packet.
+  const begin=v.in*1600,end=begin+n*1600
+  const filter='aresample=48000,asettb=1/48000,atrim=start_pts='+begin+':end_pts='+end+
+    ',asetpts=PTS-'+begin+',aresample=48000:first_pts=0,apad=whole_len='+n*1600+',atrim=end_sample='+n*1600
+  ff('-copyts','-f','mov',...input(v.file),'-map','0:a:'+v.sourceAudio.track,
+    '-af',filter,'-ac','1','-c:a','pcm_f32le',file)
+}
 function approvedMedia(m) {
   return m.scenes.map(({visual,sounds,claim,refs,anchor})=>({
     claim,refs,...(anchor && {anchor}),sourceDigest:digest(m.sources),
-    visual:{...visual,sha256:media(visual.file)},
+    visual:approvedVisual(visual),
     sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
   }))
 }
@@ -260,7 +290,7 @@ function review(m,gaps) {
       anchor:s.anchor?{status:'located',...s.anchor}:{status:'unanchored'},
       visual:{kind,file,action:s.action,camera:s.camera,
         status:context?'context-only':kind==='photo'?'manual-review-recorded':'illustrative',
-        ...(evidence && {evidence})}
+        ...(evidence && {evidence}),...(s.visual.sourceAudio && {sourceAudio:s.visual.sourceAudio})}
     }
   })
   return {report:{fps:m.fps,speechContent:'unchecked',rows},media:approved.media}
@@ -472,8 +502,11 @@ function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,na
       return {...a,...item}
     })
     credits.push({scene:s.id,visual:{...v,sha256},sounds,voice:takes[i],profile:m.profiles[s.character]})
+    const sourceStem=v.sourceAudio && out('source'+i+'.wav')
+    if(sourceStem) sourceAudioStem(v,n,sourceStem)
     for(const bus of buses){
       const clips=bus==='dialogue'?[{file:takes[i].file,at:s.offset,db:0}]:sounds.filter(a=>a.bus===bus)
+      if(bus==='environment' && sourceStem) clips.push({file:sourceStem,at:0,db:v.sourceAudio.db})
       const filters=clips.map((a,j)=>{
         // Trim after resampling so the source phase matches across the cut.
         const trim=a.skipSamples?'atrim=start_sample='+a.skipSamples+',asetpts=PTS-STARTPTS,':''

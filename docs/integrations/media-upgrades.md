@@ -7,12 +7,44 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
 | BASE | Planned | Evaluate [HyperFrames 0.10.58](https://github.com/heygen-com/hyperframes/releases/tag/v0.10.58) against the version pinned in GUFLIX. Update the exact pin and shrinkwrap only if the comparison passes. | Same example renders and duration; no cue regressions; compare frame count, audio stream and text placement. Test actual iOS seeking separately; do not call Chromium emulation Safari. |
-| A0 | Caption-only mux tested on this branch; scene bus planned | Preserve the original audio bitstream for caption-only muxing when compatible; add explicit opt-in to retain selected MP4 source audio as a separate scene bus. | Test a clip with known audio and a silent clip. Caption-only keeps compressed packets for the passthrough case; the scene path honors in-point and boundaries, defaults to current behavior and never doubles narration. |
+| A0 | Caption mux and source-audio opt-in implemented on this branch | Preserve the original audio bitstream for caption-only muxing when compatible; add explicit opt-in to retain selected MP4 source audio in the environment bus. | Test a clip with known audio and a silent clip. Caption-only keeps compressed packets for the passthrough case; the scene path honors in-point and boundaries, defaults to current behavior and never doubles narration. |
 | A1 | Planned | Local waveform and video review using [wavesurfer.js](https://github.com/katspaugh/wavesurfer.js): click cue to seek, adjust its bounds and loop playback. | New SRT/VTT with reviewable timing changes; preserve originals; same cue at nonzero clip offset; standalone review without CDN. |
 | A2 | Planned | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
 | A3 | Planned | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; offset by reviewed audible onset. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
 | A4 | Planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
 | A5 | Planned | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
+
+### Try the source-audio opt-in
+
+An MP4 animation is silent by default. To mix approved location or prop audio into
+the environment stem, add `sourceAudio` to that scene's `visual` in `draft.json`:
+
+```json
+{
+  "track": 0,
+  "db": -12,
+  "rights": {
+    "creator": "Example Studio",
+    "source": "https://example.com/source",
+    "date": "2026-12-21",
+    "license": "Original",
+    "verified": true
+  }
+}
+```
+
+Replace the sample rights with the actual audio clearance. Track numbers are
+zero-based among audio tracks, not overall stream numbers. The container and
+picture must start at zero; the selected audio may start later. GUFLIX trims
+against the picture in-point at 30 fps, pads missing time with silence, and
+mixes the selected track to mono in the environment stem. It does not copy
+the source bitstream in this scene workflow or isolate voices from the clip.
+Choose an ambience-only track or leave the setting off to avoid double narration.
+After changing the selection, gain, rights or file, recompile and review/rebind
+the takes before rendering. A selected track is shown in scene review and credits.
+
+`node scripts/sourceaudiotest.js` renders a synthetic two-track fixture without
+network access or an external model.
 
 ## Phase 2: 3D character performance and asset readiness
 
