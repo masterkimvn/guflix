@@ -5,6 +5,7 @@
 ### Caption and audio review
 
 - Validate UTF-8 SRT offline, including cue separators, timing and readability; export plain-text WebVTT or attach selectable MP4 captions without re-encoding video or audio.
+- Adjust one reviewed SRT cue by exact milliseconds, revalidate the result, and export to a new file with a before/after timing report.
 - Review rendered waveforms offline, zoom to an exact time window, and seek or loop a validated subtitle cue in a local video preview. The preview checks duration, not video identity.
 - Report loudness and peak levels by stem. Make attenuation-only, level-matched A/B previews of equal-duration PCM mixes without touching the originals.
 - Opt into picture-synced source audio. Approve and bind local character voice references and word-timing sidecars to a specific recorded take; the workflow does not synthesize or transcribe voices.

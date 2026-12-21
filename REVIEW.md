@@ -32,7 +32,21 @@ node scripts/cli.js captions local/episode.srt --duration 29.6 --vtt local/episo
 
 The command returns JSON. It fails on broken timings, overlap, out-of-order cues, missing text or timestamps past the supplied duration. It warns when a cue exceeds 20 characters per second, a line exceeds 42 characters, or there are more than two lines. Adjust the first two thresholds with `--max-cps` and `--max-line`; characters are counted as visible Unicode clusters, including spaces. Warnings do not block export. The optional WebVTT export removes basic SRT style tags, escapes literal markup, and never overwrites a file. This does not align text to speech, measure pixel widths, detect faces, or burn captions into the video. Review actual placement and sync on a phone before posting.
 
-### Attach soft subtitles to an MP4
+#### Adjust one cue after listening
+
+```sh
+guflix captions original.srt --duration 12.5 --retime 2:2150:3400 --srt revised.srt
+```
+
+This sets the second cue's start and end on the SRT timeline in milliseconds.
+Use cue position (one-based, in file order), not the printed SRT number.
+The command reports the previous and new timing and validates the whole result:
+no output is created for overlaps, invalid ranges or cues past a supplied
+duration. Originals and existing destinations are never overwritten. The
+export keeps authored numbering, dialogue and markup and normalizes newlines
+and cue separators. Review again, then use a separate call for VTT or MP4.
+
+## Attach soft subtitles to an MP4
 
 ```sh
 guflix captions approved.srt --video input.mp4 --mux captioned.mp4

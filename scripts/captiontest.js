@@ -53,6 +53,25 @@ try {
   assert.equal(report.lastEndMs, 9000)
   assert.match(readFileSync(join(dir, 'separated.vtt'), 'utf8'), /00:00:03\.000 --> 00:00:09\.000\nLunch is 12:00 --&gt; 12:30\./)
 
+  const repair = cue(1, '00,000', '02,000', '<i>Chào</i>') + '\n\n' +
+    cue(7, '01,500', '03,000', '👨‍👩‍👧‍👦 Hi & bye') + '\n'
+  writeFileSync(join(dir, 'repair.srt'), repair)
+  ;[status, report] = inspect('repair.srt', '--duration', '3', '--retime', '2:2000:3000', '--srt', 'fixed.srt')
+  assert.equal(status, 0)
+  assert.deepEqual(report.retime, { cue: 2, previous: { start: 1500, end: 3000 }, start: 2000, end: 3000 })
+  assert.equal(readFileSync(join(dir, 'fixed.srt'), 'utf8'), repair.replace('01,500', '02,000'))
+  assert.equal(readFileSync(join(dir, 'repair.srt'), 'utf8'), repair)
+  assert.equal(inspect('fixed.srt', '--vtt', 'fixed.vtt')[0], 0)
+  assert.match(readFileSync(join(dir, 'fixed.vtt'), 'utf8'), /00:00:02\.000 --> 00:00:03\.000/)
+  for (const change of ['2:1999:3000', '2:2000:3001', '2:3000:2000', '3:0:10', '0:10:20', '2:1.5:9']) {
+    assert.equal(inspect('repair.srt', '--duration', '3', '--retime', change, '--srt', 'no.srt')[0], 1)
+    assert(!existsSync(join(dir, 'no.srt')))
+  }
+  assert.equal(inspect('repair.srt', '--retime', '2:2100:3000', '--srt', 'fixed.srt')[0], 1)
+  assert.equal(readFileSync(join(dir, 'fixed.srt'), 'utf8'), repair.replace('01,500', '02,000'))
+  assert.equal(inspect('repair.srt', '--retime', '2:2000:3000', '--srt', 'repair.srt')[0], 1)
+  assert.equal(inspect('repair.srt', '--retime', '2:2000:3000')[0], 1)
+
   const invalid = [
     cue(1, '01,000', '04,000', 'A'),
     cue(2, '02,000', '02,500', 'B\nC\nD'),

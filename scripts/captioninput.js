@@ -12,11 +12,13 @@ const time = String.raw`(\d{2,}):([0-5]\d):([0-5]\d),(\d{3})`
 const timing = new RegExp('^' + time + '\\s+-->\\s+' + time + '$')
 const ms = ([h, m, s, fraction]) => ((Number(h) * 60 + Number(m)) * 60 + Number(s)) * 1000 + Number(fraction)
 
+const blocksOf = normalized => normalized ? normalized.split(/\n(?:[ \t]*\n)+/) : []
+
 function inspect(source, options) {
   const errors = [], warnings = [], cues = []
   const normalized = source.replace(/\r\n?/g, '\n').trim()
   let priorStart = -1
-  for (const [index, block] of (normalized ? normalized.split(/\n(?:[ \t]*\n)+/) : []).entries()) {
+  for (const [index, block] of blocksOf(normalized).entries()) {
     const cue = index + 1
     const [id, times, ...lines] = block.split('\n')
     if (!/^[1-9]\d*$/.test(id.trim())) {
@@ -62,7 +64,7 @@ function inspect(source, options) {
   return { errors, warnings, cues }
 }
 
-export function readCaptions(input, options) {
+function loadCaptions(input) {
   if (!/\.srt$/i.test(input)) throw Error('Expected a local .srt file')
   const stat = statSync(input)
   if (!stat.isFile() || stat.size > limit) throw Error('Expected a local SRT file of at most 5 MiB')
@@ -70,5 +72,26 @@ export function readCaptions(input, options) {
   if (bytes.length > limit) throw Error('Expected a local SRT file of at most 5 MiB')
   const source = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
   if (source.includes('\0')) throw Error('Unexpected null byte in SRT')
-  return inspect(source, options)
+  return source
+}
+
+export function readCaptions(input, options) {
+  return inspect(loadCaptions(input), options)
+}
+
+export function retimeCaption(input, options, { cue, start, end, timingLine }) {
+  const source = loadCaptions(input)
+  // Preserve numbering, text and inline markup. Normalize CRLF and separators.
+  const blocks = blocksOf(source.replace(/\r\n?/g, '\n').trimEnd())
+  if (cue > blocks.length) throw Error('Cue position is not present in the SRT')
+  const lines = blocks[cue - 1].split('\n')
+  const match = timing.exec(lines[1]?.trim() ?? '')
+  if (!match) throw Error('The selected cue must have a recognizable SRT timing line')
+  const previous = { start: ms(match.slice(1, 5)), end: ms(match.slice(5, 9)) }
+  if (!Number.isSafeInteger(previous.start) || !Number.isSafeInteger(previous.end)) throw Error('Invalid original timestamp')
+  lines[1] = timingLine
+  blocks[cue - 1] = lines.join('\n')
+  const edited = blocks.join('\n\n') + '\n'
+  if (Buffer.byteLength(edited) > limit) throw Error('Edited SRT exceeds 5 MiB')
+  return { ...inspect(edited, options), edited, change: { cue, previous, start, end } }
 }

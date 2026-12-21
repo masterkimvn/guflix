@@ -2,9 +2,9 @@ import { existsSync, linkSync, mkdtempSync, rmSync, statSync, writeFileSync } fr
 import { spawnSync } from 'node:child_process'
 import { dirname, join, resolve } from 'node:path'
 import { parseArgs } from 'node:util'
-import { readCaptions } from './captioninput.js'
+import { readCaptions, retimeCaption } from './captioninput.js'
 
-const usage = 'guflix captions INPUT.srt [--duration SECONDS] [--max-cps N] [--max-line N] [--vtt NEW_FILE.vtt] [--video INPUT.mp4 --mux NEW_FILE.mp4]'
+const usage = 'guflix captions INPUT.srt [--duration SECONDS] [--max-cps N] [--max-line N] [--vtt NEW_FILE.vtt] [--video INPUT.mp4 --mux NEW_FILE.mp4] [--retime CUE:START_MS:END_MS --srt NEW_FILE.srt]'
 function timestamp(value) {
   const sec = Math.floor(value / 1000)
   const pad = n => String(n).padStart(2, '0')
@@ -18,6 +18,16 @@ function positive(raw, fallback, name) {
     throw Error('Expected a positive number for --' + name)
   }
   return Number(raw)
+}
+
+function retimeSpec(raw) {
+  const match = /^([1-9]\d*):(0|[1-9]\d*):(0|[1-9]\d*)$/.exec(raw)
+  if (!match) throw Error('Expected --retime CUE:START_MS:END_MS with one-based cue position')
+  const [cue, start, end] = match.slice(1).map(Number)
+  if (![cue, start, end].every(Number.isSafeInteger) || end <= start)
+    throw Error('Expected safe integer milliseconds with end after start')
+  const time = n => timestamp(n).replace('.', ',')
+  return { cue, start, end, timingLine: time(start) + ' --> ' + time(end) }
 }
 
 function escapeText(text) {
@@ -67,7 +77,7 @@ try {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
     options: { help: { type: 'boolean' }, duration: { type: 'string' }, vtt: { type: 'string' }, video: { type: 'string' }, mux: { type: 'string' },
-      'max-cps': { type: 'string' }, 'max-line': { type: 'string' } }
+      retime: { type: 'string' }, srt: { type: 'string' }, 'max-cps': { type: 'string' }, 'max-line': { type: 'string' } }
   })
   if (values.help || positionals[0] === 'help' && positionals.length === 1) {
     console.log(usage)
@@ -83,9 +93,20 @@ try {
     if (values.vtt !== undefined && !/\.vtt$/i.test(values.vtt)) throw Error('Choose a new .vtt output path')
     if ((values.video === undefined) !== (values.mux === undefined)) throw Error('--video and --mux must be supplied together')
     if (values.mux !== undefined && values.vtt !== undefined) throw Error('Use separate calls for --mux and --vtt')
-    const { errors, warnings, cues } = readCaptions(input, { duration: durationMs, cps, line })
+    if ((values.retime === undefined) !== (values.srt === undefined)) throw Error('--retime and --srt must be supplied together')
+    if (values.srt !== undefined && (!/\.srt$/i.test(values.srt) || values.vtt !== undefined || values.mux !== undefined))
+      throw Error('Choose a new .srt output path and export VTT or mux in a separate call')
+    const options = { duration: durationMs, cps, line }
+    const { errors, warnings, cues, edited, change } = values.retime === undefined
+      ? readCaptions(input, options)
+      : retimeCaption(input, options, retimeSpec(values.retime))
     const report = { ok: !errors.length, cueCount: cues.length, thresholds: { maxCps: cps, maxLine: line, maxLines: 2 },
       lastEndMs: cues.reduce((end, cue) => Math.max(end, cue.end), 0), errors, warnings }
+    if (change) report.retime = change
+    if (report.ok && edited !== undefined) {
+      writeFileSync(values.srt, edited, { flag: 'wx' })
+      report.srt = values.srt
+    }
     if (report.ok && values.vtt !== undefined) {
       const blocks = cues.map(cue => [
         timestamp(cue.start) + ' --> ' + timestamp(cue.end),
