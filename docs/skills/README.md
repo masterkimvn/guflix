@@ -15,7 +15,7 @@ Pick the first decision that needs work. Open the linked SKILL.md and follow its
 
 ## Optional Blender tools
 
-For an external Blender handoff, see [Blender MCP, skills and Physika](../integrations/blender.md). These are opt-in authoring and baking tools, not default GUFLIX dependencies.
+For an external Blender handoff, see [Blender MCP, skills and Physika](../integrations/blender.md). These are opt-in authoring and baking tools, not default GUFLIX dependencies. See the [media production upgrades](../integrations/media-upgrades.md) for the planned renderer, audio, animation and editorial changes.
 
 ## Try a route
 
