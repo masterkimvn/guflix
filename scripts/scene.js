@@ -7,6 +7,7 @@ import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { subtitleMs,validateCues } from './cuetiming.js'
 import { demo } from './scenedemo.js'
+import { mixReport } from './mixreport.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const [op='help', directory, option, ...extra] = process.argv.slice(2)
@@ -559,8 +560,11 @@ try {
   const singleSource=op==='review' && option==='--sources' && extra.length===2 && extra[0]==='--scene'
   const checkCarry=op==='review' && option==='--sounds' && extra.length===1 && extra[0]==='--check-carry'
   assert(checkCarry||singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
-  else if(op==='search'){
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  else if(op==='mix-report'){
+    assert(directory && option===undefined,'Expected mix-report BUILD_DIR')
+    show(mixReport(directory))
+  }else if(op==='search'){
     assert(option==='--online','Explicit --online required')
     show(await search(directory,extra[0]==='--dimensions'))
   }else if(op==='fixture'){

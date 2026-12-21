@@ -9,10 +9,25 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | BASE | Planned | Evaluate [HyperFrames 0.10.58](https://github.com/heygen-com/hyperframes/releases/tag/v0.10.58) against the version pinned in GUFLIX. Update the exact pin and shrinkwrap only if the comparison passes. | Same example renders and duration; no cue regressions; compare frame count, audio stream and text placement. Test actual iOS seeking separately; do not call Chromium emulation Safari. |
 | A0 | Caption mux and source-audio opt-in implemented on this branch | Preserve the original audio bitstream for caption-only muxing when compatible; add explicit opt-in to retain selected MP4 source audio in the environment bus. | Test a clip with known audio and a silent clip. Caption-only keeps compressed packets for the passthrough case; the scene path honors in-point and boundaries, defaults to current behavior and never doubles narration. |
 | A1 | Planned | Local waveform and video review using [wavesurfer.js](https://github.com/katspaugh/wavesurfer.js): click cue to seek, adjust its bounds and loop playback. | New SRT/VTT with reviewable timing changes; preserve originals; same cue at nonzero clip offset; standalone review without CDN. |
-| A2 | Planned | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
+| A2 | WAV report tested; level-matched A/B planned | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
 | A3 | Planned | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; offset by reviewed audible onset. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
 | A4 | Planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
 | A5 | Planned | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
+
+### Measure a rendered mix without changing it
+
+Pass the output directory from `scene render` (a full build or a scene preview):
+
+```sh
+guflix scene mix-report BUILD_DIR
+```
+
+The JSON report measures dialogue, music, Foley, environment and the final **WAV**
+mix separately using local FFmpeg. It reports integrated LUFS, sample peak (dBFS)
+and true peak (dBTP). A silent signal has no finite peak; `null` integrated
+loudness alone does not mean silence (short or gated audio may not have a
+measurement). Peak warnings are review prompts, not proof of audible clipping.
+This command does not alter levels or measure the encoded AAC export.
 
 ### Try the source-audio opt-in
 

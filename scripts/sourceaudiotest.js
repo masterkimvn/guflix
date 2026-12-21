@@ -47,6 +47,9 @@ try {
   compile()
   bind()
   const dir=baked(), mixed=stem(dir)
+  const report=JSON.parse(cli('mix-report',dir))
+  assert.ok(report.stems.find(s=>s.stem==='music').warnings.includes('silent'))
+  assert.ok(!report.stems.find(s=>s.stem==='environment').warnings.includes('silent'))
   assert.equal(mixed.length,48000*4)
   const hits=[]
   for(let i=0;i<48000;i++) if(Math.abs(mixed.readFloatLE(i*4))>1e-4) hits.push(i)
