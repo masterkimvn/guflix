@@ -29,13 +29,41 @@ try {
   writeFileSync(join(cwd,'note.txt'),'Synthetic scene')
   save('voices.json',{tone:{engine:'fixture',model:'tone',preset:'default',provenance:'synthetic',approved:true}})
   const visual={kind:'animation',file:'scene.mp4',fit:'contain',x:0,y:0,in:15,rights}
-  const draft={title:'Source audio',scenes:[{id:'shot',start:0,end:30,offset:0,character:'tone',
-    line:'Test',claim:'Test',refs:['fixture'],action:'Hold',camera:'Locked',query:'Black',
+  const draft={title:'Source audio',scenes:[{id:'shot',start:0,end:30,offset:3,character:'tone',
+    line:'Chào bạn!',claim:'Test',refs:['fixture'],action:'Hold',camera:'Locked',query:'Black',
     illustration:'Black',visual,sounds:[]}]}
   const compile=()=>{save('draft.json',draft);rmSync(join(cwd,'manifest.json'),{force:true});cli('compile','.')}
   const bind=()=>{rmSync(join(cwd,'takes.json'),{force:true});cli('bind','.','--approved')}
   compile()
   bind()
+  const sidecar={version:1,sampleRate:48000,scene:'shot',line:'Chào bạn!',
+    audioSha256:JSON.parse(readFileSync(join(cwd,'takes.json'))).takes[0].sha256,
+    words:[{text:'Chào',startSample:240,endSample:1440},{text:'bạn!',startSample:null,endSample:null}]}
+  const timing=data=>{
+    save('words.json',data)
+    return JSON.parse(cli('word-timing','.','words.json'))
+  }
+  const first=timing(sidecar)
+  assert.equal(first.status,'needs-review')
+  assert.equal(first.speechContent,'unchecked')
+  assert.equal(first.words[0].timelineStartSample,5040)
+  assert.equal(first.words[0].timelineEndSample,6240)
+  assert.equal(first.words[1].timelineStartSample,null)
+  sidecar.words[1].startSample=1440
+  sidecar.words[1].endSample=4800
+  assert.equal(timing(sidecar).status,'complete-timing-data')
+  for(const [data,error] of [
+    [{...sidecar,audioSha256:'0'.repeat(64)},/different audio take/],
+    [{...sidecar,line:'Chào bạn'},/different approved line/],
+    [{...sidecar,words:[sidecar.words[0]]},/every script token/],
+    [{...sidecar,words:[sidecar.words[0],{...sidecar.words[1],text:'ban!'}]},/token mismatch/],
+    [{...sidecar,words:[sidecar.words[0],{...sidecar.words[1],startSample:1439}]},/overlapping/],
+    [{...sidecar,words:[sidecar.words[0],{...sidecar.words[1],endSample:4801}]},/out-of-take/],
+  ]){
+    save('words.json',data)
+    fails(error,'word-timing','.','words.json')
+  }
+  console.log('Word timing: Unicode, missing data, film offset, revised take and invalid ranges verified')
   const muted=stem(baked())
   assert.equal(muted.length,48000*4)
   assert.ok(muted.every(x=>x===0),'MP4 audio must be muted by default')

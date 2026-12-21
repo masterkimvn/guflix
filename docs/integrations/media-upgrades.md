@@ -11,7 +11,7 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | A1 | Planned | Local waveform and video review using [wavesurfer.js](https://github.com/katspaugh/wavesurfer.js): click cue to seek, adjust its bounds and loop playback. | New SRT/VTT with reviewable timing changes; preserve originals; same cue at nonzero clip offset; standalone review without CDN. |
 | A2 | WAV report tested; level-matched A/B planned | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
 | A3 | Planned | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; offset by reviewed audible onset. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
-| A4 | Planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
+| A4 | Word timing intake tested; engine adapters planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
 | A5 | Planned | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
 
 ### Measure a rendered mix without changing it
@@ -60,6 +60,22 @@ the takes before rendering. A selected track is shown in scene review and credit
 
 `node scripts/sourceaudiotest.js` renders a synthetic two-track fixture without
 network access or an external model.
+
+### Check word timestamps against an approved take
+
+Run `guflix scene word-timing DIR WORDS.json` after compiling the project and
+binding its reviewed takes. The sidecar must be a plain JSON filename inside
+the project. Fields: `version: 1`, `sampleRate: 48000`, `scene` (scene ID),
+`audioSha256` (from the bound take in `takes.json`), `line` (exact scene script),
+and `words` (one row per whitespace-delimited script token, punctuation and
+Unicode unchanged). Rows use `text`, `startSample` and `endSample`. Sample ranges
+are relative to the take on a 48 kHz grid, start-inclusive and end-exclusive;
+set both bounds to `null` for any unknown token. Other tokenizers must map
+their output to the reviewed script before supplying it here.
+
+The report maps times to the film clock, flags missing rows and rejects stale
+takes, text changes, overlaps and times outside the take. It does not run
+ASR, verify what was spoken, approve alignment or alter subtitles or project files.
 
 ## Phase 2: 3D character performance and asset readiness
 
