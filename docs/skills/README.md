@@ -13,6 +13,10 @@ Pick the first decision that needs work. Open the linked SKILL.md and follow its
 | “I lose the words under the effects.” | [Sound mix](sound-mix/SKILL.md) | Timed stems and a listening report |
 | “Can this go to review?” | [Delivery review](delivery-review/SKILL.md) | Decode, viewing and listening results |
 
+## Optional Blender tools
+
+For an external Blender handoff, see [Blender MCP, skills and Physika](../integrations/blender.md). These are opt-in authoring and baking tools, not default GUFLIX dependencies.
+
 ## Try a route
 
 For “Explain how a courier missed the last ferry,” open narrator-first, then sound-mix, then delivery-review. The [six-second brief](narrator-first/brief.json) renders without downloads of optional assets. The [cue sheet](narrator-first/cues.json) is a companion for production, separate from renderer input. Check the sample and index with `npm run skills:check`.
