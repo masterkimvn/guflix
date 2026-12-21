@@ -1,3 +1,4 @@
+import {orbitPath} from '../../src/camerapath.js';
 // Original procedural GUFLIX showcase. All scene motion is computed from absolute time.
 import * as T from 'three'
 const params=new URLSearchParams(location.search)
@@ -230,12 +231,13 @@ function handoffGaze(t,prop,heroes) {
  });
 }
 // Absolute-time path: the same prop is framed before, during and after transfer.
+const radius=portrait?4.7:3.55;
+const followPath=orbitPath({angle:[[13.15,-.34],[14.85,.34]],
+ distance:[[13.15,radius],[14.5,radius-.25]],height:[[0,.52]],offset:[0,.13,0]});
 function followProp(t,prop) {
- const angle=-.34+.68*S(13.15,14.85,t);
- const distance=(portrait?4.7:3.55)-.25*S(13.15,14.5,t);
- const target=prop.clone().add(V(0,.13,0));
- cam.position.copy(target).add(V(Math.sin(angle)*distance,.52,Math.cos(angle)*distance));
- cam.lookAt(target);
+ const {position,target}=followPath(t,prop.toArray());
+ cam.position.set(...position);
+ cam.lookAt(...target);
 }
 function stageAt(t,view){for(const f of pieces)pose(f,t);camAt(t);
  if(lantern){
