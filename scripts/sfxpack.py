@@ -74,6 +74,9 @@ def make_cue(rows, a):
     require(item is not None, 'Unknown sound ID; use pack search')
     require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,76}', a.id), 'Unsafe sound ID')
     require(0 <= a.at < 5400 and -60 <= a.db <= 0, 'Expected a frame from 0 to 5399 and gain from -60 to 0 dB')
+    if a.onset_sample is not None:
+        require(a.bus != 'music' and 0 <= a.onset_sample <= a.at*1600,
+                'Onset must fit before the cue frame and use a Foley/environment clip')
     require(re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', a.reviewed_date)
             and date.fromisoformat(a.reviewed_date).isoformat() == a.reviewed_date,
             'Expected an ISO review date (YYYY-MM-DD)')
@@ -106,8 +109,11 @@ def make_cue(rows, a):
         require(ff.returncode == 0, 'FFmpeg could not decode the selected sound')
         with wave.open(str(wav), 'rb') as pcm:
             require(0 < pcm.getnframes() <= 180*48000, 'Clip exceeds the 180-second cue limit or is empty')
+            if a.onset_sample is not None:
+                require(a.onset_sample < pcm.getnframes(), 'Onset is outside the decoded WAV')
         os.link(wav, target)
     print(json.dumps({'bus':a.bus,'at':a.at,'db':a.db,'file':target.name,
+                      **({} if a.onset_sample is None else {'onsetSample':a.onset_sample}),
                       'rights':{'creator':creator,'source':item['source'],'date':a.reviewed_date,
                                 'license':item['license'],'verified':True}},ensure_ascii=False,indent=2))
 
@@ -119,6 +125,7 @@ def main():
     x=cmds.add_parser('cue');x.add_argument('id');x.add_argument('project',type=Path)
     x.add_argument('--bus',choices=['foley','environment','music'],required=True)
     x.add_argument('--at',type=int,required=True);x.add_argument('--db',type=int,required=True)
+    x.add_argument('--onset-sample',type=int,help='Reviewed source sample at 48 kHz; align it to --at without trimming')
     x.add_argument('--reviewed-date',required=True,help='Confirm you reviewed the source, license and intended use')
     a=p.parse_args()
     if a.op=='install':

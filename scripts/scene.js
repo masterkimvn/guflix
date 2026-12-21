@@ -157,12 +157,15 @@ function compile(refs) {
       range(a.db,-60,0)
       const optional=Object.hasOwn(a,'carry')?' carry':''
       if(optional) assert(typeof a.carry==='boolean' && a.bus!=='music','carry requires environment or foley and a boolean')
+      const marked=Object.hasOwn(a,'onsetSample')
+      if(marked) assert(!('catalog' in a) && a.bus!=='music' && Number.isInteger(a.onsetSample) &&
+        a.onsetSample>=0 && a.onsetSample<=a.at*1600,'Onset must fit before the cue frame and use a local Foley/environment WAV')
       if('catalog' in a){
         shape(a,'bus at db catalog'+optional)
         const entry=catalog.find(x=>x.id===a.catalog)
         assert(entry && entry.license==='CC0-1.0','Unknown sound')
       }else{
-        shape(a,'bus at db file rights'+optional)
+        shape(a,'bus at db file rights'+optional+(marked?' onsetSample':''))
         assert(typeof a.file==='string' && /^[a-z0-9][a-z0-9_.-]*\.wav$/i.test(a.file))
         rights(a.rights)
       }
@@ -177,10 +180,16 @@ function ff(...args) {
 }
 const input=file=>['-protocol_whitelist','file','-i',file]
 const media=file=>hash(bytes(file,100*1024*1024))
-function wav(file) {
+function wav(file,onsetSample) {
   const sha256=media(file)
   const info=JSON.parse(execFileSync('ffprobe',['-v','error','-protocol_whitelist','file','-f','wav','-show_streams','-show_format','-of','json',file]))
   assert(info.format.format_name==='wav' && info.streams.length===1 && info.streams[0].codec_name.startsWith('pcm_'),'PCM WAV required')
+  if(onsetSample!==undefined){
+    const stream=info.streams[0]
+    assert(Number(stream.sample_rate)===48000 && stream.time_base==='1/48000' &&
+      Number.isSafeInteger(Number(stream.duration_ts)) && onsetSample<Number(stream.duration_ts),
+      'Onset must be inside a 48 kHz WAV: '+file)
+  }
   return {sha256,seconds:Number(info.format.duration)}
 }
 // Reuse the binding decode. Keep advisory data outside the signed-off take record.
@@ -256,7 +265,7 @@ function approvedMedia(m) {
   return m.scenes.map(({visual,sounds,claim,refs,anchor})=>({
     claim,refs,...(anchor && {anchor}),sourceDigest:digest(m.sources),
     visual:approvedVisual(visual),
-    sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file)})
+    sounds:sounds.map(a=>a.catalog?a:{...a,...wav(a.file,a.onsetSample)})
   }))
 }
 function checkApproval(project,diagnostics) {
@@ -323,7 +332,7 @@ function scheduledSounds(project,index,media){
   const previous=project.scenes[index-1]
   const incoming=previous ? media[index-1].sounds.filter(a=>a.carry).map(a=>({
     ...a,fromScene:previous.id,originalAt:a.at,at:0,
-    skipSamples:(previous.end-previous.start-a.at)*1600
+    skipSamples:(previous.end-previous.start-a.at)*1600+(a.onsetSample??0)
   })) : []
   return [...media[index].sounds,...incoming]
 }
@@ -355,7 +364,8 @@ function soundText(project,media,checkCarry){
           +(checkCarry?' | '+carryDuration(cue):'')
         : 'authored'+(cue.carry && project.scenes[i+1]?' -> '+project.scenes[i+1].id:'')
       lines.push([scene.id,cue.bus,cue.catalog?'catalog '+cue.catalog:'file '+cue.file,
-        'local '+cue.at,'absolute '+(scene.start+cue.at),origin].join(' | '))
+        'local '+cue.at,'absolute '+(scene.start+cue.at),origin,
+        ...(!cue.fromScene && cue.onsetSample!==undefined?['onset +'+cue.onsetSample+' samples; clip starts at local sample '+(cue.at*1600-cue.onsetSample)]:[])].join(' | '))
     }
   }
   return lines.map(terminalLine).join('\n')
@@ -512,7 +522,7 @@ function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,na
       const filters=clips.map((a,j)=>{
         // Trim after resampling so the source phase matches across the cut.
         const trim=a.skipSamples?'atrim=start_sample='+a.skipSamples+',asetpts=PTS-STARTPTS,':''
-        return '['+(j+1)+':a]aresample=48000,'+trim+'volume='+a.db+'dB,adelay='+a.at*1600+'S:all=1[a'+j+']'
+        return '['+(j+1)+':a]aresample=48000,'+trim+'volume='+a.db+'dB,adelay='+(a.at*1600-(a.fromScene?0:(a.onsetSample??0)))+'S:all=1[a'+j+']'
       })
       filters.push('[0:a]'+clips.map((_,j)=>'[a'+j+']').join('')+'amix=inputs='+(clips.length+1)+':duration=first:normalize=0,atrim=end_sample='+n*1600)
       ff('-f','lavfi','-i','anullsrc=r=48000:cl=mono:d='+duration,...clips.flatMap(a=>['-f',a.catalog?'ogg':'wav',...input(a.catalog?resolve(root,a.path):a.file)]),

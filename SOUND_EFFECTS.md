@@ -49,3 +49,21 @@ The starter clips come from Kenney and individual Freesound creators. Some Frees
 ### Add an optional V2 sound to a scene
 
 Use [the offline cue handoff](docs/integrations/media-upgrades.md#use-an-installed-v2-effect-in-a-scene) to export project WAV and a credited sound cue from an installed effect.
+
+### Line up an audible hit with a picture frame
+
+By default a cue's `at` is its start frame. For a local 48 kHz PCM Foley or
+environment WAV, use an optional `onsetSample` if you have reviewed the source
+in a waveform editor and marked the hit. That zero-based sample lands at the
+`at` frame; earlier samples play unchanged. In the 30 fps scene workflow
+one frame is 1,600 samples. For example, `at: 6`, `onsetSample: 5761`
+starts the file at local sample 3,839 and places the mark at sample 9,600.
+If the lead-in doesn't fit, choose a later frame or review a separately
+trimmed copy. No marker is inferred from signal level. Catalog IDs and music
+cues do not accept markers.
+
+For the optional SFX pack, pass `--onset-sample 5761` alongside the usual
+`guflix sfx pack cue ... --at 6` arguments. Mark samples in a copy decoded to
+48 kHz mono like the cue WAV, not in the compressed source. Scene review
+`--sounds` shows the marker and clip start separately; rebind after changing
+either. Audition the mix to confirm the marked sound matches the action.

@@ -24,7 +24,7 @@ function fixture(carry) {
     return {id,start:i*30,end:i*30+30,offset:3,character:'tone',line:id,claim:'Fixture',refs:['test'],
       action:'Hold',camera:'Locked',query:'Black',illustration:'Black',
       visual:{kind:'illustration',file:'black.png',fit:'contain',x:0,y:0,in:0,rights},
-      sounds:i===0?[{...cue,bus:'environment'},{bus:'foley',at:24,db:-6,catalog:'bell',carry}]
+      sounds:i===0?[{...cue,bus:'environment',onsetSample:601},{bus:'foley',at:24,db:-6,catalog:'bell',carry}]
         :i===2?[{...cue,bus:'foley'}]:[]}
   })
   if(carry){
@@ -61,10 +61,10 @@ function fixture(carry) {
   const schedule=cli('review','.','--sounds').toString().trim().split('\n').slice(1)
   const onward=carry?' -> receive':''
   assert.deepEqual(schedule,[
-    'start | environment | file sweep.wav | local 24 | absolute 24 | authored'+onward,
+    'start | environment | file sweep.wav | local 24 | absolute 24 | authored'+onward+' | onset +601 samples; clip starts at local sample 37799',
     'start | foley | catalog bell | local 24 | absolute 24 | authored'+onward,
     ...(carry?[
-      'receive | environment | file sweep.wav | local 0 | absolute 30 | from start at 24, skip 9600 samples',
+      'receive | environment | file sweep.wav | local 0 | absolute 30 | from start at 24, skip 10201 samples',
       'receive | foley | catalog bell | local 0 | absolute 30 | from start at 24, skip 9600 samples'
     ]:['receive | no scheduled sounds']),
     'stop | foley | file sweep.wav | local 24 | absolute 84 | authored'
@@ -82,8 +82,8 @@ function fixture(carry) {
   assert.equal(env.length,144000*4)
   assert.equal(foley.length,144000*4)
   const end=carry?96000:48000
-  assert(slice(env,0,38400).every(x=>!x))
-  assert(slice(env,38400,end).equals(slice(sweep,0,end-38400)))
+  assert(slice(env,0,37799).every(x=>!x))
+  assert(slice(env,37799,end).equals(slice(sweep,0,end-37799)))
   assert(slice(env,end,144000).every(x=>!x))
   assert(slice(foley,134400,144000).equals(slice(sweep,0,9600)))
   assert.equal(slice(foley,48000,96000).some(Boolean),carry)
@@ -97,11 +97,11 @@ function fixture(carry) {
     assert.equal(incoming.length,2)
     for(const [i,a] of incoming.entries()){
       assert.equal(a.fromScene,'start')
-      assert.equal(a.skipSamples,9600)
+      assert.equal(a.skipSamples,i===0?10201:9600)
       assert.equal(a.sha256,credits(full)[0].sounds[i].sha256)
       assert.match(a.sha256,/^[0-9a-f]{64}$/)
     }
-    for(const [seconds,status] of [[0.1,'duration exhausted'],[0.2,'boundary uncertain']]){
+    for(const [seconds,status] of [[0.1,'duration exhausted'],[0.21252,'boundary uncertain']]){
       ff('-y','-f','lavfi','-i','sine=r=48000:d='+seconds,'sweep.wav')
       const stale=spawnSync(process.execPath,[resolve('scripts/cli.js'),'scene','review','.','--sounds','--check-carry'],{cwd,encoding:'utf8'})
       assert.equal(stale.status,1)
@@ -121,5 +121,5 @@ function fixture(carry) {
 try {
   const baseline=fixture(false), extended=fixture(true)
   assert(baseline.every((data,i)=>data.equals(extended[i])))
-  console.log('Carry passed: start 38400, skip 9600, both preview stems exact, stop 96000, film end 144000, dialogue and SRT identical')
+  console.log('Carry passed: clip starts at 37799, environment skips 10201 samples, both preview stems exact, stop 96000, film end 144000, dialogue and SRT identical')
 } finally {rmSync(root,{recursive:true,force:true})}

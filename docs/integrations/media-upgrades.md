@@ -10,7 +10,7 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | A0 | Caption mux and source-audio opt-in implemented on this branch | Preserve the original audio bitstream for caption-only muxing when compatible; add explicit opt-in to retain selected MP4 source audio in the environment bus. | Test a clip with known audio and a silent clip. Caption-only keeps compressed packets for the passthrough case; the scene path honors in-point and boundaries, defaults to current behavior and never doubles narration. |
 | A1 | Planned | Local waveform and video review using [wavesurfer.js](https://github.com/katspaugh/wavesurfer.js): click cue to seek, adjust its bounds and loop playback. | New SRT/VTT with reviewable timing changes; preserve originals; same cue at nonzero clip offset; standalone review without CDN. |
 | A2 | WAV report tested; level-matched A/B planned | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
-| A3 | Offline cue handoff tested; audible-onset offset planned | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; offset by reviewed audible onset. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
+| A3 | Offline cue handoff and reviewed onset tested | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; align a manually reviewed source sample to a scene frame. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
 | A4 | Word timing intake tested; engine adapters planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
 | A5 | Planned | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
 
@@ -76,8 +76,12 @@ guflix sfx pack cue impact-sounds_impactBell_heavy_002 ./my-scene \
 This checks the installed effect against the local catalog checksum, writes a
 new 48 kHz mono PCM WAV into the project and prints the standard scene sound
 object with original credit and license. Paste the object into the scene's
-`sounds` list and recompile/rebind. The frame sets the **clip start**, not the
-first audible transient; audition the action to check its onset. The command
+`sounds` list and recompile/rebind. By default the frame sets the **clip start**. If you identify the intended hit in
+the decoded 48 kHz clip, add `--onset-sample N`: the hit then lands on
+`--at`, with the preceding samples intact. For example, sample 5,761 at
+frame 6 starts the clip at sample 3,839 (frame 6 is sample 9,600). The marker
+must be inside the clip, and the lead-in must fit in the scene; the command
+does not guess the hit or clip a negative start. The command
 does not download a pack, overwrite a WAV or edit `draft.json`. After installing
 the pack, `node scripts/sfxcuetest.js` checks the end-to-end offline workflow.
 
