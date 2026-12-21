@@ -160,12 +160,35 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| B1 | Lab (procedural acting) | Reuse absolute-time gaze and prop handoff samplers from [acting.js](../../src/acting.js) in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). The gaze takes two directions in the rig’s local +Z-forward frame; the transfer takes two current anchors in the same coordinate space. This is not rig blending, retargeting or physical contact solving. | Compare the head turns and replay across profiles. Separately inspect the reach in two views for float, foot-slide and hand penetration before calling physical contact solved. |
+| B1 | Procedural acting and same-rig crossfade tested; retarget planned | Reuse [acting beats](../../src/acting.js) for gaze and prop handoff or [clipBlend](../../src/clipblend.js) for two compatible Three.js clips on one skeleton. | Verify a quaternion midpoint, continuous wrist path and identical forward/reverse samples. Inspect real rigs for foot-slide, penetration and camera framing separately. |
 | B2 | Reusable orbit sampler; optional Three.js demo tested | Continuous follow path in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Import `orbitPath` from `src/camerapath.js` with ordered time/value keys for angle (radians), positive distance and height; call it with absolute time and the current world-space subject position. Not a default renderer feature. | The prop and both hand meshes stay within the tested margin at every 24 fps frame of the follow arc in 9:16 and 16:9; the first still must replay after a seek. |
 | B3 | Read-only GLB preflight tested; optimization planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
 | B4 | Planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |
 | B5 | Lab | [AssetFurnace 0.7.0](https://github.com/Bingeljell/image-to-3dlab/releases/tag/v0.7.0) for one reference-based GLB; [img2threejs](https://github.com/img2threejs/img2threejs/releases/tag/v2.5.0) for an editable procedural prop. | Use original generic reference art. Inspect generated asset license and embedded reference data. No promise of a production-grade character rig. |
 | B6 | Blender and standalone Physika verified; add-ons untested | [Blender rigid-body MP4 handoff](blender.md#reproduce-the-reference-handoff) and [Physika rigid GLB handoff](blender.md#reproduce-the-independent-physika-glb-handoff). | Verify Blender MCP or the Physika Blender extension in a separate reviewed local session before claiming add-on support. |
+
+### Blend two clips on one Three.js rig
+
+Use [clipBlend](../../src/clipblend.js) with the caller's Three.js runtime
+and two distinct clips authored for the same skeleton. Validate that the rig
+actually binds both clips before production use. The adapter accepts normal,
+linear 3D vector and quaternion tracks with identical bindings, not additive,
+cubic spline or different-skeleton clips. It owns a mixer for those bindings;
+do not drive the same properties with another mixer at the same time.
+
+```js
+const blend = clipBlend(THREE, character, anticipate, reach, { start: 0.5, end: 1 })
+blend.sample(frame / fps) // Absolute time; from starts at 0, to starts at 0.5.
+blend.dispose()          // When done with the shot; restores the original bindings.
+```
+
+Each clip holds its last pose after its own duration. Blending is eased and
+can be sampled in either direction without accumulating playback state.
+With a reviewed local Three.js 0.187.0 installation, run
+`node scripts/clipblendtest.js /path/to/three/build/three.module.js`.
+The test uses an original two-bone fixture, not a third-party character.
+This is an optional authoring helper, not a default scene-renderer feature,
+motion retargeting, foot locking or inverse kinematics.
 
 ## Phase 3: images, motion and editorial interchange
 
