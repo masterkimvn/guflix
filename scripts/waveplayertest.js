@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
-import {execFileSync} from 'node:child_process'
-import {copyFileSync,mkdtempSync,rmSync,writeFileSync} from 'node:fs'
+import {execFileSync,spawnSync} from 'node:child_process'
+import {copyFileSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve} from 'node:path'
 import {pathToFileURL} from 'node:url'
@@ -16,8 +16,20 @@ try {
   for(const [name,duration] of [['same',2],['other',1]])
     ff('-f','lavfi','-i','color=s=160x90:r=30','-i',file('mix.wav'),'-t',String(duration),
       '-c:v','libx264','-pix_fmt','yuv420p','-c:a','aac',file(name+'.mp4'))
-  const html=execFileSync(process.execPath,[resolve('scripts/cli.js'),'scene','mix-report',root,'--player'])
+  const args=[resolve('scripts/cli.js'),'scene','mix-report',root,'--player']
+  const text='1\n00:00:00,620 --> 00:00:01,030\n<em>Gió</em> & rồi.\n\n2\n00:00:01,130 --> 00:00:01,750\nDòng thứ hai.\n'
+  writeFileSync(file('same.srt'),text)
+  const html=execFileSync(process.execPath,[...args,'--captions',file('same.srt')])
   writeFileSync(file('review.html'),html)
+  assert.equal(readFileSync(file('same.srt'),'utf8'),text)
+  for(const [name,contents] of [['past-end',text.replace('01,750','02,001')],['overlap',text.replace('01,130','00,900')]]){
+    writeFileSync(file(name+'.srt'),contents)
+    const rejected=spawnSync(process.execPath,[...args,'--captions',file(name+'.srt')],{encoding:'utf8'})
+    assert.equal(rejected.status,1)
+    assert.equal(rejected.stdout,'')
+    assert.match(rejected.stderr,new RegExp('Invalid SRT: '+(name==='overlap'?'overlap':'past-video-end')))
+  }
+  assert(!execFileSync(process.execPath,args,{encoding:'utf8'}).includes('id="cues"'))
   browser=await puppeteer.launch({
     executablePath:process.env.HYPERFRAMES_BROWSER_PATH||execFileSync('which',['chromium'],{encoding:'utf8'}).trim(),
     args:process.env.STUDIO_CONTAINER==='1'?['--no-sandbox']:[],
@@ -34,8 +46,13 @@ try {
   await page.goto(pathToFileURL(file('review.html')).href)
   const picker=await page.$('#pick')
   assert(await page.$eval('#position',node=>node.disabled))
+  assert(await page.$eval('#cues button',node=>node.disabled))
+  assert.match(await page.$eval('#cues button',node=>node.textContent),/<em>Gió<\/em> & rồi/)
+  assert.equal(await page.$('#cues em'),null)
   await picker.uploadFile(file('same.mp4'))
   await page.waitForFunction(()=>!document.querySelector('#position').disabled)
+  await page.click('#cues button')
+  await page.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-.620)<.01)
   await page.evaluate(()=>{
     const svg=document.querySelector('svg')
     const p=new DOMPoint(660,224).matrixTransform(svg.getScreenCTM())
@@ -53,6 +70,7 @@ try {
   await picker.uploadFile(file('other.mp4'))
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Duration differs'))
   assert(await page.$eval('#position',node=>node.disabled))
+  assert(await page.$eval('#cues button',node=>node.disabled))
   assert.deepEqual(outbound,[])
   assert.deepEqual(errors,[])
   console.log('Offline player: real MP4, resized waveform seek, slider, playback cursor, duration mismatch, zero network')

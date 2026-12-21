@@ -2,6 +2,7 @@ import assert from 'node:assert/strict'
 import {spawn,spawnSync} from 'node:child_process'
 import {lstatSync} from 'node:fs'
 import {resolve} from 'node:path'
+import {readCaptions} from './captioninput.js'
 
 const stems=['dialogue','music','foley','environment','mix']
 const levels=/^-?(?:\d+(?:\.\d+)?|inf)$/
@@ -94,13 +95,20 @@ function sampleTime(value){
   const [seconds,ms='']=value.split('.')
   return Number(seconds)*RATE+Number(ms.padEnd(3,'0'))*48
 }
-export async function mixWaveform(directory,player=false,window){
+export async function mixWaveform(directory,player=false,window,srt){
   const files=stems.map(stem=>renderWav(directory,stem))
   const totals=files.map(renderSamples), duration=Math.max(...totals)
   const [start,end]=window?window.map(sampleTime):[0,duration]
   assert(!window || (!player && end>start && end<=duration && end-start<=30*RATE),
     'Choose a positive waveform window of at most 30 seconds within the render')
   const timeline=end-start
+  let cues
+  if(srt!==undefined){
+    assert(player,'Caption navigation requires the local player')
+    const parsed=readCaptions(srt,{duration:Math.floor(timeline/48),cps:20,line:42})
+    assert(!parsed.errors.length,'Invalid SRT: '+parsed.errors[0]?.code+' (use captions INPUT.srt to review)')
+    cues=parsed.cues
+  }
   const counts=totals.map(count=>Math.max(0,Math.min(count,end)-start))
   const colors=['#73e2ff','#fdd778','#ff9eba','#8ee6b6','#f3f6fc']
   const rows=[]
@@ -125,9 +133,14 @@ export async function mixWaveform(directory,player=false,window){
   })
   const caption=window?'Render time · '+(Math.ceil(timeline/COLS)*1000/RATE).toFixed(2)+' ms per column · peaks above full scale clipped':'Shared time and amplitude scales · peaks above full scale are clipped in this view'
   const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 425" role="img" aria-labelledby="title"><title id="title">GUFLIX mix waveform</title><rect width="900" height="425" fill="#111a2b"/><g fill="#e8f0fa" font-family="sans-serif" font-size="13"><text x="12" y="25" font-size="19">GUFLIX mix waveform</text><text x="12" y="45">'+caption+'</text>'+ticks.join('')+rows.join('')+'</g></svg>'
-  return player?wavePlayer(svg,timeline/RATE):svg
+  return player?wavePlayer(svg,timeline/RATE,cues):svg
 }
-function wavePlayer(svg,seconds){
+function wavePlayer(svg,seconds,cues){
+  const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+  const review=cues?'<section aria-labelledby="cue-heading"><h2 id="cue-heading">Subtitle cues</h2>'+
+    '<p>Choose the video and SRT from the same export. Times are local to this render. This HTML contains a copy of the caption text.</p>'+
+    '<ol id="cues">'+cues.map(({start,end,lines})=>'<li><button type="button" data-start-ms="'+start+'" disabled>'+
+      (start/1000).toFixed(3)+'–'+(end/1000).toFixed(3)+' s · '+lines.map(escape).join('<br>')+'</button></li>').join('')+'</ol></section>':''
   return `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -137,6 +150,7 @@ body{background:#111a2b;color:#e8f0fa;font:16px system-ui;max-width:900px;margin
 video,svg{display:block;width:100%;height:auto;background:#111a2b}
 video{max-height:56vh;margin-top:12px}svg{cursor:crosshair}
 input[type=range]{width:min(80%,720px)} p{margin:8px 0 16px}
+li button{font:inherit;text-align:left;margin-bottom:4px}
 </style>
 <h1>GUFLIX offline mix review</h1>
 <label>Choose the MP4 from the same render <input id="pick" type="file" accept="video/mp4,.mp4"></label>
@@ -145,11 +159,13 @@ input[type=range]{width:min(80%,720px)} p{margin:8px 0 16px}
 <label>Review position <input id="position" type="range" min="0" max="${seconds}" step="0.001" value="0" disabled></label>
 <output id="clock">0.000 s</output>
 ${svg}
+${review}
 <script>
 'use strict'
 const video=document.querySelector('#video'), pick=document.querySelector('#pick')
 const position=document.querySelector('#position'), status=document.querySelector('#status')
 const clock=document.querySelector('#clock'), svg=document.querySelector('svg'), length=Number(position.max)
+const cueList=document.querySelector('#cues'), cueButtons=cueList?.querySelectorAll('button')??[]
 let url, ready=false
 const line=document.createElementNS('http://www.w3.org/2000/svg','line')
 line.setAttribute('y1','58');line.setAttribute('y2','385');line.setAttribute('stroke','#fff')
@@ -161,7 +177,8 @@ function sync(){
   line.setAttribute('x1',x);line.setAttribute('x2',x)
 }
 function gate(value,message){
-  ready=value;position.disabled=!value;status.textContent=message;sync()
+  ready=value;position.disabled=!value;for(const button of cueButtons)button.disabled=!value
+  status.textContent=message;sync()
 }
 pick.addEventListener('change',()=>{
   if(!pick.files[0])return
@@ -179,6 +196,10 @@ video.addEventListener('loadedmetadata',()=>{
 video.addEventListener('error',()=>gate(false,'Could not play that video. Choose a compatible MP4 from the same render.'))
 for(const event of ['timeupdate','seeking','seeked'])video.addEventListener(event,sync)
 function seek(t){if(ready)video.currentTime=Math.max(0,Math.min(video.duration,length,t))}
+cueList?.addEventListener('click',event=>{
+  const button=event.target.closest('button[data-start-ms]')
+  if(button)seek(Number(button.dataset.startMs)/1000)
+})
 position.addEventListener('input',()=>seek(Number(position.value)))
 svg.addEventListener('click',event=>{
   const transform=svg.getScreenCTM()

@@ -571,11 +571,12 @@ try {
   const singleSource=op==='review' && option==='--sources' && extra.length===2 && extra[0]==='--scene'
   const checkCarry=op==='review' && option==='--sounds' && extra.length===1 && extra[0]==='--check-carry'
   const window=op==='mix-report' && option==='--window' && extra.length===2
-  assert(window||checkCarry||singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player|--window START END] | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  const captions=op==='mix-report' && option==='--player' && extra.length===2 && extra[0]==='--captions'
+  assert(captions||window||checkCarry||singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='mix-report'){
-    assert(directory && (option===undefined || option==='--waveform' || option==='--player' || window),'Expected mix-report BUILD_DIR [--waveform|--player|--window START END]')
-    if(option) console.log(await mixWaveform(directory,option==='--player',window?extra:undefined))
+    assert(directory && (option===undefined || option==='--waveform' || option==='--player' || window),'Expected mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END]')
+    if(option) console.log(await mixWaveform(directory,option==='--player',window?extra:undefined,captions?extra[1]:undefined))
     else show(mixReport(directory))
   }else if(op==='search'){
     assert(option==='--online','Explicit --online required')

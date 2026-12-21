@@ -8,7 +8,7 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | --- | --- | --- | --- |
 | BASE | Planned | Evaluate [HyperFrames 0.10.58](https://github.com/heygen-com/hyperframes/releases/tag/v0.10.58) against the version pinned in GUFLIX. Update the exact pin and shrinkwrap only if the comparison passes. | Same example renders and duration; no cue regressions; compare frame count, audio stream and text placement. Test actual iOS seeking separately; do not call Chromium emulation Safari. |
 | A0 | Caption mux and source-audio opt-in implemented on this branch | Preserve the original audio bitstream for caption-only muxing when compatible; add explicit opt-in to retain selected MP4 source audio in the environment bus. | Test a clip with known audio and a silent clip. Caption-only keeps compressed packets for the passthrough case; the scene path honors in-point and boundaries, defaults to current behavior and never doubles narration. |
-| A1 | Local waveform/video seek tested; cue editing planned | Read-only browser player: select a matching MP4 and click the waveform to seek. Cue-specific looping and adjustment are separate. | New SRT/VTT with reviewable timing changes; preserve originals; same cue at nonzero clip offset; standalone review without CDN. |
+| A1 | Local waveform/video and subtitle cue seek tested; cue editing planned | Read-only browser player: select a matching MP4 and click the waveform to seek. Cue-specific looping and adjustment are separate. | New SRT/VTT with reviewable timing changes; preserve originals; same cue at nonzero clip offset; standalone review without CDN. |
 | A2 | WAV report tested; level-matched A/B planned | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
 | A3 | Offline cue handoff and reviewed onset tested | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; align a manually reviewed source sample to a scene frame. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
 | A4 | Word timing intake tested; engine adapters planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
@@ -22,6 +22,7 @@ Pass the output directory from `scene render` (a full build or a scene preview):
 guflix scene mix-report BUILD_DIR
 guflix scene mix-report BUILD_DIR --waveform > mix-waveform.svg
 guflix scene mix-report BUILD_DIR --player > mix-review.html
+guflix scene mix-report BUILD_DIR --player --captions INPUT.srt > cue-review.html
 guflix scene mix-report BUILD_DIR --window 295 305 > mix-detail.svg
 ```
 
@@ -41,7 +42,11 @@ locally and choose the MP4 from that same build: nothing is uploaded. Click
 the waveform or use the keyboard-accessible slider; the cursor follows
 playback. The page rejects a noticeably different duration but cannot
 identify whether two files of the same duration belong together. It does
-not edit subtitles, write media or download an external player.
+not edit subtitles, write media or download an external player. Optionally
+supply a UTF-8 SRT from that same export to jump directly to a cue. The SRT
+must use times relative to the chosen render, not a full-film SRT dropped
+into a single-scene preview. The HTML includes subtitle text, so review
+what it contains before sharing it.
 
 For tight edits, generate a fresh SVG with `--window START END` (seconds, up
 to three decimal places, maximum 30 seconds). This recomputes the samples,
