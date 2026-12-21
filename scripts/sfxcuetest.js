@@ -39,8 +39,24 @@ try{
   const dir=dirname(JSON.parse(cli('scene','render','.','--scene','shot')).preview)
   const pcm=ff('-i',dir+'/foley.wav','-f','f32le','-')
   assert.equal(pcm.length,48000*4)
-  assert.ok(pcm.subarray(0,9600*4).every(x=>x===0),'Nothing plays before the authored frame')
-  assert.ok(pcm.subarray(9600*4,32000*4).some(x=>x!==0),'Optional effect appears in the rendered Foley stem')
+  const bundled=JSON.parse(readFileSync(resolve('sound-effects.json'))).sounds.find(s=>s.id==='bell')
+  const decode=(file,db)=>ff('-i',file,'-af','aresample=48000,volume='+db+'dB','-ac','1','-f','f32le','-')
+  const optionalPCM=decode(cue.file,-6)
+  const bundledPCM=decode(resolve(bundled.path),-9)
+  const value=(bytes,n)=>n<0 || n>=bytes.length/4?0:bytes.readFloatLE(n*4)
+  const signalsMatch=(optionalAt,bundledAt,includeOptional=true,includeBundled=true)=>{
+    for(let n=0;n<48000;n++){
+      const a=includeOptional?value(optionalPCM,n-optionalAt):0
+      const b=includeBundled?value(bundledPCM,n-bundledAt):0
+      if(Math.abs(value(pcm,n)-(a+b))>2e-6) return false
+    }
+    return true
+  }
+  assert.ok(signalsMatch(9600,32000),'Both independently decoded effects must match their PCM placements')
+  assert.ok(!signalsMatch(9600,32000,true,false),'The check must catch a missing bundled effect')
+  assert.ok(!signalsMatch(9600,32000,false,true),'The check must catch a missing optional effect')
+  assert.ok(!signalsMatch(9600,33600),'The check must catch a bundled effect one frame late')
+  assert.ok(!signalsMatch(11200,32000),'The check must catch an optional effect one frame late')
   const [{sounds}]=JSON.parse(readFileSync(join(cwd,dir,'credits.json')))
   assert.deepEqual(sounds[0].rights,cue.rights)
   assert.equal(sounds[1].id,'bell')
