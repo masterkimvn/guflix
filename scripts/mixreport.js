@@ -87,7 +87,7 @@ async function waveformColumns(file,count,timeline){
   }
   return {lo,hi,bucketSize}
 }
-export async function mixWaveform(directory){
+export async function mixWaveform(directory,player=false){
   const files=stems.map(stem=>renderWav(directory,stem))
   const counts=files.map(renderSamples), timeline=Math.max(...counts)
   const colors=['#73e2ff','#fdd778','#ff9eba','#8ee6b6','#f3f6fc']
@@ -111,5 +111,68 @@ export async function mixWaveform(directory){
     const x=120+i*180
     return `<path d="M${x} 58V385" stroke="#384764"/><text x="${x}" y="405" text-anchor="middle">${(timeline/RATE*i/4).toFixed(3)} s</text>`
   })
-  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 425" role="img" aria-labelledby="title"><title id="title">GUFLIX mix waveform</title><rect width="900" height="425" fill="#111a2b"/><g fill="#e8f0fa" font-family="sans-serif" font-size="13"><text x="12" y="25" font-size="19">GUFLIX mix waveform</text><text x="12" y="45">Shared time and amplitude scales · peaks above full scale are clipped in this view</text>'+ticks.join('')+rows.join('')+'</g></svg>'
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 425" role="img" aria-labelledby="title"><title id="title">GUFLIX mix waveform</title><rect width="900" height="425" fill="#111a2b"/><g fill="#e8f0fa" font-family="sans-serif" font-size="13"><text x="12" y="25" font-size="19">GUFLIX mix waveform</text><text x="12" y="45">Shared time and amplitude scales · peaks above full scale are clipped in this view</text>'+ticks.join('')+rows.join('')+'</g></svg>'
+  return player?wavePlayer(svg,timeline/RATE):svg
+}
+function wavePlayer(svg,seconds){
+  return `<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>GUFLIX offline mix review</title>
+<style>
+body{background:#111a2b;color:#e8f0fa;font:16px system-ui;max-width:900px;margin:auto;padding:16px}
+video,svg{display:block;width:100%;height:auto;background:#111a2b}
+video{max-height:56vh;margin-top:12px}svg{cursor:crosshair}
+input[type=range]{width:min(80%,720px)} p{margin:8px 0 16px}
+</style>
+<h1>GUFLIX offline mix review</h1>
+<label>Choose the MP4 from the same render <input id="pick" type="file" accept="video/mp4,.mp4"></label>
+<p id="status" role="status">No video selected. Files stay on this device.</p>
+<video id="video" controls playsinline preload="metadata"></video>
+<label>Review position <input id="position" type="range" min="0" max="${seconds}" step="0.001" value="0" disabled></label>
+<output id="clock">0.000 s</output>
+${svg}
+<script>
+'use strict'
+const video=document.querySelector('#video'), pick=document.querySelector('#pick')
+const position=document.querySelector('#position'), status=document.querySelector('#status')
+const clock=document.querySelector('#clock'), svg=document.querySelector('svg'), length=Number(position.max)
+let url, ready=false
+const line=document.createElementNS('http://www.w3.org/2000/svg','line')
+line.setAttribute('y1','58');line.setAttribute('y2','385');line.setAttribute('stroke','#fff')
+line.setAttribute('pointer-events','none');svg.append(line)
+function sync(){
+  const t=ready?Math.min(length,video.currentTime):0
+  position.value=t;clock.value=t.toFixed(3)+' s'
+  const x=120+720*t/length
+  line.setAttribute('x1',x);line.setAttribute('x2',x)
+}
+function gate(value,message){
+  ready=value;position.disabled=!value;status.textContent=message;sync()
+}
+pick.addEventListener('change',()=>{
+  if(!pick.files[0])return
+  video.pause()
+  if(url)URL.revokeObjectURL(url)
+  gate(false,'Loading video metadata…')
+  url=URL.createObjectURL(pick.files[0]);video.src=url
+})
+video.addEventListener('loadedmetadata',()=>{
+  if(video.currentSrc!==url)return
+  const matched=Number.isFinite(video.duration)&&Math.abs(video.duration-length)<=1/30+.002
+  gate(matched,matched?'Ready. Click the waveform or use the position slider. Confirm this is the matching export.'
+    :'Duration differs. Choose the MP4 from the same render.')
+})
+video.addEventListener('error',()=>gate(false,'Could not play that video. Choose a compatible MP4 from the same render.'))
+for(const event of ['timeupdate','seeking','seeked'])video.addEventListener(event,sync)
+function seek(t){if(ready)video.currentTime=Math.max(0,Math.min(video.duration,length,t))}
+position.addEventListener('input',()=>seek(Number(position.value)))
+svg.addEventListener('click',event=>{
+  const transform=svg.getScreenCTM()
+  if(!transform)return
+  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse())
+  if(point.x>=120 && point.x<=840 && point.y>=58 && point.y<=385)seek((point.x-120)*length/720)
+})
+sync()
+</script></html>`
 }

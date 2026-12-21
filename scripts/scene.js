@@ -571,10 +571,10 @@ try {
   const singleSource=op==='review' && option==='--sources' && extra.length===2 && extra[0]==='--scene'
   const checkCarry=op==='review' && option==='--sounds' && extra.length===1 && extra[0]==='--check-carry'
   assert(checkCarry||singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform] | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player] | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='mix-report'){
-    assert(directory && (option===undefined || option==='--waveform'),'Expected mix-report BUILD_DIR [--waveform]')
-    if(option==='--waveform') console.log(await mixWaveform(directory))
+    assert(directory && (option===undefined || option==='--waveform' || option==='--player'),'Expected mix-report BUILD_DIR [--waveform|--player]')
+    if(option) console.log(await mixWaveform(directory,option==='--player'))
     else show(mixReport(directory))
   }else if(op==='search'){
     assert(option==='--online','Explicit --online required')
