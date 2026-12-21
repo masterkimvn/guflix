@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict'
 import {spawn,spawnSync} from 'node:child_process'
-import {lstatSync} from 'node:fs'
-import {resolve} from 'node:path'
+import {copyFileSync,constants,lstatSync,mkdtempSync,mkdirSync,rmSync,rmdirSync,writeFileSync} from 'node:fs'
+import {resolve,join} from 'node:path'
+import {tmpdir} from 'node:os'
 import {readCaptions} from './captioninput.js'
 
 const stems=['dialogue','music','foley','environment','mix']
@@ -56,6 +57,51 @@ function renderSamples(file){
     Number.isSafeInteger(count) && count>0 && count<=RATE*1800,
     'Waveform needs mono 48 kHz render PCM (maximum 30 minutes)')
   return count
+}
+export function mixCompare(buildA,buildB,output){
+  const builds=[buildA,buildB], files=builds.map(dir=>renderWav(dir,'mix'))
+  const [countA,countB]=files.map(renderSamples)
+  assert(countA===countB,'Mix A and B need the same sample count and export timeline')
+  const original=builds.map(dir=>inspect(dir,'mix'))
+  assert(original.every(x=>x.integratedLufs!==null && x.truePeakDbtp!==null),
+    'Cannot match silent or loudness-unmeasurable mixes')
+  const target=Math.min(...original.map(x=>x.integratedLufs-Math.max(0,x.truePeakDbtp+1.1)))
+  const dest=resolve(output)
+  assert(!lstatSync(dest,{throwIfNoEntry:false}),'Choose a new output folder for A/B previews')
+  const stage=mkdtempSync(join(tmpdir(),'guflix-mix-ab-')), names=['A.wav','B.wav','ab-report.json']
+  try{
+    const variants=files.map((file,i)=>{
+      const name=names[i], label=name[0], before=original[i]
+      const gainDb=Number((target-before.integratedLufs).toFixed(3))
+      const path=join(stage,name)
+      const result=spawnSync('ffmpeg',['-nostdin','-v','error','-xerror','-n','-protocol_whitelist','file','-f','wav',
+        '-i',file,'-map','0:a:0','-af','volume='+gainDb+'dB','-c:a','pcm_f32le',path],
+        {encoding:'utf8',timeout:120000,maxBuffer:1048576})
+      assert(result.status===0 && renderSamples(path)===countA,'Could not create preview '+label)
+      const measured=inspect(stage,label)
+      assert(measured.integratedLufs!==null && Math.abs(measured.integratedLufs-target)<=.25
+        && measured.truePeakDbtp!==null && measured.truePeakDbtp<=-1,
+        'Preview '+label+' did not meet measured loudness or headroom targets')
+      return {label,file:name,gainDb,originalLufs:before.integratedLufs,
+        previewLufs:measured.integratedLufs,previewTruePeakDbtp:measured.truePeakDbtp}
+    })
+    const report={version:1,seconds:countA/RATE,targetLufs:target,variants,
+      note:'Listening previews only. Use A and B from the same cut and keep player volume fixed. Sources are unchanged; AAC is not measured.'}
+    writeFileSync(join(stage,names[2]),JSON.stringify(report,null,2)+'\n')
+    mkdirSync(dest)
+    const copied=[]
+    try{
+      for(const name of names){
+        copyFileSync(join(stage,name),join(dest,name),constants.COPYFILE_EXCL)
+        copied.push(name)
+      }
+    }catch(error){
+      for(const name of copied)rmSync(join(dest,name),{force:true})
+      try{rmdirSync(dest)}catch{}
+      throw error
+    }
+    return report
+  }finally{rmSync(stage,{force:true,recursive:true})}
 }
 async function waveformColumns(file,count,timeline,start=0,trim=false){
   const bucketSize=Math.ceil(timeline/COLS)
