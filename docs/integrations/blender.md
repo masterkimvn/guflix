@@ -1,0 +1,25 @@
+# Optional Blender production workflow
+
+Status: integration guide and acceptance plan. This is not an installed GUFLIX plugin. The default offline CLI, render engine and npm dependencies are unchanged. Review and pin external components before using them. No hosted API is required for the local workflow described here.
+
+## Pick the tool by role
+
+| Tool | Role | What comes back to GUFLIX |
+| --- | --- | --- |
+| [MCP for Blender](https://github.com/ahujasid/mcp-for-blender) | Community Blender bridge for a supervised coding agent to set up a scene, pose a character, position cameras and inspect frames. | A working copy of a Blender project and review images. Export from Blender as a separate step. |
+| [Blender Skills](https://github.com/arjun988/blender-skills/blob/main/SKILLS_GUIDE.md) | Optional references for rigging, animation, asset optimization, export and QA. Read only the chosen workflow. Do not load the entire pack or inherit its MCP configuration. | A shot and export checklist. No runtime artifact. |
+| [Physika v0.3.0](https://github.com/voyager-so/physika/releases/tag/v0.3.0) | Optional local bake for rigid objects. This release also documents cloth, liquids and preview smoke/fire with separate requirements. | A baked source project and a rendered MP4, or a checked GLB with baked rigid animation for a custom Three.js scene. |
+
+## First shot: a cup drops onto a table
+
+1. Make a new local scene with original primitives, at 30 fps. Have a host look at the cup, release it and follow it with their gaze. Start with the [character-contact](../skills/character-contact/SKILL.md) and [camera-continuity](../skills/camera-continuity/SKILL.md) checklists. Keep the hand action authored; simulate the cup only after release.
+2. Save the source before baking. Bake a short rigid take on a working copy. Compare with Blender's built-in rigid-body result if the extension is unavailable or the take looks wrong. Keep the camera moving through contact if that makes the event clearer.
+3. Step through release, first visible contact and settling. Verify from two angles if the cup clips through the table or the hand intersects it. If the bake provides impact events, use them as cue candidates and confirm against the visible frame. In GUFLIX at 30 fps, scene-local cue frame 0 is the first frame. Listen to the resulting Foley in isolation and under narration.
+4. Export a clean single-video MP4 for the [scene workflow](../../SCENES.md) as an animation visual and place approved audio separately. Scene assembly discards original sound from visual MP4s. Original MP4 audio needed in the final cut must be brought into the sound workflow as a separate approved track. Review one portrait and one landscape export. If the output is for reuse as a model, deliver a separate GLB, inspect its animation and validate playback in the intended Three.js viewer. The standard scene CLI expects MP4 animation, not a GLB directly.
+5. Record Blender and add-on versions, source and export provenance, fps, frame range, contact frame, and any sidecar caches needed to reproduce the shot. Keep source, baked files and previews separate. A successful bake is not editorial or license approval.
+
+## Boundaries
+
+- MCP for Blender can execute arbitrary Python in the open Blender process. Use a disposable project under an ordinary local user, bind only to loopback and do not expose the add-on socket. Do not grant unreviewed code or downloaded skills automatic execution. Keep hosted generation and integrations off. Disable telemetry using the upstream controls and confirm that setting before opening any private project. Use manual Blender or a reviewed local script as the fallback.
+- Start with rigid objects. Physika v0.3.0's liquid bake requires Metal or Vulkan; smoke and fire are preview features with hardware requirements. Keep cloth/gas/liquid sidecars with the working project; use a rendered MP4 for these effects rather than promising direct animated GLB export. Do not use upstream benchmark ratios as a GUFLIX performance claim.
+- The Physika engine is offered under MIT or Apache-2.0 and its Blender add-on under GPL-3.0-or-later. Keep upstream tools as separate optional installations. Review redistribution rights for add-ons, skill text, models, textures and sounds separately. Do not copy private character sources or reference images into a public fixture.
