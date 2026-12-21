@@ -172,7 +172,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
 | C1 | Offline framing and guide export tested; color/masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
-| C2 | Planned | Intentional 2.5D parallax for illustrations and [dotLottie](https://github.com/LottieFiles/dotlottie-web) overlays sampled by frame for icons/diagrams. | Render a local 30 fps overlay twice and compare key frames. Keep documentary images accurately labeled; don't present animated stills as event footage. |
+| C2 | Lab (frame sampling verified) | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. 2.5D artwork parallax and scene compositing are still planned. | Test actual overlay compositing, including safe margins and output alpha handling, before enabling it in the renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
 | C5 | Planned | Scene render reuse keyed by source media, timing, audio, fonts, version and render settings; vertical-safe review output. | Changing one scene rebuilds that scene; changing an active shared input invalidates all affected scenes. No stale reuse or cross-project cache collision. |
@@ -200,3 +200,25 @@ uses the same crop/contain framing as the renderer. Omit `--portrait` for
 Omit `--guides` to create a clean derivative. Guides are baked into review
 PNGs and indicate a conservative house text margin, not a guarantee for
 any platform UI. The original image is never overwritten.
+
+
+## Run the local dotLottie overlay lab
+
+Use an existing Chromium executable and the `dist` directory of the exact
+[@lottiefiles/dotlottie-web 0.80.0 release](https://github.com/LottieFiles/dotlottie-web/releases/tag/%40lottiefiles%2Fdotlottie-web%400.80.0)
+from the npm registry. Review its license before redistribution; GUFLIX does not
+bundle the runtime or WASM. The lab accepts only the reviewed JavaScript/WASM
+pair and checks their bytes before serving either file.
+
+```sh
+HYPERFRAMES_BROWSER_PATH=/path/to/chromium node scripts/lottielab.js /path/to/package/dist
+```
+
+The lab uses an original moving dot (no supplied animation or external media).
+It samples exact frames at 30 fps and compares repeated and backward seeks in
+both 960×540 and 540×960, verifies transparent corners and visible motion, and
+repeats with a missing WASM file to check that loading fails. It rejects page
+requests outside its temporary loopback server. The upstream fix for explicit
+WASM URLs is included in this exact release. This is a Chromium lab, not a
+renderer feature or a test of Safari, user-provided .lottie ZIP files, or
+composited MP4 exports.
