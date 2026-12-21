@@ -172,7 +172,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
 | C1 | Offline framing and guide export tested; color/masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
-| C2 | Lab (frame sampling and MP4 proof) | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. 2.5D artwork parallax and production scene integration are still planned. | Test reusable placement and margins on real approved assets before enabling it in the renderer. Keep documentary images accurately labeled. |
+| C2 | Optional (local PNG export, MP4 lab) | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. 2.5D artwork parallax and production scene integration are still planned. | Test reusable placement and margins on real approved assets before enabling it in the renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
 | C5 | Planned | Scene render reuse keyed by source media, timing, audio, fonts, version and render settings; vertical-safe review output. | Changing one scene rebuilds that scene; changing an active shared input invalidates all affected scenes. No stale reuse or cross-project cache collision. |
@@ -227,5 +227,20 @@ composites 30 translucent PNG frames onto each of two synthetic MP4 plates with
 the [FFmpeg overlay filter](https://ffmpeg.org/ffmpeg-filters.html#overlay).
 The lab checks the exact frame span (10–39, zero-based) across all 48 output
 frames, background preservation, visible motion and unchanged AAC bytes.
-The output is temporary and removed after verification. This does not yet
-accept a production scene or user-supplied animation.
+The output is temporary and removed after verification. This compositing proof does not yet accept a production scene.
+
+To export a reviewed local vector as transparent PNG frames, use:
+
+```sh
+HYPERFRAMES_BROWSER_PATH=/path/to/chromium node scripts/lottielab.js /path/to/package/dist --export overlay.json new-overlay-frames
+```
+
+Export is deliberately narrow: plain JSON with 2D shape layers, no linked or
+embedded assets, precomps, fonts, or expressions; 30 fps from frame zero for
+up to 60 frames at 540×960 or 960×540. Supported shape types are ellipses,
+rectangles, paths, fills, strokes, groups and transforms. It writes numbered
+PNG files plus a `frames.json` manifest to a new directory; no files are
+overwritten. Use assets you have reviewed and have rights to use. The CLI
+does not yet import the manifest into a GUFLIX scene. For the export
+regression check run `node scripts/lottieexporttest.js /path/to/package/dist`
+with the same Chromium variable and FFmpeg available.
