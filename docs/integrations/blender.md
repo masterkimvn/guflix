@@ -1,6 +1,6 @@
 # Optional Blender production workflow
 
-Status: tested Blender-to-GUFLIX reference fixture using built-in rigid-body physics. MCP for Blender, Blender Skills and Physika remain separate optional workflows and are not installed, run or bundled by GUFLIX. The default offline CLI, render engine and npm dependencies are unchanged. Review and pin external components before using them. No hosted API is required for the local workflow described here.
+Status: tested Blender-to-GUFLIX reference fixture using Blender’s built-in rigid-body physics, plus a separate tested Physika standalone GLB handoff. GUFLIX does not bundle, install or launch third-party add-ons. MCP and the Physika Blender add-on are not part of either test. The default offline CLI, render engine and npm dependencies are unchanged. Review and pin external components before using them. No hosted API is required for the local workflow described here.
 
 ## Pick the tool by role
 
@@ -52,3 +52,34 @@ lands at the exact 48 kHz sample for the observed contact frame. The review
 uses a threshold near the table surface; verify the audible onset by watching
 and listening in actual production. No external model, texture or audio is
 required.
+
+
+## Reproduce the independent Physika GLB handoff
+
+Use a reviewed local Python environment with [Physika 0.3.0](https://pypi.org/project/physika/0.3.0/)
+and its NumPy dependency. GUFLIX does not install them. The tested Linux x86-64
+wheel was the manylinux glibc 2.28 build, SHA-256
+`6df042ef1cd05c40285b8fb4f7f58a1601efcf411557513f46f676483db82fb4`.
+Use the matching upstream checksum for a different platform.
+
+```sh
+python -I examples/blender/rigiddrop.py new-rigid-fixture
+node scripts/cli.js scene asset-inspect new-rigid-fixture/ball.glb
+blender --background --factory-startup --disable-autoexec --python-exit-code 3 \
+  --python examples/blender/rigidreview.py -- new-rigid-fixture
+```
+
+The first step bakes an original sphere falling onto a fixed table at 30 fps,
+checks that it settles, and exports an animated GLB and contact-clock report.
+The GUFLIX check inspects the GLB structure only. The last step imports the
+GLB into a disposable Blender scene and compares its height to the Physika
+trace over all 42 frames and reverse seeks. Tick zero maps to GUFLIX frame
+zero. The tested build reported its first contact candidate at frame 15.
+This sphere starts falling immediately, so it is not a performance comparison
+with the held cup above.
+
+The verified path is standalone Python → GLB → GUFLIX inspection and Blender
+4.3.2 playback. The separate [Physika Blender extension manifest](https://github.com/voyager-so/physika/blob/v0.3.0/blender/physika/blender_manifest.toml)
+requires Blender 4.5 or newer; that add-on was not tested. GUFLIX's default
+scene renderer still accepts a rendered MP4, not a GLB. No cloth, liquids,
+smoke, MCP action or Three.js playback was tested here.
