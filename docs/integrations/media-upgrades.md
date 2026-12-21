@@ -12,9 +12,22 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | A2 | WAV report and level-matched listening previews tested | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
 | A3 | Offline cue handoff, duration/license search and reviewed onset tested | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; align a manually reviewed source sample to a scene frame. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
 | A4 | Word timing intake tested; engine adapters planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
-| A5 | Planned | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
+| A5 | Local reference/profile binding tested; voice synthesis remains external | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
 
-### Measure a rendered mix without changing it
+### Keep a character voice consistent
+
+For a used character in `voices.json`, retain the existing approved
+`engine`, `model`, `preset` and `provenance` fields. Optionally add
+`"reference": {"voiceId":"local-host","speed":1.05,"sample":"host-ref.wav","consent":true,"pronunciation":[]}`.
+Use a project-local PCM WAV up to 30 seconds with permission. The scene
+plan shows the resolved settings. The build binds those settings and a
+fingerprint of the sample to approved takes; replacing the sample or
+changing settings makes the old approvals stale. GUFLIX does not clone
+voices, contact a service, or verify that a rendered take matches the
+sample. Listen and approve each take, and do not distribute private
+voice samples or unreviewed project metadata.
+
+## Measure a rendered mix without changing it
 
 Pass the output directory from `scene render` (a full build or a scene preview):
 

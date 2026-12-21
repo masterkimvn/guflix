@@ -94,12 +94,31 @@ function locateAnchor(scene,sources) {
   return {source,startByte,endByte:startByte+Buffer.byteLength(quote),sha256:hash(quote)}
 }
 
+function voiceProfile(p){
+  const hasReference=Object.hasOwn(p,'reference')
+  shape(p,'engine model preset provenance approved'+(hasReference?' reference':''))
+  for(const k of ['engine','model','preset','provenance']) text(p[k])
+  assert(p.approved===true,'Unapproved voice')
+  if(!hasReference)return p
+  const ref=p.reference
+  shape(ref,'voiceId speed sample consent pronunciation')
+  text(ref.voiceId,120)
+  assert(Number.isFinite(ref.speed) && ref.speed>=.5 && ref.speed<=2,'Voice speed must be between 0.5 and 2')
+  assert(ref.consent===true,'Confirm permission for the project-local voice sample')
+  assert(Array.isArray(ref.pronunciation) && ref.pronunciation.length<=50,'Use up to 50 pronunciation notes')
+  for(const note of ref.pronunciation)text(note,160)
+  assert(typeof ref.sample==='string' && /^[a-z0-9][a-z0-9_.-]{0,90}\.wav$/i.test(ref.sample),'Use a plain project-local voice reference WAV')
+  const info=wav(ref.sample)
+  assert(Number.isFinite(info.seconds) && info.seconds>0 && info.seconds<=30,'Voice reference WAV must be at most 30 seconds')
+  return {...p,reference:{...ref,sha256:info.sha256}}
+}
+
 function compile(refs) {
   const draft=json('draft.json'), profiles=json('voices.json')
   shape(draft,'title scenes')
   text(draft.title)
   assert(Array.isArray(draft.scenes) && draft.scenes.length && draft.scenes.length<=120)
-  const ids=new Set(), cues=[]
+  const ids=new Set(), cues=[], validatedVoices=new Map()
   let cursor=0
   for(const s of draft.scenes) {
     shape(s,'id start end line character offset claim refs action camera query illustration visual sounds'+(Object.hasOwn(s,'anchor')?' anchor':''))
@@ -112,10 +131,8 @@ function compile(refs) {
     assert(Array.isArray(s.refs) && s.refs.length && s.refs.every(x=>refs.some(r=>r.id===x)),'Unknown source')
     if(Object.hasOwn(s,'anchor')) s.anchor=locateAnchor(s,refs)
     assert(Object.hasOwn(profiles,id(s.character)), 'Missing voice profile')
-    const p=profiles[s.character]
-    shape(p,'engine model preset provenance approved')
-    for(const k of ['engine','model','preset','provenance']) text(p[k])
-    assert(p.approved===true,'Unapproved voice')
+    if(!validatedVoices.has(s.character))
+      validatedVoices.set(s.character,voiceProfile(profiles[s.character]))
     const v=s.visual
     shape(v,'kind file fit x y in rights'+(v.kind==='photo'?' evidence':'')+(Object.hasOwn(v,'sourceAudio')?' sourceAudio':''))
     if(v.kind==='photo') {
@@ -173,7 +190,7 @@ function compile(refs) {
     cues.push({layout:s.id,start:s.start+s.offset,end:s.end,line:s.line,picture:s.action,camera:s.camera,asset:v.file})
   }
   validateCues(draft.scenes.map(s=>({layout:s.id,frames:s.end-s.start})),{fps:30,cues})
-  return {version:1,fps:30,...draft,profiles,sources:refs.map(({notes,...s})=>({...s,sha256:hash(notes)})),cues}
+  return {version:1,fps:30,...draft,profiles:{...profiles,...Object.fromEntries(validatedVoices)},sources:refs.map(({notes,...s})=>({...s,sha256:hash(notes)})),cues}
 }
 function ff(...args) {
   return execFileSync('ffmpeg',['-nostdin','-v','error','-xerror','-n',...args],{timeout:120000,maxBuffer:10000000})
@@ -607,6 +624,7 @@ try {
         show({stage:'draft',fps:m.fps,rows:m.scenes.map((s,i)=>({
           scene:s.id,shot:{start:s.start,end:s.end},plannedVoiceStart:m.cues[i].start,
           character:s.character,line:s.line,claim:s.claim,refs:s.refs,
+          ...(m.profiles[s.character].reference && {voice:{...m.profiles[s.character]}}),
           anchor:s.anchor?{status:'located',source:s.anchor.source}:{status:'unanchored'},
           visual:{kind:s.visual.kind,file:s.visual.file,fit:s.visual.fit,action:s.action,camera:s.camera}
         }))})
