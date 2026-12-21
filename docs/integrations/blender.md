@@ -1,6 +1,6 @@
 # Optional Blender production workflow
 
-Status: integration guide and acceptance plan. This is not an installed GUFLIX plugin. The default offline CLI, render engine and npm dependencies are unchanged. Review and pin external components before using them. No hosted API is required for the local workflow described here.
+Status: tested Blender-to-GUFLIX reference fixture using built-in rigid-body physics. MCP for Blender, Blender Skills and Physika remain separate optional workflows and are not installed, run or bundled by GUFLIX. The default offline CLI, render engine and npm dependencies are unchanged. Review and pin external components before using them. No hosted API is required for the local workflow described here.
 
 ## Pick the tool by role
 
@@ -23,3 +23,32 @@ Status: integration guide and acceptance plan. This is not an installed GUFLIX p
 - MCP for Blender can execute arbitrary Python in the open Blender process. Use a disposable project under an ordinary local user, bind only to loopback and do not expose the add-on socket. Do not grant unreviewed code or downloaded skills automatic execution. Keep hosted generation and integrations off. Disable telemetry using the upstream controls and confirm that setting before opening any private project. Use manual Blender or a reviewed local script as the fallback.
 - Start with rigid objects. Physika v0.3.0's liquid bake requires Metal or Vulkan; smoke and fire are preview features with hardware requirements. Keep cloth/gas/liquid sidecars with the working project; use a rendered MP4 for these effects rather than promising direct animated GLB export. Do not use upstream benchmark ratios as a GUFLIX performance claim.
 - The Physika engine is offered under MIT or Apache-2.0 and its Blender add-on under GPL-3.0-or-later. Keep upstream tools as separate optional installations. Review redistribution rights for add-ons, skill text, models, textures and sounds separately. Do not copy private character sources or reference images into a public fixture.
+
+
+## Reproduce the reference handoff
+
+Run from the GUFLIX checkout, with Blender 4.3.2 (the tested build), Node, and
+FFmpeg/ffprobe on your machine. Use an unused output directory. The
+[Blender command-line options](https://docs.blender.org/manual/en/4.5/advanced/command_line/arguments.html)
+start a fresh local scene and run only GUFLIX’s fixture script.
+
+```sh
+blender --background --factory-startup --disable-autoexec --python-exit-code 3 \
+  --python examples/blender/cup.py -- new-cup-fixture --frames
+node scripts/blenderhandofftest.js new-cup-fixture
+```
+
+The script builds original primitives, holds the cup, releases it using
+Blender's built-in rigid bodies, and keys the resulting poses. It checks for
+table penetration and settling, then exports hold/contact/settle stills from
+two cameras, 42 main-camera PNG frames and a contact report. Without
+`--frames` it only makes the stills and report. It never opens or modifies
+an existing .blend. This is a small contact fixture, not a character rig,
+MCP session, or Physika benchmark.
+
+The Node check packages those PNGs as an MP4 animation visual, binds a synthetic
+take and click, and renders a GUFLIX preview at each aspect ratio. The click
+lands at the exact 48 kHz sample for the observed contact frame. The review
+uses a threshold near the table surface; verify the audible onset by watching
+and listening in actual production. No external model, texture or audio is
+required.

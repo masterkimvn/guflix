@@ -165,7 +165,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 | B3 | Read-only GLB preflight tested; optimization planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
 | B4 | Planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |
 | B5 | Lab | [AssetFurnace 0.7.0](https://github.com/Bingeljell/image-to-3dlab/releases/tag/v0.7.0) for one reference-based GLB; [img2threejs](https://github.com/img2threejs/img2threejs/releases/tag/v2.5.0) for an editable procedural prop. | Use original generic reference art. Inspect generated asset license and embedded reference data. No promise of a production-grade character rig. |
-| B6 | Guide only | [Optional Blender MCP, Blender Skills and Physika handoff](blender.md). | Run a supervised local rigid bake on a disposable project before promoting this from guide to tested workflow. Do not expose the MCP socket or move private assets to public fixtures. |
+| B6 | Reference fixture verified; add-ons untested | [Blender built-in rigid-body fixture and MP4 handoff](blender.md#reproduce-the-reference-handoff). Blender MCP, Skills and Physika remain optional and are not loaded. | Run a separate reviewed local integration on a disposable scene before claiming MCP or Physika support; compare the same drop/contact timing in both camera views. |
 
 ## Phase 3: images, motion and editorial interchange
 
