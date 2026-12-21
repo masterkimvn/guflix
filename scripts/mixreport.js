@@ -139,7 +139,9 @@ function wavePlayer(svg,seconds,cues){
   const escape=text=>text.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
   const review=cues?'<section aria-labelledby="cue-heading"><h2 id="cue-heading">Subtitle cues</h2>'+
     '<p>Choose the video and SRT from the same export. Times are local to this render. This HTML contains a copy of the caption text.</p>'+
-    '<ol id="cues">'+cues.map(({start,end,lines})=>'<li><button type="button" data-start-ms="'+start+'" disabled>'+
+    '<button type="button" id="repeat" aria-pressed="false" disabled>Loop selected cue</button> '+
+    '<span id="cue-status" role="status">No cue selected.</span>'+
+    '<ol id="cues">'+cues.map(({start,end,lines})=>'<li><button type="button" data-start-ms="'+start+'" data-end-ms="'+end+'" disabled>'+
       (start/1000).toFixed(3)+'–'+(end/1000).toFixed(3)+' s · '+lines.map(escape).join('<br>')+'</button></li>').join('')+'</ol></section>':''
   return `<!doctype html><html lang="en"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -166,7 +168,39 @@ const video=document.querySelector('#video'), pick=document.querySelector('#pick
 const position=document.querySelector('#position'), status=document.querySelector('#status')
 const clock=document.querySelector('#clock'), svg=document.querySelector('svg'), length=Number(position.max)
 const cueList=document.querySelector('#cues'), cueButtons=cueList?.querySelectorAll('button')??[]
-let url, ready=false
+const repeat=document.querySelector('#repeat'), cueStatus=document.querySelector('#cue-status')
+let url, ready=false, cue=null, repeating=false, frame=0
+function refreshRepeat(){
+  if(!repeat)return
+  repeat.disabled=!ready || !cue || Math.min(cue.end,video.duration)-cue.start<.1
+  repeat.setAttribute('aria-pressed',String(repeating))
+  cueStatus.textContent=!cue?'No cue selected.':repeating?'Looping cue '+cue.index+'.':
+    'Cue '+cue.index+' selected.'+(repeat.disabled?' Loop needs at least 100 ms of video.':'')
+}
+function stopLoop(){
+  repeating=false
+  if(frame)cancelAnimationFrame(frame)
+  frame=0
+  refreshRepeat()
+}
+function tick(){
+  frame=0
+  if(!repeating||video.paused||!ready)return
+  if(!video.seeking&&(video.currentTime>=Math.min(cue.end,video.duration)||video.currentTime<cue.start-.02))seek(cue.start)
+  frame=requestAnimationFrame(tick)
+}
+video.addEventListener('playing',()=>{if(repeating&&!frame)frame=requestAnimationFrame(tick)})
+video.addEventListener('pause',()=>{if(frame)cancelAnimationFrame(frame);frame=0})
+video.addEventListener('ended',()=>{
+  if(repeating&&ready){seek(cue.start);video.play().catch(stopLoop)}
+})
+repeat?.addEventListener('click',()=>{
+  if(repeating){stopLoop();return}
+  if(!ready||repeat.disabled||!cue)return
+  repeating=true;refreshRepeat();seek(cue.start)
+  if(!frame)frame=requestAnimationFrame(tick)
+  video.play().catch(stopLoop)
+})
 const line=document.createElementNS('http://www.w3.org/2000/svg','line')
 line.setAttribute('y1','58');line.setAttribute('y2','385');line.setAttribute('stroke','#fff')
 line.setAttribute('pointer-events','none');svg.append(line)
@@ -178,6 +212,7 @@ function sync(){
 }
 function gate(value,message){
   ready=value;position.disabled=!value;for(const button of cueButtons)button.disabled=!value
+  if(!value){cue=null;stopLoop()}else refreshRepeat()
   status.textContent=message;sync()
 }
 pick.addEventListener('change',()=>{
@@ -198,14 +233,17 @@ for(const event of ['timeupdate','seeking','seeked'])video.addEventListener(even
 function seek(t){if(ready)video.currentTime=Math.max(0,Math.min(video.duration,length,t))}
 cueList?.addEventListener('click',event=>{
   const button=event.target.closest('button[data-start-ms]')
-  if(button)seek(Number(button.dataset.startMs)/1000)
+  if(!button||!ready)return
+  const index=Array.prototype.indexOf.call(cueButtons,button)+1
+  cue={index,start:Number(button.dataset.startMs)/1000,end:Number(button.dataset.endMs)/1000}
+  stopLoop();seek(cue.start)
 })
-position.addEventListener('input',()=>seek(Number(position.value)))
+position.addEventListener('input',()=>{stopLoop();seek(Number(position.value))})
 svg.addEventListener('click',event=>{
   const transform=svg.getScreenCTM()
   if(!transform)return
   const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(transform.inverse())
-  if(point.x>=120 && point.x<=840 && point.y>=58 && point.y<=385)seek((point.x-120)*length/720)
+  if(point.x>=120 && point.x<=840 && point.y>=58 && point.y<=385){stopLoop();seek((point.x-120)*length/720)}
 })
 sync()
 </script></html>`

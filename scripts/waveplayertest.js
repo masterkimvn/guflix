@@ -53,12 +53,23 @@ try {
   await page.waitForFunction(()=>!document.querySelector('#position').disabled)
   await page.click('#cues button')
   await page.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-.620)<.01)
+  assert(!(await page.$eval('#repeat',node=>node.disabled)))
+  await page.evaluate(()=>{
+    const video=document.querySelector('video')
+    window.replays=0
+    video.addEventListener('seeked',()=>{if(Math.abs(video.currentTime-.620)<.025)window.replays++})
+  })
+  await page.click('#repeat')
+  await page.waitForFunction(()=>window.replays>=3)
+  assert.equal(await page.$eval('#repeat',node=>node.getAttribute('aria-pressed')),'true')
+  await page.evaluate(()=>document.querySelector('video').pause())
   await page.evaluate(()=>{
     const svg=document.querySelector('svg')
     const p=new DOMPoint(660,224).matrixTransform(svg.getScreenCTM())
     svg.dispatchEvent(new MouseEvent('click',{clientX:p.x,clientY:p.y,bubbles:true}))
   })
   await page.waitForFunction(()=>Math.abs(document.querySelector('video').currentTime-1.5)<.025)
+  assert.equal(await page.$eval('#repeat',node=>node.getAttribute('aria-pressed')),'false')
   await page.evaluate(()=>{
     const range=document.querySelector('#position')
     range.value=.25
@@ -71,6 +82,7 @@ try {
   await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Duration differs'))
   assert(await page.$eval('#position',node=>node.disabled))
   assert(await page.$eval('#cues button',node=>node.disabled))
+  assert(await page.$eval('#repeat',node=>node.disabled))
   assert.deepEqual(outbound,[])
   assert.deepEqual(errors,[])
   console.log('Offline player: real MP4, resized waveform seek, slider, playback cursor, duration mismatch, zero network')
