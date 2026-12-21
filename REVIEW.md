@@ -66,7 +66,7 @@ After rebuilding the optional demo bundle, try the same transfer from a separate
 node examples/animation/render.mjs truce local/follow camera 13.6,13.8,14,14.2,14.4
 ```
 
-This writes a landscape and a portrait still for each time plus a JSON report with the prop and hand-anchor positions projected into the frame. The camera follows a short, continuous arc, and reacquiring a frame after a seek must reproduce the original still. Use the existing fixed side view to inspect contact; keeping the anchors in frame does not verify finger contact or occlusion. Camera mode previews stills only and does not change existing movie exports.
+This writes a landscape and a portrait still for each time plus a JSON report with the prop and hand-anchor positions projected into the frame. The camera follows a short, continuous arc, and reacquiring a frame after a seek must reproduce the original still. The follow view also previews an authored look down at the lantern and a glance toward the other figure after transfer; the report includes both heads’ turns. Use the existing fixed side view to inspect contact; keeping the anchors in frame does not verify finger contact or occlusion. Camera mode previews stills only and does not change existing movie exports.
 
 ## Narrow a local search
 

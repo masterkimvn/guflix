@@ -47,7 +47,21 @@ try {
         const speed = Math.hypot(...row.camera.map((v, k) => v - prev.camera[k])) / (row.t - prev.t)
         assert(speed < 6, 'Follow camera jumps across the handoff')
       }
-      if (i) assert.deepEqual(row.prop, follow[j].prop)
+      assert.equal(row.gaze.length, 2)
+      for (const {pitch,yaw,attention,partner} of row.gaze) {
+        assert([pitch,yaw,attention,partner].every(Number.isFinite))
+        assert(Math.abs(pitch) <= .38 && Math.abs(yaw) <= .44)
+        assert(attention >= 0 && attention <= 1 && partner >= 0 && partner <= 1)
+      }
+      if (i) {
+        assert.deepEqual(row.prop, follow[j].prop)
+        assert.deepEqual(row.gaze, follow[j].gaze)
+      }
+    }
+    for (let actor = 0; actor < 2; actor++) {
+      const before = shots[0].gaze[actor], after = shots.at(-1).gaze[actor]
+      assert(before.pitch > .1 && before.partner === 0, 'Actor should look down at the lantern')
+      assert(after.partner > .4 && after.pitch < before.pitch, 'Actor should glance back up')
     }
     const dimensions = execFileSync('ffprobe', ['-v','error','-select_streams','v:0',
       '-show_entries','stream=width,height','-of','csv=p=0',dir + '/' + shots[3].file],

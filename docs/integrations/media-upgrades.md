@@ -101,7 +101,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| B1 | Planned | Reusable acting beats: gaze, anticipation, reach, contact, reaction. Use [Three.js](https://threejs.org/manual/pages/animation-system.html) blending and retarget only compatible rigs after mapping. | One original rig performs a reach; review the contact frame and the blend from two views. No visible float, foot-slide or hand penetration. |
+| B1 | Lab (gaze only) | Authored look at a prop, then at the other actor in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Reusable rig blending, retargeting, and contact fixes are planned. | Compare the head turns and replay across profiles. Separately inspect the reach in two views for float, foot-slide and hand penetration before calling physical contact solved. |
 | B2 | Lab | Continuous follow path in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Not a default renderer feature. | The prop and both hand anchors stay in frame at sampled handoff times in 9:16 and 16:9; the first still must replay after a seek. |
 | B3 | Planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
 | B4 | Planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |

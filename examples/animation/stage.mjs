@@ -67,9 +67,10 @@ function figure(i,side,isHero=false){
  const coat=colors[side], cloth=accents[side];
  mesh('ball',coat,0,1.03,0,.37,.50,.25,root)
  mesh('box',cloth,0,1.27,.17,.46,.13,.19,root)
- mesh('ball',skins[i%4],0,1.60,.033,.274,.306,.247,root)
- mesh('ball',metal,0,1.79,-.01,.292,.186,.25,root)
- mesh('disc',cloth,0,1.681,.097,.295,.07,.205,root)
+ const head=chain(root,0,1.48,.02)
+ mesh('ball',skins[i%4],0,1.60-1.48,.033-.02,.274,.306,.247,head)
+ mesh('ball',metal,0,1.79-1.48,-.01-.02,.292,.186,.25,head)
+ mesh('disc',cloth,0,1.681-1.48,.097-.02,.295,.07,.205,head)
  const arms=[-1,1].map(sign=>{
   const a=chain(root,sign*.331,1.28,0);mesh('peg',coat,0,-.22,0,.106,.49,.103,a)
   const b=chain(a,0,-.43,0);mesh('ball',skins[i%4],0,-.055,.034,.099,.105,.084,b);return {a,b}
@@ -79,7 +80,7 @@ function figure(i,side,isHero=false){
   mesh('peg',dark,0,-.26,0,.115,.49,.11,a);mesh('ball',metal,0,-.665,.08,.141,.101,.20,a);return a
  })
  const eyesY=1.625+(i%2)*.01
- for(const x of [-.093,.093])mesh('ball',dark,x,eyesY,.251,.022,.032,.014,root)
+ for(const x of [-.093,.093])mesh('ball',dark,x,eyesY-1.48,.251-.02,.022,.032,.014,head)
  const sh=new T.Mesh(new T.CircleGeometry(.34,18),new T.MeshBasicMaterial({color:winter?0x385272:0x63304e,transparent:true,opacity:.25,depthWrite:false}));
  sh.rotation.x=-Math.PI/2;sh.position.y=.009;sh.scale.set(1,.65,1);parent.add(sh)
  let shield=null
@@ -89,7 +90,7 @@ function figure(i,side,isHero=false){
   const b=mesh('disc',coat,0,0,.093,.24,.23,.25,shield);b.rotation.x=Math.PI/2
   mesh('ball',metal,0,0,.134,.064,.061,.039,shield)
  }
- const p={parent,root,arms,legs,shield,side,i,isHero,s};pieces.push(p);return p
+ const p={parent,root,head,arms,legs,shield,side,i,isHero,s};pieces.push(p);return p
 }
 const rows=winter?3:17
 for(let si=0;si<2;si++){
@@ -117,14 +118,15 @@ if(winter){
  const L=new T.PointLight(0xffac58,28,5.7,1.75);L.position.set(0,-.05,0);prop.add(L);
  const from=chain(heroes[0].arms[1].b,0,-.089,.11);
  const to=chain(heroes[1].arms[0].b,0,-.089,.11);
- lantern={prop,from,to,L};
+ lantern={prop,from,to,L,heroes};
 }
 const particlesMat=new T.PointsMaterial({color:winter?0xe6eaff:0xffd7a5,size:winter?.075:.105,transparent:true,opacity:winter?.73:.72,depthWrite:false,sizeAttenuation:true})
 const pp=new T.BufferGeometry(), a=new Float32Array(360*3)
 pp.setAttribute('position',new T.BufferAttribute(a,3));scene.add(new T.Points(pp,particlesMat))
 const impulse=(t)=>Math.max(0,Math.sin(Math.PI*(S(8.4,9.12,t)-S(10.45,12.5,t))));
 function pose(p,t){
- const {parent,root,arms,legs,shield,side,i,isHero}=p, j=i%rows,sign=side?1:-1
+ const {parent,root,head,arms,legs,shield,side,i,isHero}=p, j=i%rows,sign=side?1:-1
+ head.rotation.set(0,0,0)
  if(winter){
   let w=S(isHero?4.5:5.4,11.6,t);if(!isHero)w*=.53
   const close=isHero?.31*(S(11.73,13.20,t)-S(14.55,16.35,t)):0;
@@ -212,6 +214,21 @@ function composite(t){
    ctx.fillStyle='#fff0d3';ctx.fillText(s,(W-w)/2,H-48,w);ctx.globalAlpha=1;
  }
 }
+// A look toward the lantern before contact, then a glance at the other figure.
+function handoffGaze(t,prop,heroes) {
+ const eyeLines=heroes.map(({head})=>head.localToWorld(V(0,.15,.03)));
+ return heroes.map(({root,head,side},i)=>{
+   const attention=S(side?12.70:12.45,13.4,t)*(1-S(14.90,15.9,t));
+   const partner=S(side?14.17:14.28,14.75,t);
+   const target=prop.clone().lerp(eyeLines[1-i],partner);
+   const dir=root.worldToLocal(target).sub(head.position);
+   const limit=(x,max)=>Math.max(-max,Math.min(max,x));
+   const pitch=limit(-Math.atan2(dir.y,Math.hypot(dir.x,dir.z)),.38)*attention;
+   const yaw=limit(Math.atan2(dir.x,dir.z),.44)*attention;
+   head.rotation.set(pitch,yaw,0,'YXZ');
+   return {pitch,yaw,attention,partner};
+ });
+}
 // Absolute-time path: the same prop is framed before, during and after transfer.
 function followProp(t,prop) {
  const angle=-.34+.68*S(13.15,14.85,t);
@@ -230,6 +247,7 @@ window.draw=(t,view="production")=>{for(const f of pieces)pose(f,t);camAt(t);fla
    window.contact={t,view,mix,camera:cam.position.toArray(),prop:prop.toArray(),
      fromDistance:prop.distanceTo(a),toDistance:prop.distanceTo(b)};
    if(view==='follow'){
+     window.contact.gaze=handoffGaze(t,prop,lantern.heroes);
      followProp(t,prop);
      cam.updateMatrixWorld(true);
      window.contact.camera=cam.position.toArray();
