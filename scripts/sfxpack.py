@@ -1,5 +1,5 @@
 """Install the pinned GUFLIX audio pack, then search and audition it offline."""
-import argparse, hashlib, html, io, json, os, re, stat, subprocess, tempfile, unicodedata, wave, zipfile
+import argparse, hashlib, html, io, json, math, os, re, stat, subprocess, tempfile, unicodedata, wave, zipfile
 from datetime import date
 from urllib.parse import urlsplit
 from pathlib import Path
@@ -117,10 +117,22 @@ def make_cue(rows, a):
                       'rights':{'creator':creator,'source':item['source'],'date':a.reviewed_date,
                                 'license':item['license'],'verified':True}},ensure_ascii=False,indent=2))
 
+def seconds(raw):
+    try:
+        value=float(raw)
+    except ValueError:
+        raise argparse.ArgumentTypeError('Use a finite, non-negative number of seconds') from None
+    if not math.isfinite(value) or value<0:
+        raise argparse.ArgumentTypeError('Use a finite, non-negative number of seconds')
+    return value
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); cmds=p.add_subparsers(dest='op',required=True)
     x=cmds.add_parser('install');x.add_argument('zip',type=Path)
     x=cmds.add_parser('search');x.add_argument('query',nargs='*');x.add_argument('--category');x.add_argument('--json',action='store_true')
+    x.add_argument('--license',help='Exact catalog license identifier, e.g. CC0-1.0')
+    x.add_argument('--min-seconds',type=seconds,help='Minimum duration (inclusive)')
+    x.add_argument('--max-seconds',type=seconds,help='Maximum duration (inclusive)')
     cmds.add_parser('browse');cmds.add_parser('scenes')
     x=cmds.add_parser('cue');x.add_argument('id');x.add_argument('project',type=Path)
     x.add_argument('--bus',choices=['foley','environment','music'],required=True)
@@ -141,14 +153,21 @@ def main():
         for s in json.loads((HOME/'scene-recipes.json').read_text(encoding='utf-8')):
             print(s['name']+'\t'+', '.join(([s['ambience']] if s['ambience'] else [])+s['sync_effects']))
     else:
+        require(a.min_seconds is None or a.max_seconds is None or a.min_seconds<=a.max_seconds,
+                '--min-seconds cannot exceed --max-seconds')
         query=norm(' '.join(a.query))
         terms=ALIASES.get(query,query).split()
-        hits=[{**x,'path':'local/sfx-v2/'+x['path']} for x in rows if (not a.category or a.category==x['category']) and all(t in norm(lane(x)) for t in terms)]
+        hits=[{**x,'path':'local/sfx-v2/'+x['path']} for x in rows
+              if (not a.category or a.category==x['category'])
+              and (not a.license or a.license.casefold()==x['license'].casefold())
+              and (a.min_seconds is None or a.min_seconds<=x['duration_s'])
+              and (a.max_seconds is None or x['duration_s']<=a.max_seconds)
+              and all(t in norm(lane(x)) for t in terms)]
         if a.json:
             print(json.dumps(hits,ensure_ascii=False,indent=2))
         else:
             for x in hits:print(f'{x["id"]}\t{x["category"]}\t{x["duration_s"]}s\t{x["path"]}')
-            if not hits:print('No matches. Try a shorter English search such as rain, bird, hand, metal.')
+            if not hits:print('No matches. Try broader filters or a shorter search such as rain, bird, hand, metal.')
 if __name__=='__main__':
     try: main()
     except (ValueError, OSError, KeyError, subprocess.TimeoutExpired, wave.Error, zipfile.BadZipFile) as e:
