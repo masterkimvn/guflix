@@ -22,6 +22,7 @@ Pass the output directory from `scene render` (a full build or a scene preview):
 guflix scene mix-report BUILD_DIR
 guflix scene mix-report BUILD_DIR --waveform > mix-waveform.svg
 guflix scene mix-report BUILD_DIR --player > mix-review.html
+guflix scene mix-report BUILD_DIR --window 295 305 > mix-detail.svg
 ```
 
 The JSON report measures dialogue, music, Foley, environment and the final **WAV**
@@ -41,6 +42,13 @@ the waveform or use the keyboard-accessible slider; the cursor follows
 playback. The page rejects a noticeably different duration but cannot
 identify whether two files of the same duration belong together. It does
 not edit subtitles, write media or download an external player.
+
+For tight edits, generate a fresh SVG with `--window START END` (seconds, up
+to three decimal places, maximum 30 seconds). This recomputes the samples,
+rather than magnifying the overview's columns. Labels use time on the
+selected build's output timeline; for a single-scene preview, add the
+scene's original film start time when comparing with the full film. The
+SVG is read-only, and it neither checks MP4 identity nor changes cues.
 
 ### Try the source-audio opt-in
 

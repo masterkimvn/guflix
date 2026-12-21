@@ -56,12 +56,14 @@ function renderSamples(file){
     'Waveform needs mono 48 kHz render PCM (maximum 30 minutes)')
   return count
 }
-async function waveformColumns(file,count,timeline){
+async function waveformColumns(file,count,timeline,start=0,trim=false){
   const bucketSize=Math.ceil(timeline/COLS)
   const width=Math.ceil(count/bucketSize)
   const lo=new Float32Array(width).fill(Infinity), hi=new Float32Array(width).fill(-Infinity)
+  if(!count) return {lo,hi,bucketSize}
+  const filter=trim ? ['-af', 'atrim=start_sample='+start+':end_sample='+(start+count)] : []
   const decoder=spawn('ffmpeg',['-nostdin','-v','error','-xerror','-protocol_whitelist','file',
-    '-f','wav','-i',file,'-map','0:a:0','-c:a','pcm_f32le','-f','f32le','pipe:1'],
+    '-f','wav','-i',file,'-map','0:a:0',...filter,'-c:a','pcm_f32le','-f','f32le','pipe:1'],
     {stdio:['ignore','pipe','ignore'],timeout:120000})
   const done=new Promise(resolve=>{
     decoder.once('error',()=>resolve(false))
@@ -87,15 +89,25 @@ async function waveformColumns(file,count,timeline){
   }
   return {lo,hi,bucketSize}
 }
-export async function mixWaveform(directory,player=false){
+function sampleTime(value){
+  assert(typeof value==='string' && /^\d{1,4}(?:\.\d{1,3})?$/.test(value),'Use seconds with up to three decimal places')
+  const [seconds,ms='']=value.split('.')
+  return Number(seconds)*RATE+Number(ms.padEnd(3,'0'))*48
+}
+export async function mixWaveform(directory,player=false,window){
   const files=stems.map(stem=>renderWav(directory,stem))
-  const counts=files.map(renderSamples), timeline=Math.max(...counts)
+  const totals=files.map(renderSamples), duration=Math.max(...totals)
+  const [start,end]=window?window.map(sampleTime):[0,duration]
+  assert(!window || (!player && end>start && end<=duration && end-start<=30*RATE),
+    'Choose a positive waveform window of at most 30 seconds within the render')
+  const timeline=end-start
+  const counts=totals.map(count=>Math.max(0,Math.min(count,end)-start))
   const colors=['#73e2ff','#fdd778','#ff9eba','#8ee6b6','#f3f6fc']
   const rows=[]
   const clamp=x=>Math.max(-1,Math.min(1,x))
   const f=x=>Number(x.toFixed(3))
   for(const [i,file] of files.entries()){
-    const {lo,hi,bucketSize}=await waveformColumns(file,counts[i],timeline)
+    const {lo,hi,bucketSize}=await waveformColumns(file,counts[i],timeline,start,Boolean(window))
     const y=88+i*68
     const segments=[]
     for(let c=0;c<lo.length;c++){
@@ -109,9 +121,10 @@ export async function mixWaveform(directory,player=false){
   }
   const ticks=Array.from({length:5},(_,i)=>{
     const x=120+i*180
-    return `<path d="M${x} 58V385" stroke="#384764"/><text x="${x}" y="405" text-anchor="middle">${(timeline/RATE*i/4).toFixed(3)} s</text>`
+    return `<path d="M${x} 58V385" stroke="#384764"/><text x="${x}" y="405" text-anchor="middle">${((start+timeline*i/4)/RATE).toFixed(3)} s</text>`
   })
-  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 425" role="img" aria-labelledby="title"><title id="title">GUFLIX mix waveform</title><rect width="900" height="425" fill="#111a2b"/><g fill="#e8f0fa" font-family="sans-serif" font-size="13"><text x="12" y="25" font-size="19">GUFLIX mix waveform</text><text x="12" y="45">Shared time and amplitude scales · peaks above full scale are clipped in this view</text>'+ticks.join('')+rows.join('')+'</g></svg>'
+  const caption=window?'Render time · '+(Math.ceil(timeline/COLS)*1000/RATE).toFixed(2)+' ms per column · peaks above full scale clipped':'Shared time and amplitude scales · peaks above full scale are clipped in this view'
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 425" role="img" aria-labelledby="title"><title id="title">GUFLIX mix waveform</title><rect width="900" height="425" fill="#111a2b"/><g fill="#e8f0fa" font-family="sans-serif" font-size="13"><text x="12" y="25" font-size="19">GUFLIX mix waveform</text><text x="12" y="45">'+caption+'</text>'+ticks.join('')+rows.join('')+'</g></svg>'
   return player?wavePlayer(svg,timeline/RATE):svg
 }
 function wavePlayer(svg,seconds){

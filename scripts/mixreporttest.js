@@ -48,6 +48,26 @@ try{
   assert.match(wrongRate.stderr,/mono 48 kHz/)
   rmSync(join(cwd,'environment.wav'))
   ff('environment','anullsrc=r=48000:cl=mono:d=1')
+  for(const stem of ['dialogue','music','foley','environment','mix']){
+    rmSync(join(cwd,stem+'.wav'))
+    if(stem==='environment'){
+      ff(stem,'aevalsrc=if(eq(n\\,1440480)+eq(n\\,1442496)\\,0.9\\,0):s=48000:d=60')
+    }else ff(stem,'anullsrc=r=48000:cl=mono:d='+ (stem==='foley'?1:60))
+  }
+  const envPath=svg=>/id="environment"[^>]*>.*?<path[^>]*\/><path d="([^"]*)"/.exec(svg)[1]
+  assert.equal(envPath(wave()),'M480 292V270.4','Overview combines two nearby hits')
+  const detail=(a,b)=>execFileSync(process.execPath,[...args,'--window',a,b],{encoding:'utf8'})
+  const zoom=detail('29','31')
+  assert.match(zoom,/29\.000 s/)
+  assert.match(zoom,/31\.000 s/)
+  assert.match(zoom,/2\.79 ms per column/)
+  assert.equal(envPath(zoom),'M482.805 292V270.4M497.88 292V270.4','Zoom recomputes distinct transient buckets')
+  assert.match(zoom,/id="foley" data-samples="0"[^>]*><text[^>]*>foley<\/text><path d="M120 224H120"/)
+  for(const [a,b] of [['29','29'],['0','60'],['59','60.001'],['29.0001','30'],['NaN','30']]){
+    const invalid=spawnSync(process.execPath,[...args,'--window',a,b],{encoding:'utf8'})
+    assert.equal(invalid.status,1)
+    assert.equal(invalid.stdout,'')
+  }
   rmSync(join(cwd,'mix.wav'))
   symlinkSync('dialogue.wav',join(cwd,'mix.wav'))
   const rejected=spawnSync(process.execPath,args,{encoding:'utf8'})
