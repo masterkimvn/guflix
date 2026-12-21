@@ -16,7 +16,7 @@ function run(executable, args, status = 0) {
 }
 const ff = args => run('ffmpeg', ['-v', 'error', '-nostdin', ...args])
 const captions = (args, status) => JSON.parse(run(process.execPath, [cli, 'captions', ...args], status))
-const original = '1\n00:00:00,200 --> 00:00:00,800\nFirst line\n\n2\n00:00:00,810 --> 00:00:01,100\nSecond line\n'
+const original = '1\n00:00:00,200 --> 00:00:00,800\nA & B < 3\n\n2\n00:00:00,810 --> 00:00:01,100\nSecond line\n'
 try {
   writeFileSync(join(temp, 'valid.srt'), original)
   ff(['-f','lavfi','-i','color=c=blue:s=160x90:r=30:d=1.2',

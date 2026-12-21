@@ -164,7 +164,7 @@ try {
       const sanitized = cues.map((cue, i) => [
         String(i + 1),
         timestamp(cue.start).replace('.', ',') + ' --> ' + timestamp(cue.end).replace('.', ','),
-        ...cue.lines.map(escapeText)
+        ...cue.lines
       ].join('\n')).join('\n\n') + '\n'
       muxLocalVideo(values.video, values.mux, sanitized, report.lastEndMs)
       report.mux = { file: values.mux, video: 'copy', audio: 'copy-if-present', captions: 'mov_text' }
