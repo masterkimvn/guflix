@@ -162,7 +162,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 | --- | --- | --- | --- |
 | B1 | Lab (gaze only) | Authored look at a prop, then at the other actor in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Reusable rig blending, retargeting, and contact fixes are planned. | Compare the head turns and replay across profiles. Separately inspect the reach in two views for float, foot-slide and hand penetration before calling physical contact solved. |
 | B2 | Reusable orbit sampler; optional Three.js demo tested | Continuous follow path in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Import `orbitPath` from `src/camerapath.js` with ordered time/value keys for angle (radians), positive distance and height; call it with absolute time and the current world-space subject position. Not a default renderer feature. | The prop and both hand meshes stay within the tested margin at every 24 fps frame of the follow arc in 9:16 and 16:9; the first still must replay after a seek. |
-| B3 | Planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
+| B3 | Read-only GLB preflight tested; optimization planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
 | B4 | Planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |
 | B5 | Lab | [AssetFurnace 0.7.0](https://github.com/Bingeljell/image-to-3dlab/releases/tag/v0.7.0) for one reference-based GLB; [img2threejs](https://github.com/img2threejs/img2threejs/releases/tag/v2.5.0) for an editable procedural prop. | Use original generic reference art. Inspect generated asset license and embedded reference data. No promise of a production-grade character rig. |
 | B6 | Guide only | [Optional Blender MCP, Blender Skills and Physika handoff](blender.md). | Run a supervised local rigid bake on a disposable project before promoting this from guide to tested workflow. Do not expose the MCP socket or move private assets to public fixtures. |
@@ -180,3 +180,13 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 ## Pilot and release gate
 
 Use a 15-second portrait clip and a landscape render of the same take. Keep source audio, align the approved dialogue, and show a simple contact shot with one overlay, a reviewed Foley cue and caption safe areas. Compare baseline and candidate at normal speed and frame by frame. Use a generic public character for a repo fixture; a brand-specific take stays private. Record pass/fail and outstanding checks for each item. A guide, fixture or prototype is not implementation completion.
+
+### Inspect a GLB before import
+
+`guflix scene asset-inspect MODEL.glb` checks the [GLB container](https://registry.khronos.org/glTF/specs/2.0/glTF-2.0.html#glb-file-format-specification)
+and reports declared mesh-local bounds, animation and skin counts, image
+storage, and extensions. It reads no external resources and prints no
+resource URLs or embedded payloads. Mesh-local bounds are not posed or
+world-space bounds. This is an intake check, not a full glTF validator,
+renderer, optimizer, or clearance to publish; inspect any embedded
+references and confirm asset rights separately.

@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { subtitleMs,validateCues } from './cuetiming.js'
 import { demo } from './scenedemo.js'
 import { mixReport, mixWaveform, mixCompare } from './mixreport.js'
+import { inspectGLB } from './glbinspect.js'
 import { wordTiming } from './wordtiming.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
@@ -591,8 +592,11 @@ try {
   const captions=op==='mix-report' && option==='--player' && extra.length===2 && extra[0]==='--captions'
   const compare=op==='mix-compare' && extra.length===1
   assert(compare||captions||window||checkCarry||singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
-  else if(op==='mix-compare'){
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | asset-inspect MODEL.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  else if(op==='asset-inspect'){
+    assert(directory && option===undefined,'Expected asset-inspect MODEL.glb')
+    show(inspectGLB(directory))
+  }else if(op==='mix-compare'){
     assert(directory && option && compare,'Expected mix-compare BUILD_A BUILD_B NEW_DIR')
     show(mixCompare(directory,option,extra[0]))
   }else if(op==='mix-report'){
