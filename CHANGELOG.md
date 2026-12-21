@@ -2,16 +2,29 @@
 
 ## Unreleased
 
-- Attach validated SRT as selectable MP4 captions while copying the source video and audio streams without re-encoding.
+### Caption and audio review
 
-- Reject imported SRT cues missing their blank-line separator instead of exporting a merged caption.
+- Validate UTF-8 SRT offline, including cue separators, timing and readability; export plain-text WebVTT or attach selectable MP4 captions without re-encoding video or audio.
+- Review rendered waveforms offline, zoom to an exact time window, and seek or loop a validated subtitle cue in a local video preview. The preview checks duration, not video identity.
+- Report loudness and peak levels by stem. Make attenuation-only, level-matched A/B previews of equal-duration PCM mixes without touching the originals.
+- Opt into picture-synced source audio. Approve and bind local character voice references and word-timing sidecars to a specific recorded take; the workflow does not synthesize or transcribe voices.
+- Search the installed SFX pack offline by category, duration and license; create credited cues and verify Foley timing across a cut.
 
-- Check existing UTF-8 SRT files offline with [`guflix captions`](REVIEW.md#check-existing-subtitles), flag timing and readability issues, and export plain-text WebVTT to a new file.
+### Motion, assets and finishing
 
-- Review [scheduled sounds](SCENES.md#review-scheduled-sounds) with `--sounds` and [internal low-signal intervals](SCENES.md#find-takes-worth-listening-to) with `--gaps`. Listen to the mix to judge audibility and intentional pauses.
-- Both prompt profiles explain optional source anchors. Use [`scene review DIR --sources`](SCENES.md#point-a-claim-to-a-local-passage) in a private terminal to inspect matched excerpts. Check relevance and accuracy yourself.
-- Request [Commons dimensions](SCENES.md#select-and-process-pictures) with `--dimensions` to shortlist JPEG and PNG candidates. Inspect framing and rights separately.
-- Failed renders attempt to remove their own incomplete output folder. A forced process stop can still leave files behind.
+- Reuse continuously sampled orbit/follow camera paths and local gaze and prop-handoff beats. The lantern fixture checks framing during the handoff in portrait and landscape.
+- Inspect local GLB containers and find declared animation, skin and image counts before import. This command does not optimize or license assets.
+- Prepare still images with the renderer's crop/contain framing and optional safe-area guides. Preserve display aspect for anamorphic clips and avoid selecting embedded cover art as video.
+- Composite reviewed transparent image sequences onto rendered MP4s at exact 30 fps frame offsets while preserving supported audio and subtitle streams. An optional Chromium lab exports reviewed shape-only dotLottie input; no runtime is bundled.
+- Reproduce two [Blender handoff examples](docs/integrations/blender.md): a built-in rigid-body shot passed through the GUFLIX scene pipeline, and a standalone Physika GLB bake replayed in Blender. These are optional workflows, not a bundled Blender MCP or Physika add-on.
+
+### Editor workflow and safeguards
+
+- Preview draft sources, visuals and voice starts before recording. Review take duration, low-signal intervals, and cross-cut sound offsets. Inspect source anchors explicitly in a private terminal.
+- Shortlist Commons JPEG/PNG candidates with reported dimensions; review the image and reuse rights separately.
+- Reproduce Two Lights using the installed CLI from a separate working directory. Failed renders attempt to remove only their own incomplete output directory.
+
+See the [media upgrade backlog](docs/integrations/media-upgrades.md) for work still planned or in a lab. This section lists changes in development, not a published package.
 
 ## 1.0.1
 
