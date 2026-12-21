@@ -45,3 +45,7 @@ Open `dist/sfx-v2.html` to audition the full installed pack. The offline browser
 4. Put project-specific, personal and unverified audio in local working folders, never in this public repository. For redistributable sounds, verify the exact file's license and document it. The engine's MIT license does not replace asset licenses.
 
 The starter clips come from Kenney and individual Freesound creators. Some Freesound records are transcoded from publicly accessible previews, not original masters. Each bundled sound has its own upstream CC0 source recorded in the catalog.
+
+### Add an optional V2 sound to a scene
+
+Use [the offline cue handoff](docs/integrations/media-upgrades.md#use-an-installed-v2-effect-in-a-scene) to export project WAV and a credited sound cue from an installed effect.

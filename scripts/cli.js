@@ -34,10 +34,10 @@ try{
    renameSync(stage,dest);
   } finally {rmSync(stage,{recursive:true,force:true});}
   console.log('Created '+args[0]+'. Next: cd '+args[0]+' && npm ci && npm run setup');
- }else if(op==='discover'||op==='sfx'&&['help','search','check','scenes','plan'].includes(args[0]??'help')){
-  const child=spawnSync(process.execPath,[resolve(root,'scripts',op+'.js'),...args],{cwd:root,stdio:'inherit'});
+ }else if(op==='discover'||op==='sfx'&&['help','search','check','scenes','plan','pack'].includes(args[0]??'help')){
+  const child=spawnSync(process.execPath,[resolve(root,'scripts',op+'.js'),...args],{cwd:op==='sfx' && args[0]==='pack'?process.cwd():root,stdio:'inherit'});
   if(child.error)throw child.error; process.exitCode=child.status??1;
  } else if(op==='help'||op==='--help') {
-  console.log('GUFLIX '+manifest.version+'\nguflix discover search QUERY [--json]\nguflix sfx search QUERY\nguflix init my-film\nguflix scene help\nguflix scene plan DIR\nguflix scene review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]]\nguflix scene still DIR --scene ID [--frame N] [--portrait]\nguflix scene render DIR [--scene ID] [--portrait]\nguflix scene mix-report BUILD_DIR\nguflix scene word-timing DIR WORDS.json\nguflix cues BRIEF SHEET [--voice FILE] [--srt NEW_FILE]\nguflix captions INPUT.srt [--duration SECONDS] [--max-cps N] [--max-line N] [--vtt NEW_FILE.vtt] [--video INPUT.mp4 --mux NEW_FILE.mp4]\nguflix qa VIDEO [--aspect W:H] [--duration SEC] [--frames N] [--require-audio] [--voice FILE]\nRun authoring, rendering and audio browsing in an initialized project.');
+  console.log('GUFLIX '+manifest.version+'\nguflix discover search QUERY [--json]\nguflix sfx search QUERY\nguflix sfx pack --help\nguflix init my-film\nguflix scene help\nguflix scene plan DIR\nguflix scene review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]]\nguflix scene still DIR --scene ID [--frame N] [--portrait]\nguflix scene render DIR [--scene ID] [--portrait]\nguflix scene mix-report BUILD_DIR\nguflix scene word-timing DIR WORDS.json\nguflix cues BRIEF SHEET [--voice FILE] [--srt NEW_FILE]\nguflix captions INPUT.srt [--duration SECONDS] [--max-cps N] [--max-line N] [--vtt NEW_FILE.vtt] [--video INPUT.mp4 --mux NEW_FILE.mp4]\nguflix qa VIDEO [--aspect W:H] [--duration SEC] [--frames N] [--require-audio] [--voice FILE]\nRun authoring, rendering and audio browsing in an initialized project.');
  } else throw Error('Unknown command. Run guflix --help; render and browse inside your project.');
 }catch(e){console.error(e.message);process.exitCode=1;}

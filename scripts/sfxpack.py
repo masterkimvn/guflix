@@ -1,5 +1,7 @@
 """Install the pinned GUFLIX audio pack, then search and audition it offline."""
-import argparse, hashlib, html, io, json, re, stat, tempfile, unicodedata, zipfile
+import argparse, hashlib, html, io, json, os, re, stat, subprocess, tempfile, unicodedata, wave, zipfile
+from datetime import date
+from urllib.parse import urlsplit
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HOME = ROOT / 'local' / 'sfx-v2'
@@ -67,18 +69,66 @@ def browse(rows):
 '''+''.join(cards)+r'''<script>const q=document.querySelector("#q"),n=document.querySelector("#n"),all=[...document.querySelectorAll("article")];const f=()=>{const terms=q.value.toLowerCase().normalize("NFD").replace(/\p{M}/gu,"").replace(/đ/g,"d").trim().split(/\s+/).filter(Boolean);let hits=0;for(const a of all){a.hidden=!terms.every(t=>a.dataset.find.includes(t));if(!a.hidden)hits++;}n.textContent=hits+" sounds";};q.addEventListener("input",f);document.addEventListener("play",e=>{for(const a of document.querySelectorAll("audio"))if(a!==e.target)a.pause();},true);f();</script>'''
     out.write_text(data,encoding='utf-8')
     print('Open dist/sfx-v2.html; leave it in dist so relative audio links work.')
+def make_cue(rows, a):
+    item = next((x for x in rows if x['id'] == a.id), None)
+    require(item is not None, 'Unknown sound ID; use pack search')
+    require(re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,76}', a.id), 'Unsafe sound ID')
+    require(0 <= a.at < 5400 and -60 <= a.db <= 0, 'Expected a frame from 0 to 5399 and gain from -60 to 0 dB')
+    require(re.fullmatch(r'[0-9]{4}-[0-9]{2}-[0-9]{2}', a.reviewed_date)
+            and date.fromisoformat(a.reviewed_date).isoformat() == a.reviewed_date,
+            'Expected an ISO review date (YYYY-MM-DD)')
+    source = urlsplit(item['source'])
+    require(source.scheme == 'https' and source.hostname and not source.username and not source.password
+            and not source.query and not re.search(r'[\x00-\x1f<>]', item['source'])
+            and len(item['source']) <= 1000, 'Sound needs a canonical HTTPS source')
+    creator = item['author']
+    require(isinstance(creator, str) and creator.strip() and len(creator) <= 400
+            and not re.search(r'[\x00-\x1f<>]', creator), 'Sound needs a valid creator credit')
+    require(item['license'] in {'CC0-1.0', 'Public-Domain', 'CC-BY-4.0', 'CC-BY-SA-4.0', 'Original'},
+            'License is not accepted by the scene workflow; review this sound separately')
+    sound = HOME / item['path']
+    require(sound.resolve() == sound and sound.is_file(), 'Installed sound is missing or has an unsafe path')
+    require(0 < sound.stat().st_size == item['bytes'] < 2_000_000, 'Installed sound size mismatch')
+    blob = sound.read_bytes()
+    require(sha(blob) == item['sha256'], 'Installed sound checksum mismatch')
+    project = a.project.resolve(strict=True)
+    require(project.is_dir() and (project/'draft.json').is_file(), 'Use a scene project directory with draft.json')
+    target = project / ('sfx-v2-'+a.id+'.wav')
+    require(not os.path.lexists(target), 'Cue WAV already exists; it was not overwritten')
+    codec_format = sound.suffix[1:]
+    with tempfile.TemporaryDirectory(dir=project, prefix='.sfx-cue-') as temporary:
+        local = Path(temporary) / ('source'+sound.suffix)
+        local.write_bytes(blob)
+        wav = Path(temporary) / 'cue.wav'
+        ff = subprocess.run(['ffmpeg','-nostdin','-v','error','-xerror','-n','-protocol_whitelist','file',
+                             '-f',codec_format,'-i',str(local),'-map','0:a:0','-t','181','-ac','1','-ar','48000',
+                             '-c:a','pcm_s16le',str(wav)], capture_output=True, timeout=60)
+        require(ff.returncode == 0, 'FFmpeg could not decode the selected sound')
+        with wave.open(str(wav), 'rb') as pcm:
+            require(0 < pcm.getnframes() <= 180*48000, 'Clip exceeds the 180-second cue limit or is empty')
+        os.link(wav, target)
+    print(json.dumps({'bus':a.bus,'at':a.at,'db':a.db,'file':target.name,
+                      'rights':{'creator':creator,'source':item['source'],'date':a.reviewed_date,
+                                'license':item['license'],'verified':True}},ensure_ascii=False,indent=2))
+
 def main():
     p=argparse.ArgumentParser(description=__doc__); cmds=p.add_subparsers(dest='op',required=True)
     x=cmds.add_parser('install');x.add_argument('zip',type=Path)
     x=cmds.add_parser('search');x.add_argument('query',nargs='*');x.add_argument('--category');x.add_argument('--json',action='store_true')
     cmds.add_parser('browse');cmds.add_parser('scenes')
+    x=cmds.add_parser('cue');x.add_argument('id');x.add_argument('project',type=Path)
+    x.add_argument('--bus',choices=['foley','environment','music'],required=True)
+    x.add_argument('--at',type=int,required=True);x.add_argument('--db',type=int,required=True)
+    x.add_argument('--reviewed-date',required=True,help='Confirm you reviewed the source, license and intended use')
     a=p.parse_args()
     if a.op=='install':
         install(a.zip)
         return
     require(HOME.resolve()==HOME and (HOME/'catalog.json').is_file(),'Download the pinned ZIP and use pack install first. See SOUND_EFFECTS.md.')
     rows=records(json.loads((HOME/'catalog.json').read_text(encoding='utf-8')))
-    if a.op=='browse':
+    if a.op=='cue':
+        make_cue(rows,a)
+    elif a.op=='browse':
         browse(rows)
     elif a.op=='scenes':
         for s in json.loads((HOME/'scene-recipes.json').read_text(encoding='utf-8')):
@@ -94,5 +144,5 @@ def main():
             if not hits:print('No matches. Try a shorter English search such as rain, bird, hand, metal.')
 if __name__=='__main__':
     try: main()
-    except (ValueError, OSError, KeyError, zipfile.BadZipFile) as e:
+    except (ValueError, OSError, KeyError, subprocess.TimeoutExpired, wave.Error, zipfile.BadZipFile) as e:
         raise SystemExit(str(e))
