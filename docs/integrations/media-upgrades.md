@@ -172,7 +172,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
 | C1 | Offline framing and guide export tested; color/masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
-| C2 | Lab (frame sampling verified) | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. 2.5D artwork parallax and scene compositing are still planned. | Test actual overlay compositing, including safe margins and output alpha handling, before enabling it in the renderer. Keep documentary images accurately labeled. |
+| C2 | Lab (frame sampling and MP4 proof) | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. 2.5D artwork parallax and production scene integration are still planned. | Test reusable placement and margins on real approved assets before enabling it in the renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
 | C5 | Planned | Scene render reuse keyed by source media, timing, audio, fonts, version and render settings; vertical-safe review output. | Changing one scene rebuilds that scene; changing an active shared input invalidates all affected scenes. No stale reuse or cross-project cache collision. |
@@ -220,5 +220,12 @@ both 960×540 and 540×960, verifies transparent corners and visible motion, and
 repeats with a missing WASM file to check that loading fails. It rejects page
 requests outside its temporary loopback server. The upstream fix for explicit
 WASM URLs is included in this exact release. This is a Chromium lab, not a
-renderer feature or a test of Safari, user-provided .lottie ZIP files, or
-composited MP4 exports.
+renderer feature or a test of Safari or user-provided .lottie ZIP files.
+
+Add `--composite` to the command when FFmpeg and ffprobe are available. It
+composites 30 translucent PNG frames onto each of two synthetic MP4 plates with
+the [FFmpeg overlay filter](https://ffmpeg.org/ffmpeg-filters.html#overlay).
+The lab checks the exact frame span (10–39, zero-based) across all 48 output
+frames, background preservation, visible motion and unchanged AAC bytes.
+The output is temporary and removed after verification. This does not yet
+accept a production scene or user-supplied animation.
