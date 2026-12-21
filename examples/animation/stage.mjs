@@ -237,7 +237,7 @@ function followProp(t,prop) {
  cam.position.copy(target).add(V(Math.sin(angle)*distance,.52,Math.cos(angle)*distance));
  cam.lookAt(target);
 }
-window.draw=(t,view="production")=>{for(const f of pieces)pose(f,t);camAt(t);flagsAt(t);pAt(t);
+function stageAt(t,view){for(const f of pieces)pose(f,t);camAt(t);
  if(lantern){
    scene.updateMatrixWorld(true);
    const a=lantern.from.getWorldPosition(new T.Vector3()), b=lantern.to.getWorldPosition(new T.Vector3());
@@ -258,6 +258,36 @@ window.draw=(t,view="production")=>{for(const f of pieces)pose(f,t);camAt(t);fla
    lantern.L.intensity=27+1.15*Math.sin(t*8)+.52*Math.sin(t*16);
  }
 
+}
+function screenBounds(meshes) {
+ let x=0,y=0,inDepth=true;
+ for(const mesh of meshes){
+   if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+   const {min,max}=mesh.geometry.boundingBox;
+   for(const px of [min.x,max.x])for(const py of [min.y,max.y])for(const pz of [min.z,max.z]){
+     const world=V(px,py,pz).applyMatrix4(mesh.matrixWorld);
+     const depth=-world.clone().applyMatrix4(cam.matrixWorldInverse).z;
+     const projected=world.project(cam);
+     inDepth&&=depth>cam.near&&depth<cam.far&&Number.isFinite(projected.x)&&Number.isFinite(projected.y);
+     x=Math.max(x,Math.abs(projected.x));y=Math.max(y,Math.abs(projected.y));
+   }
+ }
+ return {x,y,inDepth};
+}
+window.followFraming=()=>{
+ const lanternMeshes=lantern.prop.children.filter(o=>o.isMesh);
+ const hands=[...lantern.from.parent.children,...lantern.to.parent.children].filter(o=>o.isMesh);
+ const frames=[];
+ // Follow arc 13.15–14.85 s, including the immediately adjacent 24 fps frames.
+ for(let frame=315;frame<=357;frame++){
+   stageAt(frame/24,'follow');
+   scene.updateMatrixWorld(true);
+   frames.push({frame,lantern:screenBounds(lanternMeshes),hands:screenBounds(hands)});
+ }
+ return {fps:24,size:[W,H],frames};
+}
+window.draw=(t,view="production")=>{
+ stageAt(t,view);flagsAt(t);pAt(t);
  renderer.render(scene,cam);composite(t);return screen.toDataURL('image/jpeg',.94).split(',')[1];
 }
 window.demoReady=true

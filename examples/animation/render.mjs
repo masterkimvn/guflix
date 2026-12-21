@@ -36,9 +36,10 @@ try{
  if(mode!=='camera')await open();
  if(mode==='camera'){
    const prefix=output.replace(/\.mp4$/,'');
-   const rows=[];
+   const rows=[],framing=[];
    for(const aspect of ['landscape','portrait']){
      await open(aspect);
+     framing.push({aspect,...await p.evaluate(()=>window.followFraming())});
      const capture=t=>p.evaluate(t=>({jpg:window.draw(t,'follow'),pose:window.contact}),t);
      let first;
      for(const t of samples){
@@ -51,6 +52,7 @@ try{
      assert.deepEqual(await capture(samples[0]),first,'Follow view changed after seek');
    }
    await writeFile(prefix+'.json',JSON.stringify(rows,null,2)+'\n');
+   await writeFile(prefix+'-framing.json',JSON.stringify(framing,null,2)+'\n');
    console.log(prefix+'.json');
  }else if(mode==='contact'){
    const prefix=output.replace(/\.mp4$/,'');

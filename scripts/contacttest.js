@@ -68,6 +68,19 @@ try {
       { encoding: 'utf8' }).trim()
     assert.equal(dimensions, size.join(','))
   }
+  const framing = JSON.parse(readFileSync(dir + '/follow-framing.json'))
+  assert.deepEqual(framing.map(row => row.aspect), ['landscape','portrait'])
+  for (const [{fps,size,frames},w,h] of [[framing[0],960,540],[framing[1],540,960]]) {
+    assert.equal(fps,24)
+    assert.deepEqual(size,[w,h])
+    assert.deepEqual(frames.map(row=>row.frame),Array.from({length:43},(_,i)=>315+i))
+    for(const {frame,lantern,hands} of frames) for(const [what,bounds] of Object.entries({lantern,hands}))
+      assert(bounds.inDepth && bounds.x <= .8 && bounds.y <= .8,
+        `Unsafe ${what} framing at ${w}x${h} frame ${frame}: ${JSON.stringify(bounds)}`)
+  }
+  // A synthetic move can pass both endpoints while crossing the portrait edge in between.
+  const maxX=(aspect,u)=>(.36+.96*u*(1-u))/(3*Math.tan(Math.PI/10)*aspect)
+  assert(maxX(9/16,0)<.8 && maxX(9/16,1)<.8 && maxX(9/16,.5)>1 && maxX(16/9,.5)<.8)
   console.log('Follow camera keeps the prop and both hand anchors in frame in 9:16 and 16:9')
 } finally {
   rmSync(dir, { recursive: true, force: true })
