@@ -58,6 +58,16 @@ npm run test:contact
 
 Contact mode writes paired JPEGs plus a JSON report instead of a movie. Default samples span 13.60–14.40 s at 0.20 s intervals. Supply up to 60 increasing times in [0,21) seconds. Compare the moving production camera with a fixed side view. Check the fingers and silhouette as the light changes hands. The report measures the prop origin against both authored anchors in scene units and rechecks the first pose after seeking back. Zero endpoint distance does not establish continuous mesh contact. No IK, rig generation or lip-sync is performed.
 
+## Review a follow camera in both aspect ratios
+
+After rebuilding the optional demo bundle, try the same transfer from a separate camera that follows the prop through the handoff:
+
+```sh
+node examples/animation/render.mjs truce local/follow camera 13.6,13.8,14,14.2,14.4
+```
+
+This writes a landscape and a portrait still for each time plus a JSON report with the prop and hand-anchor positions projected into the frame. The camera follows a short, continuous arc, and reacquiring a frame after a seek must reproduce the original still. Use the existing fixed side view to inspect contact; keeping the anchors in frame does not verify finger contact or occlusion. Camera mode previews stills only and does not change existing movie exports.
+
 ## Narrow a local search
 
 ```sh

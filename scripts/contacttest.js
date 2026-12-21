@@ -25,6 +25,36 @@ try {
   assert.equal(rows.at(-1).toDistance, 0)
   assert(Math.abs(rows[4].mix - 0.5) < 1e-6)
   console.log('Paired views, lantern anchors and backward seek passed')
+  const cameraTimes = [13.45, 13.6, 13.8, 14, 14.2, 14.4, 14.55]
+  execFileSync(process.execPath, ['examples/animation/render.mjs', 'truce', dir + '/follow.mp4',
+    'camera', cameraTimes.join(',')], { stdio: 'inherit' })
+  const follow = JSON.parse(readFileSync(dir + '/follow.json'))
+  assert.equal(follow.length, 2 * cameraTimes.length)
+  const n = cameraTimes.length
+  for (const [i, aspect, size] of [[0, 'landscape', [960, 540]], [n, 'portrait', [540, 960]]]) {
+    const shots = follow.slice(i, i + n)
+    assert.deepEqual(shots.map(row => row.t), cameraTimes)
+    assert.notDeepEqual(shots[0].camera, shots.at(-1).camera)
+    for (let j = 0; j < n; j++) {
+      const row = shots[j]
+      assert.equal(row.aspect, aspect)
+      assert.equal(row.view, 'follow')
+      assert.deepEqual(row.size, size)
+      for (const [x, y, z] of row.framing)
+        assert(Math.abs(x) <= .8 && Math.abs(y) <= .8 && z > -1 && z < 1, 'Prop or hand outside safe frame')
+      if (j) {
+        const prev = shots[j - 1]
+        const speed = Math.hypot(...row.camera.map((v, k) => v - prev.camera[k])) / (row.t - prev.t)
+        assert(speed < 6, 'Follow camera jumps across the handoff')
+      }
+      if (i) assert.deepEqual(row.prop, follow[j].prop)
+    }
+    const dimensions = execFileSync('ffprobe', ['-v','error','-select_streams','v:0',
+      '-show_entries','stream=width,height','-of','csv=p=0',dir + '/' + shots[3].file],
+      { encoding: 'utf8' }).trim()
+    assert.equal(dimensions, size.join(','))
+  }
+  console.log('Follow camera keeps the prop and both hand anchors in frame in 9:16 and 16:9')
 } finally {
   rmSync(dir, { recursive: true, force: true })
 }

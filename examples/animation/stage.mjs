@@ -1,7 +1,9 @@
 // Original procedural GUFLIX showcase. All scene motion is computed from absolute time.
 import * as T from 'three'
-const W=960,H=540
-const scenario=new URLSearchParams(location.search).get('scene')==='truce'?'truce':'banners'
+const params=new URLSearchParams(location.search)
+const portrait=params.get('aspect')==='portrait'
+const W=portrait?540:960,H=portrait?960:540
+const scenario=params.get('scene')==='truce'?'truce':'banners'
 const winter=scenario==='truce'
 const renderer=new T.WebGLRenderer({antialias:true,alpha:false,preserveDrawingBuffer:true})
 renderer.setSize(W,H);renderer.setPixelRatio(1);renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=winter?1.02:1.13
@@ -199,16 +201,24 @@ const subtitles=winter?[
 ]:[[.55,3.65,'THE TWO BANNERS'],[16.6,20.5,'A FICTIONAL MINIATURE']];
 function composite(t){
  ctx.drawImage(renderer.domElement,0,0,W,H)
- const vg=ctx.createRadialGradient(477,235,148,477,265,560);vg.addColorStop(0,'transparent');vg.addColorStop(1,winter?'rgba(7,11,29,.56)':'rgba(17,8,26,.49)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
- ctx.fillStyle='rgba(7,12,24,.77)';ctx.fillRect(0,0,W,24);ctx.fillRect(0,516,W,24)
+ const vg=ctx.createRadialGradient(portrait?W/2:477,portrait?H*.435:235,148,portrait?W/2:477,portrait?H*.49:265,portrait?Math.hypot(W,H)/2:560);vg.addColorStop(0,'transparent');vg.addColorStop(1,winter?'rgba(7,11,29,.56)':'rgba(17,8,26,.49)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='rgba(7,12,24,.77)';ctx.fillRect(0,0,W,24);ctx.fillRect(0,H-24,W,24)
  ctx.fillStyle='#f0decd';ctx.font='bold 12px DejaVu Sans';ctx.fillText('GUFLIX   •   ANIMATION STUDIES',27,17);
  ctx.fillStyle='#f2cfaa';ctx.textAlign='right';ctx.fillText(winter?'DRAMATIZED HISTORY  /  02':'FICTION  /  03',W-28,17);ctx.textAlign='left'
  for(const [b,e,s] of subtitles)if(t>=b&&t<e){
    const alpha=S(b,b+.35,t)*(1-S(e-.44,e,t));ctx.globalAlpha=alpha;
    ctx.font=winter&&b>.8?'700 21px DejaVu Sans':'700 17px DejaVu Sans';
-   const w=ctx.measureText(s).width;ctx.fillStyle='rgba(13,12,27,.66)';ctx.fillRect((W-w)/2-17,466,w+34,40);
-   ctx.fillStyle='#fff0d3';ctx.fillText(s,(W-w)/2,492);ctx.globalAlpha=1;
+   const w=Math.min(W-54,ctx.measureText(s).width);ctx.fillStyle='rgba(13,12,27,.66)';ctx.fillRect((W-w)/2-17,H-74,w+34,40);
+   ctx.fillStyle='#fff0d3';ctx.fillText(s,(W-w)/2,H-48,w);ctx.globalAlpha=1;
  }
+}
+// Absolute-time path: the same prop is framed before, during and after transfer.
+function followProp(t,prop) {
+ const angle=-.34+.68*S(13.15,14.85,t);
+ const distance=(portrait?4.7:3.55)-.25*S(13.15,14.5,t);
+ const target=prop.clone().add(V(0,.13,0));
+ cam.position.copy(target).add(V(Math.sin(angle)*distance,.52,Math.cos(angle)*distance));
+ cam.lookAt(target);
 }
 window.draw=(t,view="production")=>{for(const f of pieces)pose(f,t);camAt(t);flagsAt(t);pAt(t);
  if(lantern){
@@ -219,6 +229,13 @@ window.draw=(t,view="production")=>{for(const f of pieces)pose(f,t);camAt(t);fla
    const prop=lantern.prop.position.copy(a).lerp(b,mix);
    window.contact={t,view,mix,camera:cam.position.toArray(),prop:prop.toArray(),
      fromDistance:prop.distanceTo(a),toDistance:prop.distanceTo(b)};
+   if(view==='follow'){
+     followProp(t,prop);
+     cam.updateMatrixWorld(true);
+     window.contact.camera=cam.position.toArray();
+     window.contact.framing=[prop,a,b].map(p=>p.clone().project(cam).toArray());
+     window.contact.size=[W,H];
+   }
    lantern.prop.rotation.z=.12*Math.sin(t*7)*(S(4.6,5.2,t)-S(10.9,11.7,t))+.11*Math.sin(Math.PI*mix);
    lantern.L.intensity=27+1.15*Math.sin(t*8)+.52*Math.sin(t*16);
  }

@@ -14,7 +14,7 @@ const here=path.dirname(fileURLToPath(import.meta.url));
 const output=path.resolve(out);await mkdir(path.dirname(output),{recursive:true});
 const clean=path.join(path.dirname(output),'.'+name+'-score.wav');
 const samples=times===undefined?[13.6,13.8,14,14.2,14.4]:times.split(',').map(x=>x.trim()?Number(x):NaN);
-if(mode==='contact'){
+if(mode==='contact'||mode==='camera'){
  assert(name==='truce' && samples.length<=60 && samples.every((t,i)=>t>=0 && t<21 && (!i||t>samples[i-1])),
    'Use truce with up to 60 increasing seconds in [0,21)');
 }else if(mode!=='stills')execFileSync('python3',[path.join(here,'sound.py'),name,clean]);
@@ -28,8 +28,31 @@ try{
  browser=await pup.launch({executablePath:exe,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage',...(process.env.STUDIO_CONTAINER==='1'?['--no-sandbox']:[])]});
  const p=await browser.newPage();await p.setViewport({width:960,height:540});
  const err=[];p.on('pageerror',e=>err.push(e.message));
- await p.goto('http://127.0.0.1:'+server.address().port+'/?scene='+name,{waitUntil:'load'});await p.waitForFunction(()=>window.demoReady===true);
- if(mode==='contact'){
+ const open=async (aspect='landscape')=>{
+   await p.setViewport(aspect==='portrait'?{width:540,height:960}:{width:960,height:540});
+   await p.goto('http://127.0.0.1:'+server.address().port+'/?scene='+name+'&aspect='+aspect,{waitUntil:'load'});
+   await p.waitForFunction(()=>window.demoReady===true);
+ };
+ if(mode!=='camera')await open();
+ if(mode==='camera'){
+   const prefix=output.replace(/\.mp4$/,'');
+   const rows=[];
+   for(const aspect of ['landscape','portrait']){
+     await open(aspect);
+     const capture=t=>p.evaluate(t=>({jpg:window.draw(t,'follow'),pose:window.contact}),t);
+     let first;
+     for(const t of samples){
+       const frame=await capture(t);
+       first??=frame;
+       const file=prefix+'-'+aspect+'-'+t+'.jpg';
+       await writeFile(file,Buffer.from(frame.jpg,'base64'));
+       rows.push({...frame.pose,aspect,file:path.basename(file)});
+     }
+     assert.deepEqual(await capture(samples[0]),first,'Follow view changed after seek');
+   }
+   await writeFile(prefix+'.json',JSON.stringify(rows,null,2)+'\n');
+   console.log(prefix+'.json');
+ }else if(mode==='contact'){
    const prefix=output.replace(/\.mp4$/,'');
    const capture=(t,view)=>p.evaluate((t,view)=>({jpg:window.draw(t,view),pose:window.contact}),t,view);
    const rows=[];
