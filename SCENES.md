@@ -242,3 +242,10 @@ For an original illustration, set `visual.kind` to `"illustration"` and `visual.
 Compile, bind, review and render recheck the draft, including previously bound projects. For missing support, document the source or replace the photo, then recompile and reapprove. The CLI only compares supplied metadata. It cannot authenticate an image or determine its location from a filename.
 
 Before binding, play every take against the line. After rendering, listen with the picture on, following each clause through its associated action and checking the final word before every change. A padded clip with one sound can pass peak and duration checks while omitting a whole line. The media test demonstrates this with 100 ms of tone padded to five seconds. The take report leaves speechContent unchecked even after manual approval.
+
+
+## Add a transparent overlay after rendering
+
+Use [the local overlay workflow](docs/integrations/media-upgrades.md#add-the-exported-overlay-to-a-rendered-video)
+to place a 30 fps PNG sequence on a matching rendered MP4 at an exact frame.
+Audio and MP4 text subtitles are copied; the original file is not overwritten.
