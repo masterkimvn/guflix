@@ -1,0 +1,40 @@
+# GUFLIX media production upgrades
+
+Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities. Keep any required dependency, format or default change off main until regression checks pass. Do not publish a release, enable a hosted service or start a recurring job as part of this work.
+
+## Phase 1: playback, audio and review
+
+| ID | Status | Deliverable | Acceptance |
+| --- | --- | --- | --- |
+| BASE | Planned | Evaluate [HyperFrames 0.10.58](https://github.com/heygen-com/hyperframes/releases/tag/v0.10.58) against the version pinned in GUFLIX. Update the exact pin and shrinkwrap only if the comparison passes. | Same example renders and duration; no cue regressions; compare frame count, audio stream and text placement. Test actual iOS seeking separately; do not call Chromium emulation Safari. |
+| A0 | Planned | Preserve the original audio bitstream for caption-only muxing when compatible; add explicit opt-in to retain selected MP4 source audio as a separate scene bus. | Test a clip with known audio and a silent clip. Caption-only keeps compressed packets for the passthrough case; the scene path honors in-point and boundaries, defaults to current behavior and never doubles narration. |
+| A1 | Planned | Local waveform and video review using [wavesurfer.js](https://github.com/katspaugh/wavesurfer.js): click cue to seek, adjust its bounds and loop playback. | New SRT/VTT with reviewable timing changes; preserve originals; same cue at nonzero clip offset; standalone review without CDN. |
+| A2 | Planned | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
+| A3 | Planned | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; offset by reviewed audible onset. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
+| A4 | Planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
+| A5 | Planned | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
+
+## Phase 2: 3D character performance and asset readiness
+
+| ID | Status | Deliverable | Acceptance |
+| --- | --- | --- | --- |
+| B1 | Planned | Reusable acting beats: gaze, anticipation, reach, contact, reaction. Use [Three.js](https://threejs.org/manual/pages/animation-system.html) blending and retarget only compatible rigs after mapping. | One original rig performs a reach; review the contact frame and the blend from two views. No visible float, foot-slide or hand penetration. |
+| B2 | Planned | Action-driven camera presets and a continuous camera path with subject anchors. | Track the same object through a handoff; verify framing in 9:16 and 16:9. |
+| B3 | Planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
+| B4 | Planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |
+| B5 | Lab | [AssetFurnace 0.7.0](https://github.com/Bingeljell/image-to-3dlab/releases/tag/v0.7.0) for one reference-based GLB; [img2threejs](https://github.com/img2threejs/img2threejs/releases/tag/v2.5.0) for an editable procedural prop. | Use original generic reference art. Inspect generated asset license and embedded reference data. No promise of a production-grade character rig. |
+| B6 | Guide only | [Optional Blender MCP, Blender Skills and Physika handoff](blender.md). | Run a supervised local rigid bake on a disposable project before promoting this from guide to tested workflow. Do not expose the MCP socket or move private assets to public fixtures. |
+
+## Phase 3: images, motion and editorial interchange
+
+| ID | Status | Deliverable | Acceptance |
+| --- | --- | --- | --- |
+| C1 | Planned | [Sharp](https://github.com/lovell/sharp) image preparation: compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
+| C2 | Planned | Intentional 2.5D parallax for illustrations and [dotLottie](https://github.com/LottieFiles/dotlottie-web) overlays sampled by frame for icons/diagrams. | Render a local 30 fps overlay twice and compare key frames. Keep documentary images accurately labeled; don't present animated stills as event footage. |
+| C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
+| C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
+| C5 | Planned | Scene render reuse keyed by source media, timing, audio, fonts, version and render settings; vertical-safe review output. | Changing one scene rebuilds that scene; changing an active shared input invalidates all affected scenes. No stale reuse or cross-project cache collision. |
+
+## Pilot and release gate
+
+Use a 15-second portrait clip and a landscape render of the same take. Keep source audio, align the approved dialogue, and show a simple contact shot with one overlay, a reviewed Foley cue and caption safe areas. Compare baseline and candidate at normal speed and frame by frame. Use a generic public character for a repo fixture; a brand-specific take stays private. Record pass/fail and outstanding checks for each item. A guide, fixture or prototype is not implementation completion.
