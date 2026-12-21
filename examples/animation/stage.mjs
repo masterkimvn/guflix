@@ -1,3 +1,4 @@
+import {gazeBeat, propTransfer} from '../../src/acting.js';
 import {orbitPath} from '../../src/camerapath.js';
 // Original procedural GUFLIX showcase. All scene motion is computed from absolute time.
 import * as T from 'three'
@@ -216,18 +217,18 @@ function composite(t){
  }
 }
 // A look toward the lantern before contact, then a glance at the other figure.
+const transfer=propTransfer([13.68,14.32]);
+const gaze=[0,1].map(side=>gazeBeat({
+ engage:[side?12.70:12.45,13.4],redirect:[side?14.17:14.28,14.75],release:[14.90,15.9],
+ maxPitch:.38,maxYaw:.44,
+}));
 function handoffGaze(t,prop,heroes) {
  const eyeLines=heroes.map(({head})=>head.localToWorld(V(0,.15,.03)));
  return heroes.map(({root,head,side},i)=>{
-   const attention=S(side?12.70:12.45,13.4,t)*(1-S(14.90,15.9,t));
-   const partner=S(side?14.17:14.28,14.75,t);
-   const target=prop.clone().lerp(eyeLines[1-i],partner);
-   const dir=root.worldToLocal(target).sub(head.position);
-   const limit=(x,max)=>Math.max(-max,Math.min(max,x));
-   const pitch=limit(-Math.atan2(dir.y,Math.hypot(dir.x,dir.z)),.38)*attention;
-   const yaw=limit(Math.atan2(dir.x,dir.z),.44)*attention;
+   const direction=target=>root.worldToLocal(target.clone()).sub(head.position).toArray();
+   const {pitch,yaw,attention,redirectWeight}=gaze[side](t,direction(prop),direction(eyeLines[1-i]));
    head.rotation.set(pitch,yaw,0,'YXZ');
-   return {pitch,yaw,attention,partner};
+   return {pitch,yaw,attention,partner:redirectWeight};
  });
 }
 // Absolute-time path: the same prop is framed before, during and after transfer.
@@ -243,9 +244,9 @@ function stageAt(t,view){for(const f of pieces)pose(f,t);camAt(t);
  if(lantern){
    scene.updateMatrixWorld(true);
    const a=lantern.from.getWorldPosition(new T.Vector3()), b=lantern.to.getWorldPosition(new T.Vector3());
-   const mix=S(13.68,14.32,t);
+   const {weight:mix,position}=transfer(t,a.toArray(),b.toArray());
    if(view==='side'){cam.position.set(0,1.72,1.85);cam.lookAt(0,1.55,-.35)}
-   const prop=lantern.prop.position.copy(a).lerp(b,mix);
+   const prop=lantern.prop.position.set(...position);
    window.contact={t,view,mix,camera:cam.position.toArray(),prop:prop.toArray(),
      fromDistance:prop.distanceTo(a),toDistance:prop.distanceTo(b)};
    if(view==='follow'){
