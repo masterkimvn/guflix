@@ -447,7 +447,7 @@ function anamorphicClip(v){
   return num>0 && den>0 && num!==den
 }
 
-function picture(v,output,frame=0){
+function frameFit(v,output){
   const size=output.width+':'+output.height
   const contain=v.fit==='contain'
   // Keep legacy landscape rounding unless non-square MP4 pixels need display sizing.
@@ -458,8 +458,48 @@ function picture(v,output,frame=0){
     : 'scale='+size+':force_original_aspect_ratio='+(contain?'decrease':'increase')+':force_divisible_by=2'
   const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
     ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
+  return fit
+}
+
+function picture(v,output,frame=0){
   return [...(v.kind==='animation'?['-ss',String(v.in/30),'-f','mov']:['-loop','1','-framerate','30','-f','image2','-pattern_type','none','-c:v',/\.png$/i.test(v.file)?'png':'mjpeg']),
-       ...input(v.file),...(v.kind==='animation'?['-map','0:V:0']:[]),'-an','-vf','fps=30,'+fit+',setsar=1'+(frame?',trim=start_frame='+frame+',setpts=PTS-STARTPTS':'')]
+       ...input(v.file),...(v.kind==='animation'?['-map','0:V:0']:[]),'-an','-vf','fps=30,'+frameFit(v,output)+',setsar=1'+(frame?',trim=start_frame='+frame+',setpts=PTS-STARTPTS':'')]
+}
+
+function dimensions(portrait){
+  return portrait
+    ? {profile:'portrait',width:540,height:960,aspect:'9:16'}
+    : {profile:'landscape',width:960,height:540,aspect:'16:9'}
+}
+
+function imageFrame(file,dest,args){
+  assert(/\.(jpe?g|png)$/i.test(file??'')&&/\.png$/i.test(dest??''),'Expected image-frame INPUT.jpg|png NEW.png')
+  const {values}=parseArgs({args,options:{portrait:{type:'boolean',multiple:true},
+    guides:{type:'boolean',multiple:true},fit:{type:'string',multiple:true},
+    x:{type:'string',multiple:true},y:{type:'string',multiple:true}}})
+  assert(Object.values(values).every(v=>v.length===1),'Duplicate image-frame option')
+  const fit=values.fit?.[0]??'contain'
+  assert(['contain','crop'].includes(fit),'Fit must be contain or crop')
+  assert(fit==='crop'||(!values.x&&!values.y),'Use x/y only with crop')
+  const xy=key=>{
+    const raw=values[key]?.[0]??'0.5'
+    assert(/^(?:0(?:\.\d{1,6})?|1(?:\.0{1,6})?)$/.test(raw),'Image anchor must be from 0 to 1')
+    return Number(raw)
+  }
+  const source=resolve(file), target=resolve(dest)
+  const stat=lstatSync(source)
+  assert(stat.isFile() && stat.size>0 && stat.size<=32*1024*1024,'Expected a regular JPEG or PNG of at most 32 MiB')
+  assert(!lstatSync(target,{throwIfNoEntry:false}),'Choose a new PNG output path')
+  const output=dimensions(Boolean(values.portrait)),{width,height}=output
+  const safe={left:Math.round(width*.1),top:Math.round(height*.1),right:Math.round(width*.9),bottom:Math.round(height*.8)}
+  const box=values.guides?',drawbox=x='+safe.left+':y='+safe.top+':w='+(safe.right-safe.left)+':h='+(safe.bottom-safe.top)+':c=yellow:t=3':''
+  const png=ff('-max_pixels','64000000','-f','image2','-pattern_type','none','-c:v',
+    /\.png$/i.test(source)?'png':'mjpeg',...input(source),'-vf',
+    frameFit({kind:'illustration',fit,x:xy('x'),y:xy('y')},output)+',setsar=1'+box,
+    '-frames:v','1','-c:v','png','-f','image2pipe','pipe:1')
+  assert(png.length>8 && png.subarray(1,4).toString('ascii')==='PNG','No image frame produced')
+  writeFileSync(target,png,{flag:'wx'})
+  return {width,height,fit,guide:values.guides?safe:null,reviewOnly:Boolean(values.guides)}
 }
 
 function render(project,args,still=false) {
@@ -471,9 +511,7 @@ function render(project,args,still=false) {
   const selected=values.scene?.[0]
   const index=selected===undefined ? -1 : project.scenes.findIndex(s=>s.id===selected)
   assert(selected===undefined || index>=0,'Unknown scene ID')
-  const output=flag
-    ? {profile:'portrait',width:540,height:960,aspect:'9:16'}
-    : {profile:'landscape',width:960,height:540,aspect:'16:9'}
+  const output=dimensions(Boolean(flag))
   if(still){
     assert(index>=0,'Expected still DIR --scene ID [--frame N] [--portrait]')
     const scene=project.scenes[index]
@@ -591,8 +629,9 @@ try {
   const window=op==='mix-report' && option==='--window' && extra.length===2
   const captions=op==='mix-report' && option==='--player' && extra.length===2 && extra[0]==='--captions'
   const compare=op==='mix-compare' && extra.length===1
-  assert(compare||captions||window||checkCarry||singleSource||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | asset-inspect MODEL.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  assert(compare||captions||window||checkCarry||singleSource||op==='image-frame'||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--guides] | asset-inspect MODEL.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  else if(op==='image-frame') show(imageFrame(directory,option,extra))
   else if(op==='asset-inspect'){
     assert(directory && option===undefined,'Expected asset-inspect MODEL.glb')
     show(inspectGLB(directory))

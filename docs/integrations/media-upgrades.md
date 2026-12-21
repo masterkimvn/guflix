@@ -171,7 +171,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| C1 | Planned | [Sharp](https://github.com/lovell/sharp) image preparation: compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
+| C1 | Offline framing and guide export tested; color/masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
 | C2 | Planned | Intentional 2.5D parallax for illustrations and [dotLottie](https://github.com/LottieFiles/dotlottie-web) overlays sampled by frame for icons/diagrams. | Render a local 30 fps overlay twice and compare key frames. Keep documentary images accurately labeled; don't present animated stills as event footage. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
@@ -190,3 +190,13 @@ resource URLs or embedded payloads. Mesh-local bounds are not posed or
 world-space bounds. This is an intake check, not a full glTF validator,
 renderer, optimizer, or clearance to publish; inspect any embedded
 references and confirm asset rights separately.
+
+
+### Compare still images before building a scene
+
+`guflix scene image-frame PHOTO.jpg NEW.png --portrait --fit crop --x 0.75 --guides`
+uses the same crop/contain framing as the renderer. Omit `--portrait` for
+16:9. For crop, zero anchors to the left/top edge and one to the right/bottom.
+Omit `--guides` to create a clean derivative. Guides are baked into review
+PNGs and indicate a conservative house text margin, not a guarantee for
+any platform UI. The original image is never overwritten.
