@@ -10,6 +10,7 @@ from mathutils import Vector
 parser = argparse.ArgumentParser()
 parser.add_argument("output", type=Path)
 parser.add_argument("--frames", action="store_true", help="Render the full main camera PNG sequence")
+parser.add_argument("--physika", action="store_true", help="Use the reviewed Physika 0.3.0 extension already installed in Blender user_default")
 args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
 output = args.output.resolve()
 output.mkdir()
@@ -93,6 +94,19 @@ world.substeps_per_frame, world.solver_iterations = 12, 24
 world.point_cache.frame_start, world.point_cache.frame_end = 1, 42
 scene.frame_set(1)
 
+engine = "Blender rigid body (Bullet)"
+if args.physika:
+    import tomllib
+    assert bpy.app.version >= (4, 5, 0), "Physika needs Blender 4.5 or newer"
+    bpy.ops.preferences.addon_enable(module="bl_ext.user_default.physika")
+    from physika import _addon, bake
+    manifest = Path(_addon.__file__).with_name("blender_manifest.toml")
+    assert tomllib.loads(manifest.read_text(encoding="utf-8"))["version"] == "0.3.0", "Expected reviewed Physika 0.3.0"
+    bpy.ops.wm.save_as_mainfile(filepath=str(output / "authored-cup.blend"))
+    bake(scene)
+    assert world.point_cache.is_baked, "Physika did not apply a rigid cache"
+    engine = "Physika Blender extension 0.3.0"
+
 samples, transforms = {}, {}
 for frame in range(scene.frame_start, scene.frame_end+1):
     scene.frame_set(frame)
@@ -118,6 +132,12 @@ for frame, pose in transforms.items():
     for channel in ("location", "rotation_quaternion", "scale"):
         cup.keyframe_insert(data_path=channel, frame=frame)
 
+for frame in reversed(range(scene.frame_start, scene.frame_end+1)):
+    scene.frame_set(frame)
+    pose = cup.evaluated_get(bpy.context.evaluated_depsgraph_get()).matrix_world
+    assert all(abs(a-b)<.01 for row, target in zip(pose, transforms[frame])
+               for a,b in zip(row,target)), "Keyed motion diverged on reverse seek"
+
 # Compare the keyed result against the sequential simulation at every rendered frame.
 def render(view, frame, filename):
     scene.frame_set(frame)
@@ -134,6 +154,6 @@ if args.frames:
         render(main,frame,"frame-%04d.png" % frame)
 
 with (output/"contact.json").open("x",encoding="utf-8") as file:
-    json.dump({"blender":bpy.app.version_string,"engine":"Blender rigid body (Bullet)",
+    json.dump({"blender":bpy.app.version_string,"engine":engine,
                "fps":30,"release_frame":9,"contact_frame":contact,
                "guflix_contact_frame":contact-1,"samples":samples},file,indent=2)

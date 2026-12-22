@@ -1,6 +1,6 @@
 # Optional Blender production workflow
 
-Status: tested Blender-to-GUFLIX reference fixture using Blender’s built-in rigid-body physics, plus a separate tested Physika standalone GLB handoff. GUFLIX does not bundle, install or launch third-party add-ons. MCP and the Physika Blender add-on are not part of either test. The default offline CLI, render engine and npm dependencies are unchanged. Review and pin external components before using them. No hosted API is required for the local workflow described here.
+Status: tested rigid-body Blender-to-GUFLIX handoff with Blender’s built-in engine and with the optional Physika 0.3.0 extension. A separate standalone Physika-to-GLB test covers animated transforms. GUFLIX does not bundle or install third-party add-ons. Blender MCP is not tested in these handoffs. The default offline CLI and dependencies are unchanged.
 
 ## Pick the tool by role
 
@@ -71,6 +71,35 @@ editorial pilot, an automatic speech-alignment test, a native phone
 playback test, or an installed Blender MCP/Physika add-on check.
 The pause after contact is intentional for the test, not a pacing demo.
 
+## Reproduce the Physika Blender extension handoff
+
+Tested on Linux x64 with [Blender 4.5.18 LTS](https://download.blender.org/release/Blender4.5/blender-4.5.18.sha256)
+and the [Physika 0.3.0 Blender add-on](https://github.com/voyager-so/physika/releases/tag/v0.3.0).
+Verify the Linux extension ZIP's SHA-256
+`efd174b1e47b8144572d9670002a4186785bd6a577e06f834851b9ca6997c779`.
+This uses original primitives, no paid API and no private project. Install only
+the reviewed ZIP into a fresh, isolated Blender configuration; the example
+looks for repository `user_default`. Keep the sandbox offline and do not load
+an untrusted .blend, a separate add-on, or auto-run scripts.
+
+```sh
+export XDG_CONFIG_HOME=/absolute/path/to/empty/config
+blender --offline-mode --command extension install-file -r user_default -e /path/to/physika-0.3.0-linux-x64.zip
+blender --offline-mode --background --disable-autoexec --python-exit-code 3 \
+  --python examples/blender/cup.py -- new-physika-cup --physika --frames
+node scripts/blenderhandofftest.js new-physika-cup
+```
+
+The opt-in fixture saves an unbaked authored .blend in the new output folder,
+uses the installed extension to bake the rigid cup, and verifies hold,
+contact and settle. It converts the sampled transforms into render keys and
+checks all 42 poses in reverse order. The final CLI fixture encodes the image
+sequence, renders 9:16 and 16:9, and verifies Foley at the observed contact
+sample. The tested contact was Blender frame 23, GUFLIX frame 22, sample
+35,200 at 48 kHz. These checks do not benchmark speed or cover cloth, liquid,
+smoke/fire, MCP, or add-on installation on other platforms. The separate
+Blender MCP workflow remains an optional, untested integration.
+
 ## Reproduce the independent Physika GLB handoff
 
 Use a reviewed local Python environment with [Physika 0.3.0](https://pypi.org/project/physika/0.3.0/)
@@ -100,6 +129,6 @@ The verified path is standalone Python → GLB → GUFLIX inspection and Blender
 4.3.2 playback. The last command optionally checks Three.js 0.187.0
 GLTFLoader and AnimationMixer playback at the same 42 ticks, including reverse
 seeks and contact. This is a transform check, not a pixel render. The separate [Physika Blender extension manifest](https://github.com/voyager-so/physika/blob/v0.3.0/blender/physika/blender_manifest.toml)
-requires Blender 4.5 or newer; that add-on was not tested. GUFLIX's default
+requires Blender 4.5 or newer and is exercised separately above. GUFLIX's default
 scene renderer still accepts a rendered MP4, not a GLB. No cloth, liquids,
 smoke or MCP action was tested here.

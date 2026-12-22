@@ -9,7 +9,7 @@ assert(input,'Usage: node scripts/blenderhandofftest.js CUP_FIXTURE_DIRECTORY')
 const folder=resolve(input)
 const trace=JSON.parse(readFileSync(join(folder,'contact.json'),'utf8'))
 const hit=trace.guflix_contact_frame
-assert(trace.fps===30 && trace.engine==='Blender rigid body (Bullet)' && hit===trace.contact_frame-1)
+assert(trace.fps===30 && ['Blender rigid body (Bullet)','Physika Blender extension 0.3.0'].includes(trace.engine) && hit===trace.contact_frame-1)
 assert(Number.isInteger(hit) && hit>=14 && hit<=29 && Object.keys(trace.samples).length===42)
 for(const beat of ['hold','contact','settle']){
   const image=view=>readFileSync(join(folder,view+'-'+beat+'.png'))
