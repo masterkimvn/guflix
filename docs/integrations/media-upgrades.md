@@ -11,7 +11,7 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | A1 | Local waveform/video seek, cue looping and separate CLI retiming tested | Read-only browser player: select a matching MP4 and click the waveform to seek. A selected subtitle cue can loop. Adjust an exact cue with `guflix captions --retime`, then reload the revised SRT. | New SRT (or VTT in a second call), before/after timing, no overwrite, and standalone review without CDN. Editing directly in the player remains planned. |
 | A2 | WAV report and level-matched listening previews tested | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
 | A3 | Offline cue handoff, duration/license search and reviewed onset tested | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; align a manually reviewed source sample to a scene frame. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
-| A4 | Reviewed-word intake and audio.cpp file adapter tested; model execution and ASR planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
+| A4 | Offline English model handoff and file adapter tested; in-app invocation and ASR planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
 | A5 | Local reference/profile binding tested; voice synthesis remains external | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
 
 ### Keep a character voice consistent
@@ -181,6 +181,37 @@ JSON; it prevents a stale approved take but does not prove the JSON's
 origin. The output needs human review and does not replace subtitles.
 The CLI test uses a synthetic 16 kHz take and the tagged JSON schema,
 not a model inference run or an accuracy benchmark.
+
+#### Reproduce the CPU model smoke test (English)
+
+This test used the official [audio.cpp v0.9.8 Ubuntu x64 CPU portable
+archive](https://github.com/0xShug0/audio.cpp/releases/tag/v0.9.8)
+(SHA-256 `40e5535ba091ddb4f9e7daaa9ea46eea95d7c6b05b1f70634e34770d080a0bca`),
+and the upstream [Q8_0 model package](https://huggingface.co/audio-cpp/audio.cpp-gguf/tree/3992b70f14da9eea86d85097c0105619177096c2/Qwen3-ForcedAligner-0.6B-GGUF)
+(SHA-256 `d37d7be5f34ee71a495fe7f391267f1cab88e91b7b7b257df07061eecdea936e`).
+Verify both before use. The [upstream model card](https://huggingface.co/Qwen/Qwen3-ForcedAligner-0.6B)
+lists Apache-2.0 and 11 alignment languages. English is tested here;
+Vietnamese is not listed for this aligner. Its ASR sibling has different
+language coverage and does not turn this into a Vietnamese alignment test.
+
+From a disposable local workspace with an approved 16 kHz WAV named
+`shot.wav` that says “The lantern is ready.”, run the reviewed CLI
+separately, with networking disabled. Then import the JSON as above.
+
+```sh
+audiocpp_cli --task align --family qwen3_forced_aligner --backend cpu --threads 4 \
+  --model /path/to/qwen3-forced-aligner-0.6b-q8_0.gguf --audio shot.wav \
+  --text 'The lantern is ready.' --language English \
+  --request-option clamp_timestamps_to_audio=true --words-out raw.json
+```
+
+On an original Flite take, all four words imported in order and
+remapped to the GUFLIX timeline with a nine-frame dialogue offset.
+When 400 ms of leading silence was added to a fresh take, six of
+eight boundaries shifted by 400 ms and two by 480 ms. This checks
+response to a known shift, not word-level accuracy on natural speech.
+Nothing downloads automatically, and neither the CLI nor the model
+is bundled with GUFLIX.
 
 ## Phase 2: 3D character performance and asset readiness
 
