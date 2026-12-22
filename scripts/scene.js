@@ -12,6 +12,7 @@ import {overlayFrames} from './overlay.js'
 import { renderParallax } from './parallax.js'
 import { compactGLB } from './glbcompact.js'
 import { inspectGLB } from './glbinspect.js'
+import {hashPlate,openPictureReuse,restorePicture} from './picturereuse.js'
 import {exportTimeline} from './timelineexport.js'
 import { wordTiming } from './wordtiming.js'
 import { importAlignment } from './alignimport.js'
@@ -558,9 +559,11 @@ function imageFrame(file,dest,args){
 function render(project,args,still=false) {
   const options={portrait:{type:'boolean',multiple:true},scene:{type:'string',multiple:true}}
   if(still) options.frame={type:'string',multiple:true}
+  else options['reuse-picture']={type:'string',multiple:true}
   const {values}=parseArgs({args,options})
   const flag=values.portrait?.length
-  assert((flag??0)<=1 && (values.scene?.length??0)<=1 && (values.frame?.length??0)<=1,'Duplicate render option')
+  assert((flag??0)<=1 && (values.scene?.length??0)<=1 && (values.frame?.length??0)<=1 &&
+    (values['reuse-picture']?.length??0)<=1,'Duplicate render option')
   const selected=values.scene?.[0]
   const index=selected===undefined ? -1 : project.scenes.findIndex(s=>s.id===selected)
   assert(selected===undefined || index>=0,'Unknown scene ID')
@@ -589,10 +592,13 @@ function render(project,args,still=false) {
     cues:[{...project.cues[index],start:source.offset,end:source.end-source.start}]
   }
   const name=index<0?'film':'preview'
+  const prior=values['reuse-picture']?.[0]
+  const identity=hash(process.cwd())
+  const plates=openPictureReuse(prior,identity)
   const dir=mkdtempSync(index<0?'build-':'preview-'+selected+'-')
   const created=lstatSync(dir)
   try{
-    encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,name})
+    encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,name,prior,identity,plates})
   }catch(error){
     // Never sweep other builds or remove a replacement at the same path.
     try{
@@ -606,15 +612,23 @@ function render(project,args,still=false) {
   }
 }
 
-function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,name}){
+function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,name,prior,identity,plates}){
   const out=name=>dir+'/'+name
   const credits=[], buses=['dialogue','environment','foley','music']
   const {cues,subtitles}=timedCues(m,takes)
+  const rendered=[], reused=[]
+  const toolchain=hash(execFileSync('ffmpeg',['-version'],{timeout:10000,maxBuffer:65536}))
+  const renderer=hash(readFileSync(new URL(import.meta.url)))
+
   for(const [i,s] of m.scenes.entries()){
     const v=s.visual, n=s.end-s.start, duration=n/30
     const sha256=mediaRows[i].visual.sha256
     const clip=out('video'+i+'.mp4')
-    ff(...picture(v,output),'-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p',clip)
+    const args=[...picture(v,output),'-frames:v',String(n),'-c:v','libx264','-preset','veryfast','-pix_fmt','yuv420p']
+    const key=digest({toolchain,renderer,sha256,args})
+    if(restorePicture(plates.get(s.id),key,clip))reused.push(s.id)
+    else ff(...args,clip)
+    rendered.push({id:s.id,key,sha256:hashPlate(clip)})
     assert(Number(execFileSync('ffprobe',['-v','error','-show_entries','stream=nb_frames','-of','csv=p=0',clip]).toString().split(',')[0])===n,'Short visual '+s.id)
     const sounds=scheduledSounds(project,index<0?i:index,approved.media).map(a=>{
       if(!a.catalog) return a
@@ -650,7 +664,8 @@ function encode(dir,{project,index,selected,output,approved,m,takes,mediaRows,na
     '[0:a]asplit[vo][key];[3:a][key]sidechaincompress=threshold=0.015:ratio=6:attack=8:release=300[bed];[vo][1:a][2:a][bed]amix=inputs=4:normalize=0:duration=first,alimiter=limit=0.89:level=false:latency=true',
     '-c:a','pcm_s24le',out('mix.wav'))
   ff(...input(out('video.mp4')),...input(out('mix.wav')),'-c:v','copy','-c:a','aac','-b:a','128k','-movflags','+faststart',out(name+'.mp4'))
-  show({[name]:out(name+'.mp4'),scene:selected,output,frames:m.scenes.at(-1).end})
+  save(out('picture-reuse.json'),{version:1,project:identity,kind:name,plates:rendered})
+  show({[name]:out(name+'.mp4'),scene:selected,output,frames:m.scenes.at(-1).end,...(prior===undefined?{}:{pictureReuse:reused})})
 }
 function mediaCatalog(item){return hash(readFileSync(resolve(root,item.path)))}
 
@@ -684,7 +699,7 @@ try {
   const compare=op==='mix-compare' && extra.length===1
   const overlay=op==='overlay-frames' && (extra.length===1 || (extra.length===3 && extra[1]==='--start-frame'))
   assert(overlay||compare||captions||window||checkCarry||singleSource||op==='image-frame'||op==='parallax'||op==='import-alignment'||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--grade-rect L,T,R,B] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | export-timeline BUILD_DIR [NEW.otio] | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] [--reuse-picture BUILD_DIR] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--grade-rect L,T,R,B] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | export-timeline BUILD_DIR [NEW.otio] | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='overlay-frames'){
     assert(overlay,'Expected overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N]')
     show(overlayFrames(directory,option,extra[0],extra[2]))

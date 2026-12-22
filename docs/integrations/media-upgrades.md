@@ -279,7 +279,7 @@ samples. It is not a claim about animations imported from arbitrary GLBs.
 | C2 | Offline parallax plate and optional PNG overlay tested | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. The standalone parallax CLI produces a silent MP4 from two prepared PNG layers. Direct timeline fields are still planned. | Test reusable placement and margins on real approved assets before enabling it in the default renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Cut-level export checked with OTIO 0.18.1; editor import pending | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
-| C5 | Planned | Scene render reuse keyed by source media, timing, audio, fonts, version and render settings; vertical-safe review output. | Changing one scene rebuilds that scene; changing an active shared input invalidates all affected scenes. No stale reuse or cross-project cache collision. |
+| C5 | Explicit picture-only scene reuse, audio/captions freshly rebuilt | Reuse matching approved picture plates from a prior local build in the same project. Key covers input bytes, frame count, framing, encoding arguments, FFmpeg version and renderer source. | Validate the copied plate digest; a changed profile or altered plate falls back to rendering. No shared cache. |
 
 ## Pilot and release gate
 
@@ -433,3 +433,14 @@ editable titles or overlays applied after scene render. It checks build
 metadata and declared stream timing, not media identity. Tested with the
 official OTIO 0.18.1 parser; Kdenlive and other editors and relinking are not
 yet verified.
+
+### Reuse picture plates in a new render
+
+`guflix scene render PROJECT_DIR --reuse-picture build-XXXXXX` reads a prior
+successful build created by this version inside the same local project.
+It copies matching picture-only plates after checking their digests. It
+rebuilds narration, effects, music, mix, subtitles and the final container
+every time. General scene, motion or title caches are not enabled. Use
+`--scene ID` or `--portrait` as usual. The report lists reused scene IDs.
+A missing reuse manifest means the old build predates this feature; choose a
+newer build or omit the option. Do not share a reuse manifest as a build import.

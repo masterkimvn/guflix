@@ -25,6 +25,7 @@
 
 ### Editor workflow and safeguards
 
+- Explicitly reuse unchanged picture plates from a completed build in the same project; rebuild audio and subtitles each time.
 - Export edit-ready scene cuts and one final audio mix as OpenTimelineIO without rerendering; captions stay separate. Official OTIO parser tested; editor import not yet verified.
 
 - Preview draft sources, visuals and voice starts before recording. Review take duration, low-signal intervals, and cross-cut sound offsets. Inspect source anchors explicitly in a private terminal.

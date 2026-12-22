@@ -75,6 +75,20 @@ try {
     const [picture,finalMix]=JSON.parse(readFileSync(edit.output,'utf8')).tracks.children
     assert.deepEqual(picture.children.map(c=>c.source_range.duration.value),[150,300])
     assert.equal(finalMix.children.length,1)
+    const prior=read(join(dir,'video1.mp4'))
+    const reuse=JSON.parse(cli('scene','render','.','--scene','contact','--reuse-picture',dir,...portrait))
+    assert.deepEqual(reuse.pictureReuse,['contact'])
+    assert.deepEqual(read(join(dirname(reuse.preview),'video0.mp4')),prior)
+    assert.deepEqual(read(join(dir,'video1.mp4')),prior)
+    if(w>h){
+      const different=JSON.parse(cli('scene','render','.','--scene','contact','--portrait','--reuse-picture',dir))
+      assert.deepEqual(different.pictureReuse,[])
+      writeFileSync(join(cwd,dir,'video1.mp4'),Buffer.concat([prior,Buffer.from([0])]))
+      const damaged=JSON.parse(cli('scene','render','.','--scene','contact','--reuse-picture',dir))
+      assert.deepEqual(damaged.pictureReuse,[])
+      writeFileSync(join(cwd,dir,'video1.mp4'),prior)
+    }
+
 
     const foley = ff('-i', join(dir, 'foley.wav'), '-f', 'f32le', 'pipe:1')
     const impulses = []
