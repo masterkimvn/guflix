@@ -69,6 +69,13 @@ try {
     const film = JSON.parse(cli('scene', 'render', '.', ...portrait))
     assert.equal(film.frames, 450)
     const dir = dirname(film.film), srt = join(dir, 'film.srt')
+    const edit=JSON.parse(cli('scene','export-timeline',dir))
+    assert.equal(edit.frames,450)
+    assert.equal(edit.clips,2)
+    const [picture,finalMix]=JSON.parse(readFileSync(edit.output,'utf8')).tracks.children
+    assert.deepEqual(picture.children.map(c=>c.source_range.duration.value),[150,300])
+    assert.equal(finalMix.children.length,1)
+
     const foley = ff('-i', join(dir, 'foley.wav'), '-f', 'f32le', 'pipe:1')
     const impulses = []
     for (let i = 0; i < foley.length / 4; i++) if (Math.abs(foley.readFloatLE(i * 4)) > 1e-4) impulses.push(i)

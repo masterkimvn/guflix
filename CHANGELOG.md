@@ -25,6 +25,8 @@
 
 ### Editor workflow and safeguards
 
+- Export edit-ready scene cuts and one final audio mix as OpenTimelineIO without rerendering; captions stay separate. Official OTIO parser tested; editor import not yet verified.
+
 - Preview draft sources, visuals and voice starts before recording. Review take duration, low-signal intervals, and cross-cut sound offsets. Inspect source anchors explicitly in a private terminal.
 - Shortlist Commons JPEG/PNG candidates with reported dimensions; review the image and reuse rights separately.
 - Reproduce Two Lights using the installed CLI from a separate working directory. Failed renders attempt to remove only their own incomplete output directory.

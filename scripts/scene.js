@@ -12,6 +12,7 @@ import {overlayFrames} from './overlay.js'
 import { renderParallax } from './parallax.js'
 import { compactGLB } from './glbcompact.js'
 import { inspectGLB } from './glbinspect.js'
+import {exportTimeline} from './timelineexport.js'
 import { wordTiming } from './wordtiming.js'
 import { importAlignment } from './alignimport.js'
 
@@ -683,13 +684,14 @@ try {
   const compare=op==='mix-compare' && extra.length===1
   const overlay=op==='overlay-frames' && (extra.length===1 || (extra.length===3 && extra[1]==='--start-frame'))
   assert(overlay||compare||captions||window||checkCarry||singleSource||op==='image-frame'||op==='parallax'||op==='import-alignment'||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--grade-rect L,T,R,B] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--grade-rect L,T,R,B] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | export-timeline BUILD_DIR [NEW.otio] | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='overlay-frames'){
     assert(overlay,'Expected overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N]')
     show(overlayFrames(directory,option,extra[0],extra[2]))
   }
   else if(op==='parallax') show(renderParallax(directory,option,extra[0],extra.slice(1)))
   else if(op==='image-frame') show(imageFrame(directory,option,extra))
+  else if(op==='export-timeline') show(exportTimeline(directory,option))
   else if(op==='asset-compact') show(compactGLB(directory,option))
   else if(op==='asset-inspect'){
     assert(directory && option===undefined,'Expected asset-inspect MODEL.glb')

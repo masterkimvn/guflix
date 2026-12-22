@@ -278,7 +278,7 @@ samples. It is not a claim about animations imported from arbitrary GLBs.
 | C1 | Offline framing, guides, color and rectangular grade mask tested | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
 | C2 | Offline parallax plate and optional PNG overlay tested | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. The standalone parallax CLI produces a silent MP4 from two prepared PNG layers. Direct timeline fields are still planned. | Test reusable placement and margins on real approved assets before enabling it in the default renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
-| C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
+| C4 | Cut-level export checked with OTIO 0.18.1; editor import pending | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
 | C5 | Planned | Scene render reuse keyed by source media, timing, audio, fonts, version and render settings; vertical-safe review output. | Changing one scene rebuilds that scene; changing an active shared input invalidates all affected scenes. No stale reuse or cross-project cache collision. |
 
 ## Pilot and release gate
@@ -415,3 +415,21 @@ reverse the direction. The command exports 30–150 frames at 30 fps,
 does not extract or generate depth from a photo, and never overwrites
 the originals or an existing output. Review the silent MP4 and import
 it as a scene animation if approved.
+
+### Hand off an editable cut-level timeline
+
+After a successful scene render, run `guflix scene export-timeline BUILD_DIR
+[NEW.otio]`. The default is `edit.otio` inside the build folder. Keep that
+file beside `video0.mp4` and the other numbered picture plates,
+`mix.wav`, and `film.srt` (or `preview.srt` for a single scene).
+There is no rerender, media copy, or source modification. The importer may
+need a relink to the build folder. Leave the SRT separate and import it as
+subtitles in the target editor.
+
+The exporter writes hard cuts and one audible mix. Every baked plate starts
+at its own frame zero, even when the source had a trim or the shot came
+from the middle of a film. It does not export animation layers, pre-mix stems,
+editable titles or overlays applied after scene render. It checks build
+metadata and declared stream timing, not media identity. Tested with the
+official OTIO 0.18.1 parser; Kdenlive and other editors and relinking are not
+yet verified.
