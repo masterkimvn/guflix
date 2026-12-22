@@ -50,6 +50,7 @@
     "LICENSE",
     "catalog.json",
     "packs.json",
+    "asset-actions.json",
     "sfx-pack.json",
     "sound-effects.json",
     "video-profiles.json",

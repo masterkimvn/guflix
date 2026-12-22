@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "cards": [
+    {
+      "id": "animals/fox",
+      "packVersion": "1.0.0",
+      "sha256": "46c849f445d9ae25b11568b72c09a75ed3e17c79b36c5e8bc58ffadb41812ecf",
+      "verification": "three-skinned-playback",
+      "actions": [
+        { "name": "Walk", "durationMs": 1067 },
+        { "name": "Idle", "durationMs": 3333 }
+      ]
+    }
+  ]
+}

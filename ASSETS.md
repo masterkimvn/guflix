@@ -14,6 +14,22 @@ npm run assets -- browse
 
 Open `dist/assets.html` locally. The snapshot has 24 results per page, shows verified installation status and paths, and requires no network or thumbnail renderer. Refresh with the same command after installation. The CLI shows 20 results per page. Use exact facet values including case. Other filters include `--tags` and `--author`.
 
+## Find a model by a reviewed action
+
+`guflix discover search fox walk --kind model --action Walk --json` searches
+the offline catalog and returns the verified action card for the optional
+`animals/fox` GLB. `--action` is an exact, case-insensitive action filter.
+The catalog reports the manifest's animated flag and declared clip count
+separately: 12 declared clips does not mean 12 tested actions.
+
+Only Walk and Idle have been tested on this exact CC0 Fox member. The card
+binds to the pack version and GLB digest, not a local installation check.
+After verifying the animals ZIP with the manifest, optionally run
+`node scripts/foxplaytest.js FOX.glb LOCAL_THREE_ROOT` with reviewed Three.js
+0.187.0. It samples deformed vertices at 61 times per action, checks reverse
+seeks, and rejects a frozen same-name clip. It does not test on-screen framing,
+retargeting or clipping in a rendered video.
+
 ## Download the version 1.0.0 packs
 
 The [GUFLIX downloads mirror](https://guflix-asset-packs.pages.dev/) serves all 21 optional ZIPs without an account. Keep the original filenames. Use the [mirrored SHA-256 list](https://guflix-asset-packs.pages.dev/v1.0.0/SHA256SUMS.txt) for convenience and the version-controlled [pack manifest](packs.json) as the source of truth.
