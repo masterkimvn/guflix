@@ -195,7 +195,7 @@ motion retargeting, foot locking or inverse kinematics.
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
 | C1 | Offline framing and guide export tested; color/masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
-| C2 | Optional (PNG export and MP4 overlay) | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. 2.5D artwork parallax and timeline configuration are still planned. | Test reusable placement and margins on real approved assets before enabling it in the default renderer. Keep documentary images accurately labeled. |
+| C2 | Offline parallax plate and optional PNG overlay tested | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. The standalone parallax CLI produces a silent MP4 from two prepared PNG layers. Direct timeline fields are still planned. | Test reusable placement and margins on real approved assets before enabling it in the default renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
 | C5 | Planned | Scene render reuse keyed by source media, timing, audio, fonts, version and render settings; vertical-safe review output. | Changing one scene rebuilds that scene; changing an active shared input invalidates all affected scenes. No stale reuse or cross-project cache collision. |
@@ -282,3 +282,21 @@ and existing output files untouched. It rejects rotation metadata, unsupported
 streams and timestamp discontinuities. Portrait and landscape regression
 fixtures check the exact on/off frames, copied AAC and unchanged subtitle timing.
 This works on rendered MP4s; there is no overlay field in the scene schema yet.
+
+
+### Make a short 2.5D motion plate offline
+
+```sh
+guflix scene parallax background.png foreground.png motion.mp4 --portrait --frames 60
+```
+
+Prepare an opaque 8-bit RGB backdrop with 16 pixels of overscan on each
+side, plus an 8-bit RGBA foreground on the exact frame canvas with at
+least 24 pixels of clearance on either side of content you want to keep
+visible. For portrait use 572×960 and 540×960; for landscape (omit
+`--portrait`) use 992×540 and 960×540. It pans the two layers together
+at different speeds, with eased starts and ends. Use `--reverse` to
+reverse the direction. The command exports 30–150 frames at 30 fps,
+does not extract or generate depth from a photo, and never overwrites
+the originals or an existing output. Review the silent MP4 and import
+it as a scene animation if approved.
