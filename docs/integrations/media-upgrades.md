@@ -226,7 +226,7 @@ samples. It is not a claim about animations imported from arbitrary GLBs.
 
 ## Pilot and release gate
 
-Use a 15-second portrait clip and a landscape render of the same take. Keep source audio, align the approved dialogue, and show a simple contact shot with one overlay, a reviewed Foley cue and caption safe areas. Compare baseline and candidate at normal speed and frame by frame. Use a generic public character for a repo fixture; a brand-specific take stays private. Record pass/fail and outstanding checks for each item. A guide, fixture or prototype is not implementation completion.
+Use a 15-second portrait clip and a landscape render of the same take. Keep source audio, align the approved dialogue, and show a simple contact shot with one overlay, a reviewed Foley cue and caption safe areas. Compare baseline and candidate at normal speed and frame by frame. Use a generic public character for a repo fixture; a brand-specific take stays private. Record pass/fail and outstanding checks for each item. The [synthetic 15-second handoff](blender.md#run-a-15-second-end-to-end-acceptance-fixture) verifies the combined CLI workflow in both ratios. A guide, fixture or prototype is not implementation completion, and technical smoke does not replace editorial/rights review.
 
 ### Inspect a GLB before import
 

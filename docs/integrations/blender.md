@@ -54,6 +54,23 @@ and listening in actual production. No external model, texture or audio is
 required.
 
 
+## Run a 15-second end-to-end acceptance fixture
+
+After generating the cup frames above, run
+`node scripts/pilottest.js new-cup-fixture` with FFmpeg built with Flite.
+The test builds an original parallax intro with a separately approved
+source tone and a Blender contact shot. It compiles and binds two
+synthetic lines, checks a fixture word offset on the film clock, then
+renders both aspect ratios with captions and an overlay timed to
+contact. It checks 450 frames, source audio stays in the intro, the
+Foley impulse lands on the exact sample, and finishing preserves the
+encoded AAC and authored SRT cue times. It deletes its temporary outputs.
+
+The fixture exercises the CLI handoff between tools. It is not an
+editorial pilot, an automatic speech-alignment test, a native phone
+playback test, or an installed Blender MCP/Physika add-on check.
+The pause after contact is intentional for the test, not a pacing demo.
+
 ## Reproduce the independent Physika GLB handoff
 
 Use a reviewed local Python environment with [Physika 0.3.0](https://pypi.org/project/physika/0.3.0/)
