@@ -11,7 +11,7 @@ Status: accepted backlog. Items marked Planned/Lab are not shipping capabilities
 | A1 | Local waveform/video seek, cue looping and separate CLI retiming tested | Read-only browser player: select a matching MP4 and click the waveform to seek. A selected subtitle cue can loop. Adjust an exact cue with `guflix captions --retime`, then reload the revised SRT. | New SRT (or VTT in a second call), before/after timing, no overwrite, and standalone review without CDN. Editing directly in the player remains planned. |
 | A2 | WAV report and level-matched listening previews tested | Separate dialogue, music, Foley and environment analysis using [FFmpeg](https://ffmpeg.org/ffmpeg-filters.html); report loudness and peaks and provide a level-matched A/B. | Test silent and clipped fixtures; never rewrite input or auto-apply a mix from the report. |
 | A3 | Offline cue handoff, duration/license search and reviewed onset tested | Search/play the optional SFX pack in the scene workflow. Pick by material, action, length and license; align a manually reviewed source sample to a scene frame. | One bundled and one installed optional-pack sound play at the selected scene frame and retain provenance. Missing pack produces actionable guidance without implicit download. |
-| A4 | Word timing intake tested; engine adapters planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
+| A4 | Reviewed-word intake and audio.cpp file adapter tested; model execution and ASR planned | Separate reviewed-script alignment ([audio.cpp](https://github.com/0xShug0/audio.cpp)) from draft transcription without a script ([whisper.cpp](https://github.com/ggml-org/whisper.cpp)). Import a reviewed result first; keep engine invocation opt-in. | Unknown words stay marked for review; test monotonic timestamps and language support on a known clip. Review model-weight licenses, not only code licenses. Original WAV and script are immutable. |
 | A5 | Local reference/profile binding tested; voice synthesis remains external | Voice profiles with project-local sample, voice identifier, speed and pronunciation notes. | A missing voice or changed settings are visible before render; never fall back to a different voice silently. Public fixtures use original or cleared samples only. |
 
 ### Keep a character voice consistent
@@ -155,6 +155,32 @@ their output to the reviewed script before supplying it here.
 The report maps times to the film clock, flags missing rows and rejects stale
 takes, text changes, overlaps and times outside the take. It does not run
 ASR, verify what was spoken, approve alignment or alter subtitles or project files.
+
+### Import an offline audio.cpp alignment for review
+
+Run the optional Qwen3 forced aligner from
+[audio.cpp v0.9.8](https://github.com/0xShug0/audio.cpp/blob/423d43fc58b0ba993bbf23348b1bf2176c6f9c26/docs/models/qwen3_forced_aligner.md)
+separately with the exact bound WAV and approved script. Record the WAV's
+SHA-256 before running; keep the original sample rate, and save
+`--words-out` as a new project-local JSON file. Inspect upstream
+diagnostics before importing, and review model and tokenizer licenses
+separately. GUFLIX does not run or download this engine or its weights.
+
+```sh
+guflix scene import-alignment PROJECT shot raw.json review-words.json --take-sha256 SHA256
+guflix scene word-timing PROJECT review-words.json
+```
+
+The adapter reads the sample rate of the approved WAV, converts the
+upstream sample offsets to 48 kHz and checks the exact film offset.
+It allows case, Unicode normalization and exterior punctuation
+differences only. For changed word counts, script segmentation or
+mismatches, review and author the sidecar manually; it does not guess
+word pairings. The hash is supplied by the operator, not by the upstream
+JSON; it prevents a stale approved take but does not prove the JSON's
+origin. The output needs human review and does not replace subtitles.
+The CLI test uses a synthetic 16 kHz take and the tagged JSON schema,
+not a model inference run or an accuracy benchmark.
 
 ## Phase 2: 3D character performance and asset readiness
 

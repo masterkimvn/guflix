@@ -24,7 +24,7 @@ try {
     '-itsoffset','0.35','-f','lavfi','-i',
     'aevalsrc=0.1*eq(n\\,2400)+0.25*eq(n\\,16800)+0.5*eq(n\\,55200):s=48000:d=1.5',
     '-map','0:v','-map','1:a','-map','2:a','-c:v','libx264','-c:a','alac','scene.mp4')
-  ff('-f','lavfi','-i','sine=d=0.1:r=48000','shot.wav')
+  ff('-f','lavfi','-i','sine=d=0.1:r=16000','shot.wav')
   save('sources.json',[{id:'fixture',url,file:'note.txt'}])
   writeFileSync(join(cwd,'note.txt'),'Synthetic scene')
   save('voices.json',{tone:{engine:'fixture',model:'tone',preset:'default',provenance:'synthetic',approved:true}})
@@ -63,6 +63,25 @@ try {
     save('words.json',data)
     fails(error,'word-timing','.','words.json')
   }
+  const takeHash=sidecar.audioSha256
+  const rawAlignment=[
+    {start_sample:80,end_sample:480,word:'CHÀO',confidence:0},
+    {start_sample:480,end_sample:1440,word:'ba\u0323n',confidence:0},
+  ]
+  save('raw.json',rawAlignment)
+  const importArgs=['import-alignment','.','shot','raw.json','converted.json','--take-sha256',takeHash]
+  const imported=JSON.parse(cli(...importArgs))
+  assert.equal(imported.status,'needs-human-review')
+  assert.equal(imported.sourceRate,16000)
+  assert.equal(imported.words[1].timelineStartSample,6240)
+  assert.equal(JSON.parse(cli('word-timing','.','converted.json')).words[1].text,'bạn!')
+  fails(/EEXIST/,...importArgs)
+  fails(/hash must match/,...importArgs.slice(0,-1),'0'.repeat(64))
+  save('raw.json',[rawAlignment[0],{...rawAlignment[1],word:'ban'}])
+  fails(/word differs/,...importArgs)
+  save('raw.json',[rawAlignment[0],{...rawAlignment[1],start_sample:470}])
+  fails(/overlapping/,...importArgs)
+  assert.equal(JSON.parse(readFileSync(join(cwd,'converted.json'))).words[1].startSample,1440)
   console.log('Word timing: Unicode, missing data, film offset, revised take and invalid ranges verified')
   const muted=stem(baked())
   assert.equal(muted.length,48000*4)
