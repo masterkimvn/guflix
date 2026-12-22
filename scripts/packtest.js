@@ -30,6 +30,8 @@ try{
   assert(JSON.parse(cli('discover','search','lantern','--json')).some(x=>x.kind==='model'))
   cli('init','film')
   assert.equal(run(process.execPath,'film/scripts/cli.js','--version'),version)
+  assert(JSON.parse(run(process.execPath,'film/scripts/cli.js','discover','search','fox walk',
+    '--kind','model','--action','Walk','--json')).some(x=>x.kind==='model'))
   console.log('Installed CLI, scene help, searches and init passed',version)
   if(media || handoff) packHandoff(cli,cwd)
   if(media){

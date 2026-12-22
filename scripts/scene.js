@@ -1,6 +1,6 @@
 import {parseArgs} from 'node:util'
 import assert from 'node:assert/strict'
-import { readFileSync, writeFileSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { resolve } from 'node:path'
@@ -16,6 +16,7 @@ import {hashPlate,openPictureReuse,restorePicture} from './picturereuse.js'
 import {exportTimeline} from './timelineexport.js'
 import { wordTiming } from './wordtiming.js'
 import { importAlignment } from './alignimport.js'
+import { alignLocal,alignmentSampleRate } from './alignlocal.js'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 const [op='help', directory, option, ...extra] = process.argv.slice(2)
@@ -698,8 +699,8 @@ try {
   const captions=op==='mix-report' && option==='--player' && extra.length===2 && extra[0]==='--captions'
   const compare=op==='mix-compare' && extra.length===1
   const overlay=op==='overlay-frames' && (extra.length===1 || (extra.length===3 && extra[1]==='--start-frame'))
-  assert(overlay||compare||captions||window||checkCarry||singleSource||op==='image-frame'||op==='parallax'||op==='import-alignment'||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] [--reuse-picture BUILD_DIR] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--grade-rect L,T,R,B] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | export-timeline BUILD_DIR [NEW.otio] | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  assert(overlay||compare||captions||window||checkCarry||singleSource||op==='image-frame'||op==='parallax'||op==='import-alignment'||op==='align-local'||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] [--reuse-picture BUILD_DIR] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--grade-rect L,T,R,B] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | export-timeline BUILD_DIR [NEW.otio] | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | align-local DIR SCENE NEW.json ENGINE ENGINE_SHA MODEL MODEL_SHA --trusted-local | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='overlay-frames'){
     assert(overlay,'Expected overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N]')
     show(overlayFrames(directory,option,extra[0],extra[2]))
@@ -773,12 +774,18 @@ try {
           const {allTakes}=checkApproval(m)
           const take=allTakes[m.scenes.findIndex(s=>s.id===option)]
           assert(take,'Unknown alignment scene')
-          const rate=Number(execFileSync('ffprobe',['-v','error','-protocol_whitelist','file','-f','wav',
-            '-select_streams','a:0','-show_entries','stream=sample_rate','-of','csv=p=0',take.file],
-            {timeout:15000,maxBuffer:65536}).toString().trim())
+          const rate=alignmentSampleRate(take.file)
           const {sidecar,report}=importAlignment(json(extra[0]),m,allTakes,option,rate,extra[3])
           save(extra[1],sidecar)
           show({...report,sidecar:extra[1]})
+        }else if(op==='align-local'){
+          const [out,engine,engineSha,model,modelSha,optIn]=extra
+          assert(option && extra.length===6 && /^[a-z0-9][a-z0-9_.-]{0,90}\.json$/i.test(out) && optIn==='--trusted-local',
+            'Expected align-local DIR SCENE NEW.json ENGINE ENGINE_SHA MODEL MODEL_SHA --trusted-local')
+          assert(!existsSync(out),'Alignment output already exists')
+          const {sidecar,report}=alignLocal(m,checkApproval(m).allTakes,option,{engine,engineSha,model,modelSha})
+          save(out,sidecar)
+          show({...report,sidecar:out})
         }else if(op==='word-timing'){
           assert(option && /\.json$/i.test(option),'Expected word-timing DIR WORDS.json')
           show(wordTiming(json(option),m,checkApproval(m).allTakes))

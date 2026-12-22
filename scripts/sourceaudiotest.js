@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
 import {execFileSync,spawnSync} from 'node:child_process'
+import {createHash} from 'node:crypto'
 import {mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {dirname,join,resolve} from 'node:path'
@@ -82,6 +83,28 @@ try {
   save('raw.json',[rawAlignment[0],{...rawAlignment[1],start_sample:470}])
   fails(/overlapping/,...importArgs)
   assert.equal(JSON.parse(readFileSync(join(cwd,'converted.json'))).words[1].startSample,1440)
+  // Stub the selected local runner to test the CLI contract, not model accuracy.
+  const engine=join(cwd,'aligner'), model=join(cwd,'model.gguf')
+  const engineText=`#!/bin/sh
+while [ "$#" -gt 0 ]; do
+  if [ "$1" = --words-out ]; then
+    printf '%s' '${JSON.stringify(rawAlignment)}' > "$2"
+    exit $?
+  fi
+  shift
+done
+exit 1
+`
+  writeFileSync(engine,engineText,{mode:0o700})
+  writeFileSync(model,'fixture')
+  const checksum=file=>createHash('sha256').update(readFileSync(file)).digest('hex')
+  const alignArgs=['align-local','.','shot','local.json',engine,checksum(engine),model,checksum(model),'--trusted-local']
+  fails(/--trusted-local/,...alignArgs.slice(0,-1))
+  const badModel=[...alignArgs]; badModel[7]='0'.repeat(64)
+  fails(/model SHA-256 mismatch/,...badModel)
+  assert.equal(JSON.parse(cli(...alignArgs)).status,'needs-human-review')
+  assert.deepEqual(readFileSync(join(cwd,'local.json')),readFileSync(join(cwd,'converted.json')))
+  fails(/output already exists/,...alignArgs)
   console.log('Word timing: Unicode, missing data, film offset, revised take and invalid ranges verified')
   const muted=stem(baked())
   assert.equal(muted.length,48000*4)

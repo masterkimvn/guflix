@@ -24,7 +24,7 @@ try{
   const stage=mkdtempSync(resolve('.guflix-init-'));
   try{
    const dirs=new Set(['src','scripts','docs','examples','licenses']);
-   const explicit=new Set(['LICENSE','package.json','npm-shrinkwrap.json','catalog.json','packs.json','sfx-pack.json','sound-effects.json','video-profiles.json']);
+   const explicit=new Set(['LICENSE','package.json','npm-shrinkwrap.json','catalog.json','packs.json','asset-actions.json','sfx-pack.json','sound-effects.json','video-profiles.json']);
    for(const e of readdirSync(root,{withFileTypes:true})){
     if(e.isDirectory()&&dirs.has(e.name)||e.isFile()&&(explicit.has(e.name)||e.name.endsWith('.md'))){
       cpSync(resolve(root,e.name),resolve(stage,e.name),{recursive:true,errorOnExist:true,force:false});

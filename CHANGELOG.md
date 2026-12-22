@@ -9,7 +9,7 @@
 - Review rendered waveforms offline, zoom to an exact time window, and seek or loop a validated subtitle cue in a local video preview. The preview checks duration, not video identity.
 - Report loudness and peak levels by stem. Make attenuation-only, level-matched A/B previews of equal-duration PCM mixes without touching the originals.
 - Opt into picture-synced source audio. Approve and bind local character voice references and word-timing sidecars to a specific recorded take; the workflow does not synthesize or transcribe voices.
-- Import compatible, locally generated audio.cpp word timings into a new review sidecar; model execution and review remain separate.
+- Import locally generated audio.cpp timings or explicitly run a reviewed local English CPU aligner against an approved take. Word timings require human review; no engine or weights are included.
 - Search the installed SFX pack offline by category, duration and license; create credited cues and verify Foley timing across a cut.
 
 ### Motion, assets and finishing
