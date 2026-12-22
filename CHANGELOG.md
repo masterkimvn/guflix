@@ -18,7 +18,7 @@
 - Blend two compatible Three.js motions on a single rig with a seekable, eased crossfade. A separate opt-in helper transfers rotation-only clips between explicitly mapped, axis-compatible rigs; it does not infer mappings.
 - Inspect local GLB containers and find declared animation, skin and image counts before import. Optionally repack supported texture-free GLBs without modifying geometry or animation bytes; the command does not clear asset rights.
 - Find models by verified action with an offline search filter; the CC0 Fox card covers Walk and Idle. Counts from the pack manifest are labeled separately.
-- Prepare still images with the renderer's crop/contain framing and optional safe-area guides. Preserve display aspect for anamorphic clips and avoid selecting embedded cover art as video.
+- Prepare still images with the renderer's crop/contain framing and optional safe-area guides. Adjust brightness, contrast and saturation on a separate PNG without changing the padding or guides. Preserve display aspect for anamorphic clips and avoid selecting embedded cover art as video.
 - Render short offline 2.5D parallax plates from separate background and transparent foreground PNGs in portrait or landscape.
 - Composite reviewed transparent image sequences onto rendered MP4s at exact 30 fps frame offsets while preserving supported audio and subtitle streams. An optional Chromium lab exports reviewed shape-only dotLottie input; no runtime is bundled.
 - Reproduce two [Blender handoff examples](docs/integrations/blender.md): a built-in rigid-body shot passed through the GUFLIX scene pipeline, and a standalone Physika GLB bake replayed in Blender. These are optional workflows, not a bundled Blender MCP or Physika add-on.

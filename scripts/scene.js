@@ -451,7 +451,7 @@ function anamorphicClip(v){
   return num>0 && den>0 && num!==den
 }
 
-function frameFit(v,output){
+function frameFit(v,output,afterScale=''){
   const size=output.width+':'+output.height
   const contain=v.fit==='contain'
   // Keep legacy landscape rounding unless non-square MP4 pixels need display sizing.
@@ -460,7 +460,7 @@ function frameFit(v,output){
   const scale=output.profile==='portrait' || anamorphicClip(v)
     ? `scale='2*ceil(${limit}(${w},${h}*dar)/2)':'2*ceil(${limit}(${h},${w}/dar)/2)'`
     : 'scale='+size+':force_original_aspect_ratio='+(contain?'decrease':'increase')+':force_divisible_by=2'
-  const fit=scale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
+  const fit=scale+afterScale+(contain?',pad='+size+':(ow-iw)/2:(oh-ih)/2:color=0x101926':
     ',crop='+size+':(iw-ow)*'+v.x+':(ih-oh)*'+v.y)
   return fit
 }
@@ -480,7 +480,9 @@ function imageFrame(file,dest,args){
   assert(/\.(jpe?g|png)$/i.test(file??'')&&/\.png$/i.test(dest??''),'Expected image-frame INPUT.jpg|png NEW.png')
   const {values}=parseArgs({args,options:{portrait:{type:'boolean',multiple:true},
     guides:{type:'boolean',multiple:true},fit:{type:'string',multiple:true},
-    x:{type:'string',multiple:true},y:{type:'string',multiple:true}}})
+    x:{type:'string',multiple:true},y:{type:'string',multiple:true},
+    brightness:{type:'string',multiple:true},contrast:{type:'string',multiple:true},
+    saturation:{type:'string',multiple:true}}})
   assert(Object.values(values).every(v=>v.length===1),'Duplicate image-frame option')
   const fit=values.fit?.[0]??'contain'
   assert(['contain','crop'].includes(fit),'Fit must be contain or crop')
@@ -489,6 +491,31 @@ function imageFrame(file,dest,args){
     const raw=values[key]?.[0]??'0.5'
     assert(/^(?:0(?:\.\d{1,6})?|1(?:\.0{1,6})?)$/.test(raw),'Image anchor must be from 0 to 1')
     return Number(raw)
+  }
+  const level=(key,fallback,min,max)=>{
+    const raw=values[key]?.[0]??String(fallback)
+    assert(/^-?\d{1,2}(?:\.\d{1,4})?$/.test(raw)&&Number(raw)>=min&&Number(raw)<=max,
+      'Image '+key+' must be from '+min+' to '+max)
+    return Number(raw)
+  }
+  const brightness=level('brightness',0,-.25,.25)
+  const contrast=level('contrast',1,.5,1.5)
+  const saturation=level('saturation',1,0,2)
+  const grade=(brightness!==0||contrast!==1||saturation!==1)?{brightness,contrast,saturation}:null
+  let colors=''
+  if(grade){
+    // Apply to the image, not the letterbox or review guides. Keep alpha untouched.
+    colors=',format=rgba'
+    if(brightness!==0||contrast!==1) {
+      const rgb='(val-127.5)*'+contrast+'+127.5+255*('+brightness+')'
+      colors+=',lutrgb=r='+rgb+':g='+rgb+':b='+rgb+':a=val'
+    }
+    if(saturation!==1){
+      const axes=['r','g','b'], weights=[.2126,.7152,.0722]
+      const matrix=axes.flatMap((row,i)=>axes.map((col,j)=>row+col+'='+
+        ((i===j?saturation:0)+(1-saturation)*weights[j]).toFixed(6)))
+      colors+=',colorchannelmixer='+matrix.join(':')+':aa=1'
+    }
   }
   const source=resolve(file), target=resolve(dest)
   const stat=lstatSync(source)
@@ -499,11 +526,11 @@ function imageFrame(file,dest,args){
   const box=values.guides?',drawbox=x='+safe.left+':y='+safe.top+':w='+(safe.right-safe.left)+':h='+(safe.bottom-safe.top)+':c=yellow:t=3':''
   const png=ff('-max_pixels','64000000','-f','image2','-pattern_type','none','-c:v',
     /\.png$/i.test(source)?'png':'mjpeg',...input(source),'-vf',
-    frameFit({kind:'illustration',fit,x:xy('x'),y:xy('y')},output)+',setsar=1'+box,
+    frameFit({kind:'illustration',fit,x:xy('x'),y:xy('y')},output,colors)+',setsar=1'+box,
     '-frames:v','1','-c:v','png','-f','image2pipe','pipe:1')
   assert(png.length>8 && png.subarray(1,4).toString('ascii')==='PNG','No image frame produced')
   writeFileSync(target,png,{flag:'wx'})
-  return {width,height,fit,guide:values.guides?safe:null,reviewOnly:Boolean(values.guides)}
+  return {width,height,fit,guide:values.guides?safe:null,reviewOnly:Boolean(values.guides),...(grade?{grade}:{})}
 }
 
 function render(project,args,still=false) {
@@ -635,7 +662,7 @@ try {
   const compare=op==='mix-compare' && extra.length===1
   const overlay=op==='overlay-frames' && (extra.length===1 || (extra.length===3 && extra[1]==='--start-frame'))
   assert(overlay||compare||captions||window||checkCarry||singleSource||op==='image-frame'||op==='parallax'||op==='import-alignment'||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='overlay-frames'){
     assert(overlay,'Expected overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N]')
     show(overlayFrames(directory,option,extra[0],extra[2]))

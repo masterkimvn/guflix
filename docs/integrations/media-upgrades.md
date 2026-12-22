@@ -275,7 +275,7 @@ samples. It is not a claim about animations imported from arbitrary GLBs.
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| C1 | Offline framing and guide export tested; color/masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
+| C1 | Offline framing, guide export and color adjustments tested; masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
 | C2 | Offline parallax plate and optional PNG overlay tested | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. The standalone parallax CLI produces a silent MP4 from two prepared PNG layers. Direct timeline fields are still planned. | Test reusable placement and margins on real approved assets before enabling it in the default renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
@@ -324,6 +324,14 @@ uses the same crop/contain framing as the renderer. Omit `--portrait` for
 Omit `--guides` to create a clean derivative. Guides are baked into review
 PNGs and indicate a conservative house text margin, not a guarantee for
 any platform UI. The original image is never overwritten.
+
+For conventional image adjustments, add `--brightness=0.08 --contrast=1.1
+--saturation=0.85`. Defaults are 0, 1 and 1. Allowed ranges are −0.25 to
+0.25, 0.5 to 1.5 and 0 to 2, respectively. Use an equals sign for negative
+values (for example, `--brightness=-0.1`). These local RGB adjustments apply
+to the image, not the padding or guides, and preserve the sampled PNG alpha.
+They are not generative edits, a color-managed mastering workflow or a
+change to the default renderer.
 
 
 ## Run the local dotLottie overlay lab
