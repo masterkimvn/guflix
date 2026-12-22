@@ -219,7 +219,7 @@ is bundled with GUFLIX.
 | --- | --- | --- | --- |
 | B1 | Procedural acting, same-rig crossfade and restricted rotation retarget tested | Reuse [acting beats](../../src/acting.js) for gaze and prop handoff or [clipBlend](../../src/clipblend.js) for two compatible Three.js clips on one skeleton. | Verify a quaternion midpoint, continuous wrist path and identical forward/reverse samples. Transfer rotation-only keys through a one-to-one map; inspect real rigs for foot-slide, penetration and camera framing separately. |
 | B2 | Reusable orbit sampler; optional Three.js demo tested | Continuous follow path in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Import `orbitPath` from `src/camerapath.js` with ordered time/value keys for angle (radians), positive distance and height; call it with absolute time and the current world-space subject position. Not a default renderer feature. | The prop and both hand meshes stay within the tested margin at every 24 fps frame of the follow arc in 9:16 and 16:9; the first still must replay after a seek. |
-| B3 | Read-only GLB preflight tested; optimization planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
+| B3 | GLB preflight and Three.js rigid fixture playback tested; optimization planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
 | B4 | Planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |
 | B5 | Lab | [AssetFurnace 0.7.0](https://github.com/Bingeljell/image-to-3dlab/releases/tag/v0.7.0) for one reference-based GLB; [img2threejs](https://github.com/img2threejs/img2threejs/releases/tag/v2.5.0) for an editable procedural prop. | Use original generic reference art. Inspect generated asset license and embedded reference data. No promise of a production-grade character rig. |
 | B6 | Blender and standalone Physika verified; add-ons untested | [Blender rigid-body MP4 handoff](blender.md#reproduce-the-reference-handoff) and [Physika rigid GLB handoff](blender.md#reproduce-the-independent-physika-glb-handoff). | Verify Blender MCP or the Physika Blender extension in a separate reviewed local session before claiming add-on support. |
@@ -294,6 +294,15 @@ resource URLs or embedded payloads. Mesh-local bounds are not posed or
 world-space bounds. This is an intake check, not a full glTF validator,
 renderer, optimizer, or clearance to publish; inspect any embedded
 references and confirm asset rights separately.
+
+For the original [Physika rigid fixture](blender.md#reproduce-the-independent-physika-glb-handoff),
+`node scripts/glbplaytest.js FIXTURE_DIR LOCAL_THREE_ROOT [DERIVATIVE.glb]`
+uses a reviewed local Three.js 0.187.0 installation. It compares all 42 sampled
+ball positions to the physics trace, seeks backward through every tick, and
+checks the first contact frame. A derivative can be checked against the
+original's ball positions and file size. This comparison does not verify
+materials, appearance, skinning, or general GLB compatibility. No optimizer
+has been integrated and the default scene renderer still takes MP4.
 
 
 ### Compare still images before building a scene

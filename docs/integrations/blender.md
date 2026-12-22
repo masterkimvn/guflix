@@ -84,11 +84,12 @@ python -I examples/blender/rigiddrop.py new-rigid-fixture
 node scripts/cli.js scene asset-inspect new-rigid-fixture/ball.glb
 blender --background --factory-startup --disable-autoexec --python-exit-code 3 \
   --python examples/blender/rigidreview.py -- new-rigid-fixture
+node scripts/glbplaytest.js new-rigid-fixture /path/to/reviewed/three
 ```
 
 The first step bakes an original sphere falling onto a fixed table at 30 fps,
 checks that it settles, and exports an animated GLB and contact-clock report.
-The GUFLIX check inspects the GLB structure only. The last step imports the
+The GUFLIX CLI check inspects the GLB structure only. The Blender step imports the
 GLB into a disposable Blender scene and compares its height to the Physika
 trace over all 42 frames and reverse seeks. Tick zero maps to GUFLIX frame
 zero. The tested build reported its first contact candidate at frame 15.
@@ -96,7 +97,9 @@ This sphere starts falling immediately, so it is not a performance comparison
 with the held cup above.
 
 The verified path is standalone Python → GLB → GUFLIX inspection and Blender
-4.3.2 playback. The separate [Physika Blender extension manifest](https://github.com/voyager-so/physika/blob/v0.3.0/blender/physika/blender_manifest.toml)
+4.3.2 playback. The last command optionally checks Three.js 0.187.0
+GLTFLoader and AnimationMixer playback at the same 42 ticks, including reverse
+seeks and contact. This is a transform check, not a pixel render. The separate [Physika Blender extension manifest](https://github.com/voyager-so/physika/blob/v0.3.0/blender/physika/blender_manifest.toml)
 requires Blender 4.5 or newer; that add-on was not tested. GUFLIX's default
 scene renderer still accepts a rendered MP4, not a GLB. No cloth, liquids,
-smoke, MCP action or Three.js playback was tested here.
+smoke or MCP action was tested here.
