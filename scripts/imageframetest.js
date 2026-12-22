@@ -39,6 +39,20 @@ try {
   call('alpha.png','alphaout.png','--saturation','0.5','--brightness=-0.2')
   const alpha=ff('-i','alphaout.png','-pix_fmt','rgba','-f','rawvideo','pipe:1')
   assert.equal(alpha[4*(960*270+480)+3],127)
+  const rect=call('source.png','rect.png','--portrait','--fit','crop','--x','0',
+    '--grade-rect','0.25,0.25,0.75,0.75','--brightness','0.1','--contrast','1.1','--saturation','0')
+  assert.deepEqual(rect.gradeRect,{left:135,top:240,right:405,bottom:720})
+  const rm=raw('rect.png'), baseline=raw('left.png')
+  const same=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<=2)
+  for(const [x,y] of [[135,240],[404,719],[270,480]])assert(same(pixel(rm,540,x,y),mono))
+  for(const [x,y] of [[134,240],[405,719],[135,239],[404,720]])
+    assert(same(pixel(rm,540,x,y),pixel(baseline,540,x,y)))
+  const wide=call('alpha.png','alpharect.png','--grade-rect','0,0,0.5,1','--saturation','0')
+  assert.deepEqual(wide.gradeRect,{left:0,top:0,right:480,bottom:540})
+  const ar=ff('-i','alpharect.png','-pix_fmt','rgba','-f','rawvideo','pipe:1')
+  assert.equal(ar[4*(960*270+240)+3],127)
+  assert.equal(ar[4*(960*270+720)+3],127)
+  assert(ar[4*(960*270+240)]<80&&ar[4*(960*270+720)]>240)
   ff('-i','source.png','-frames:v','1','source.jpg')
   assert.equal(call('source.jpg','jpeg.png').width,960)
   symlinkSync('source.png',join(root,'alias.png'));mkdirSync(join(root,'folder.png'))
@@ -49,9 +63,12 @@ try {
     [run('source.png','bad.png','--brightness','0.3'),/brightness/],
     [run('source.png','bad.png','--contrast','1,negate'),/contrast/],
     [run('source.png','bad.png','--saturation','2.1'),/saturation/],
+    [run('source.png','bad.png','--grade-rect','0,0,1,1'),/non-neutral/],
+    [run('source.png','bad.png','--saturation','0','--grade-rect','0.5,0,0.5,1'),/at least one/],
+    [run('source.png','bad.png','--saturation','0','--grade-rect','0,0,1,1.1'),/coordinates/],
     [run('alias.png','bad.png'),/regular/],[run('folder.png','bad.png'),/regular/]
   ]
   for(const [res,message] of rejects){assert.equal(res.status,1);assert.match(res.stderr,message)}
   assert.deepEqual(readFileSync(join(root,'source.png')),original)
-  console.log('Image framing: portrait anchors, landscape guides, contain padding, JPG/PNG color/alpha, and no overwrite passed')
+  console.log('Image framing: portrait anchors, landscape guides, contain padding, JPG/PNG color/alpha, regional grade, and no overwrite passed')
 }finally{rmSync(root,{recursive:true,force:true})}

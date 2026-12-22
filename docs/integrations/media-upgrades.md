@@ -275,7 +275,7 @@ samples. It is not a claim about animations imported from arbitrary GLBs.
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| C1 | Offline framing, guide export and color adjustments tested; masks planned | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
+| C1 | Offline framing, guides, color and rectangular grade mask tested | Image preparation uses the existing FFmpeg scene framing for now; compare 9:16 and 16:9 crops, subject and text-safe zones, and controlled color/mask changes. | Input stays unchanged; review both crops on a portrait and landscape sample. |
 | C2 | Offline parallax plate and optional PNG overlay tested | [Local dotLottie overlay lab](#run-the-local-dotlottie-overlay-lab) verifies transparent overlay seeking. The standalone parallax CLI produces a silent MP4 from two prepared PNG layers. Direct timeline fields are still planned. | Test reusable placement and margins on real approved assets before enabling it in the default renderer. Keep documentary images accurately labeled. |
 | C3 | Lab | [ComfyUI/Wan2.2 Animate](https://docs.comfy.org/tutorials/video/wan/wan2-2-animate) as an external optional clip generator. | Short fictional sample with cleared references, explicit GPU requirements and reviewed model terms. Ingest rendered video, not an editable rig. |
 | C4 | Planned | [OpenTimelineIO](https://github.com/AcademySoftwareFoundation/OpenTimelineIO) export for media references, timed cuts and supported tracks. | Open in a target editor; compare start, duration, cut offsets and media links. List unsupported effects explicitly. |
@@ -332,6 +332,12 @@ values (for example, `--brightness=-0.1`). These local RGB adjustments apply
 to the image, not the padding or guides, and preserve the sampled PNG alpha.
 They are not generative edits, a color-managed mastering workflow or a
 change to the default renderer.
+
+To grade only an area, add `--grade-rect 0.25,0.25,0.75,0.75` with a non-neutral
+adjustment. Coordinates are left, top, right, bottom in the final frame after
+crop or contain, normalized from zero to one. Boundaries round to output
+pixels; left/top are included and right/bottom are excluded. This is a hard
+rectangular mask, not a feathered mask or automatic subject detection.
 
 
 ## Run the local dotLottie overlay lab

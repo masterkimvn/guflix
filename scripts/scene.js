@@ -482,7 +482,7 @@ function imageFrame(file,dest,args){
     guides:{type:'boolean',multiple:true},fit:{type:'string',multiple:true},
     x:{type:'string',multiple:true},y:{type:'string',multiple:true},
     brightness:{type:'string',multiple:true},contrast:{type:'string',multiple:true},
-    saturation:{type:'string',multiple:true}}})
+    saturation:{type:'string',multiple:true},'grade-rect':{type:'string',multiple:true}}})
   assert(Object.values(values).every(v=>v.length===1),'Duplicate image-frame option')
   const fit=values.fit?.[0]??'contain'
   assert(['contain','crop'].includes(fit),'Fit must be contain or crop')
@@ -524,13 +524,34 @@ function imageFrame(file,dest,args){
   const output=dimensions(Boolean(values.portrait)),{width,height}=output
   const safe={left:Math.round(width*.1),top:Math.round(height*.1),right:Math.round(width*.9),bottom:Math.round(height*.8)}
   const box=values.guides?',drawbox=x='+safe.left+':y='+safe.top+':w='+(safe.right-safe.left)+':h='+(safe.bottom-safe.top)+':c=yellow:t=3':''
+  let gradeRect=null
+  if(values['grade-rect']){
+    assert(grade,'Grade rectangle requires a non-neutral color adjustment')
+    const raw=values['grade-rect'][0].split(',')
+    assert(raw.length===4&&raw.every(x=>/^(?:0(?:\.\d{1,6})?|1(?:\.0{1,6})?)$/.test(x)),
+      'Use --grade-rect LEFT,TOP,RIGHT,BOTTOM with coordinates from 0 to 1')
+    const [left,top,right,bottom]=raw.map((x,i)=>Math.round(Number(x)*(i%2?height:width)))
+    assert(left<right&&top<bottom,'Grade rectangle must cover at least one output pixel')
+    gradeRect={left,top,right,bottom}
+  }
+  const pictureInput={kind:'illustration',fit,x:xy('x'),y:xy('y')}
+  let filter=['-vf',frameFit(pictureInput,output,colors)+',setsar=1'+box]
+  if(gradeRect){
+    const {left,top,right,bottom}=gradeRect
+    // Use full-resolution planar RGBA so the mask applies on the same pixel grid
+    // to every channel. Compare already-framed plates, before drawing guides.
+    const expression=`if(gte(X,${left})*lt(X,${right})*gte(Y,${top})*lt(Y,${bottom}),B,A)`
+    filter=['-filter_complex_threads','1','-filter_complex',
+      '[0:v]split[base][adjusted];[base]'+frameFit(pictureInput,output)+',format=gbrap[a];'+
+      '[adjusted]'+frameFit(pictureInput,output,colors)+',format=gbrap[b];'+
+      "[a][b]blend=all_expr='"+expression+"',format=rgba,setsar=1"+box+'[out]','-map','[out]']
+  }
   const png=ff('-max_pixels','64000000','-f','image2','-pattern_type','none','-c:v',
-    /\.png$/i.test(source)?'png':'mjpeg',...input(source),'-vf',
-    frameFit({kind:'illustration',fit,x:xy('x'),y:xy('y')},output,colors)+',setsar=1'+box,
+    /\.png$/i.test(source)?'png':'mjpeg',...input(source),...filter,
     '-frames:v','1','-c:v','png','-f','image2pipe','pipe:1')
   assert(png.length>8 && png.subarray(1,4).toString('ascii')==='PNG','No image frame produced')
   writeFileSync(target,png,{flag:'wx'})
-  return {width,height,fit,guide:values.guides?safe:null,reviewOnly:Boolean(values.guides),...(grade?{grade}:{})}
+  return {width,height,fit,guide:values.guides?safe:null,reviewOnly:Boolean(values.guides),...(grade?{grade}:{}),...(gradeRect?{gradeRect}:{})}
 }
 
 function render(project,args,still=false) {
@@ -662,7 +683,7 @@ try {
   const compare=op==='mix-compare' && extra.length===1
   const overlay=op==='overlay-frames' && (extra.length===1 || (extra.length===3 && extra[1]==='--start-frame'))
   assert(overlay||compare||captions||window||checkCarry||singleSource||op==='image-frame'||op==='parallax'||op==='import-alignment'||op==='render'||op==='still'||(op==='search' && extra.length===1 && extra[0]==='--dimensions')||!extra.length,'Unexpected arguments')
-  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
+  if(op==='help') console.log('scene demo DIR PHOTO | prompt DIR short|long | plan DIR | compile DIR | bind DIR --approved | review DIR [--text|--pace|--captions|--sounds [--check-carry]|--gaps|--sources [--scene ID]] | still DIR --scene ID [--frame N] [--portrait] | render DIR [--scene ID] [--portrait] | mix-report BUILD_DIR [--waveform|--player [--captions INPUT.srt]|--window START END] | image-frame INPUT NEW.png [--portrait] [--fit contain|crop] [--x N --y N] [--brightness N --contrast N --saturation N] [--grade-rect L,T,R,B] [--guides] | parallax BACK.png FRONT.png NEW.mp4 [--portrait] [--frames N] [--reverse] | overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N] | asset-inspect MODEL.glb | asset-compact INPUT.glb NEW.glb | mix-compare BUILD_A BUILD_B NEW_DIR | word-timing DIR WORDS.json | import-alignment DIR SCENE RAW.json NEW.json --take-sha256 SHA | search QUERY --online [--dimensions] | fixture FILE [--dimensions]')
   else if(op==='overlay-frames'){
     assert(overlay,'Expected overlay-frames INPUT.mp4 FRAMES.json NEW.mp4 [--start-frame N]')
     show(overlayFrames(directory,option,extra[0],extra[2]))
