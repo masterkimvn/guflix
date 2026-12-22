@@ -160,7 +160,7 @@ ASR, verify what was spoken, approve alignment or alter subtitles or project fil
 
 | ID | Status | Deliverable | Acceptance |
 | --- | --- | --- | --- |
-| B1 | Procedural acting and same-rig crossfade tested; retarget planned | Reuse [acting beats](../../src/acting.js) for gaze and prop handoff or [clipBlend](../../src/clipblend.js) for two compatible Three.js clips on one skeleton. | Verify a quaternion midpoint, continuous wrist path and identical forward/reverse samples. Inspect real rigs for foot-slide, penetration and camera framing separately. |
+| B1 | Procedural acting, same-rig crossfade and restricted rotation retarget tested | Reuse [acting beats](../../src/acting.js) for gaze and prop handoff or [clipBlend](../../src/clipblend.js) for two compatible Three.js clips on one skeleton. | Verify a quaternion midpoint, continuous wrist path and identical forward/reverse samples. Transfer rotation-only keys through a one-to-one map; inspect real rigs for foot-slide, penetration and camera framing separately. |
 | B2 | Reusable orbit sampler; optional Three.js demo tested | Continuous follow path in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Import `orbitPath` from `src/camerapath.js` with ordered time/value keys for angle (radians), positive distance and height; call it with absolute time and the current world-space subject position. Not a default renderer feature. | The prop and both hand meshes stay within the tested margin at every 24 fps frame of the follow arc in 9:16 and 16:9; the first still must replay after a seek. |
 | B3 | Read-only GLB preflight tested; optimization planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
 | B4 | Planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |
@@ -188,7 +188,31 @@ With a reviewed local Three.js 0.187.0 installation, run
 `node scripts/clipblendtest.js /path/to/three/build/three.module.js`.
 The test uses an original two-bone fixture, not a third-party character.
 This is an optional authoring helper, not a default scene-renderer feature,
-motion retargeting, foot locking or inverse kinematics.
+retargeting on its own, foot locking or inverse kinematics.
+
+### Transfer rotations between two compatible rigs
+
+```js
+const reachForTarget = retargetRotations(THREE, reach, sourceAtRest, targetAtRest,
+  new Map([['A_arm', 'B_arm'], ['A_wrist', 'B_wrist']]))
+```
+
+Use [retargetRotations](../../src/retarget.js) for clips authored on a
+different but axis-compatible skeleton. Supply both rigs in rest pose
+and map each animated bone and its bone ancestors explicitly. It checks
+unique names and parent relationships, then copies local rotation deltas
+onto the target's rest orientation. It preserves target bone lengths and
+does not modify the input rigs or clip. It cannot infer joint axes:
+compare the source and target axes and inspect the new pose before use.
+Only linearly interpolated quaternion tracks are accepted; other tracks
+fail rather than disappearing. No root motion, scaling, foot locking, IK,
+automatic humanoid mapping or renderer integration is provided.
+
+Run `node scripts/retargettest.js /path/to/three/build/three.module.js`
+with the same reviewed Three.js 0.187.0 runtime. The original fixture uses
+different names, rest orientations and forearm lengths, then crossfades
+two transferred clips on the target and compares 61 forward/reverse
+samples. It is not a claim about animations imported from arbitrary GLBs.
 
 ## Phase 3: images, motion and editorial interchange
 

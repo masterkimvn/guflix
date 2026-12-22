@@ -14,7 +14,7 @@
 ### Motion, assets and finishing
 
 - Reuse continuously sampled orbit/follow camera paths and local gaze and prop-handoff beats. The lantern fixture checks framing during the handoff in portrait and landscape.
-- Blend two compatible Three.js motions on a single rig with a seekable, eased crossfade. This optional helper does not retarget between rigs.
+- Blend two compatible Three.js motions on a single rig with a seekable, eased crossfade. A separate opt-in helper transfers rotation-only clips between explicitly mapped, axis-compatible rigs; it does not infer mappings.
 - Inspect local GLB containers and find declared animation, skin and image counts before import. This command does not optimize or license assets.
 - Prepare still images with the renderer's crop/contain framing and optional safe-area guides. Preserve display aspect for anamorphic clips and avoid selecting embedded cover art as video.
 - Render short offline 2.5D parallax plates from separate background and transparent foreground PNGs in portrait or landscape.
