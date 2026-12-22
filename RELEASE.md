@@ -8,6 +8,17 @@ For a 1.0.0 project, initialize a separate folder, copy your briefs and their re
 
 For a fresh archive built from main, run `npm_config_offline=true node scripts/packtest.js PATH_TO_TGZ --media` with dependencies already in the npm cache. This Linux check requires Git with `--no-lazy-fetch` and the [Two Lights codecs](HARBOR.md). It runs the packaged demo in a temporary consumer repository, checks both formats and the installed sound review, and verifies that the receipt omits the consumer revision. The default smoke check needs no encoder. The published 1.0.1 archive predates this workflow.
 
+Before a future release, build from the exact candidate tree, record its
+commit SHA and archive checksum, and run the installed `--media` check
+against that same archive. It includes a short parallax → caption mux →
+overlay workflow through the installed CLI, with both output ratios,
+checked overlay frames, unchanged AAC and preserved cue timing.
+Use `--handoff` for just the short installed workflow. Check the published
+Release archive and npm registry artifact against the tested checksum
+separately. This is a local release gate; the existing 1.0.1 publisher
+workflow remains unchanged.
+
+
 Node.js 22+ for local lookup; install the render dependencies from [the quick start](README.md#quick-start) for video output. The portable npm archive includes the CLI, renderer, code, documentation, examples, catalogs and starter sound effects. It does **not** include optional 3D or full SFX pack bytes.
 
 ```sh

@@ -5,10 +5,12 @@ import {mkdtempSync,rmSync,statSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {resolve} from 'node:path'
 import {createRequire} from 'node:module'
+import {packHandoff} from './packhandoff.js'
 
 const version=createRequire(import.meta.url)('../package.json').version
 const media=process.argv.length===4 && process.argv[3]==='--media'
-assert(process.argv.length===3 || media,'Use packtest.js PATH_TO_TGZ [--media]')
+const handoff=process.argv.length===4 && process.argv[3]==='--handoff'
+assert(process.argv.length===3 || media || handoff,'Use packtest.js PATH_TO_TGZ [--media|--handoff]')
 const archive=resolve(process.argv[2])
 assert(archive.endsWith('.tgz') && statSync(archive).isFile())
 const cwd=mkdtempSync(resolve(tmpdir(),'guflix-install-'))
@@ -29,6 +31,7 @@ try{
   cli('init','film')
   assert.equal(run(process.execPath,'film/scripts/cli.js','--version'),version)
   console.log('Installed CLI, scene help, searches and init passed',version)
+  if(media || handoff) packHandoff(cli,cwd)
   if(media){
     run('git','init','--quiet','--template=')
     run('git','-c','user.name=Fixture','-c','user.email=test@example.invalid','commit','--allow-empty','-m','Consumer')
