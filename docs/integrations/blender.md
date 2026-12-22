@@ -1,6 +1,6 @@
 # Optional Blender production workflow
 
-Status: tested rigid-body Blender-to-GUFLIX handoff with Blender’s built-in engine and with the optional Physika 0.3.0 extension. A separate standalone Physika-to-GLB test covers animated transforms. GUFLIX does not bundle or install third-party add-ons. Blender MCP is not tested in these handoffs. The default offline CLI and dependencies are unchanged.
+Status: tested rigid-body Blender-to-GUFLIX handoff with Blender’s built-in engine and with the optional Physika 0.3.0 extension. A separate standalone Physika-to-GLB test covers animated transforms. GUFLIX does not bundle or install third-party add-ons. The optional Blender MCP probe below tests selected upstream handlers in-process; it does not test MCP transport. The default offline CLI and dependencies are unchanged.
 
 ## Pick the tool by role
 
@@ -70,6 +70,34 @@ The fixture exercises the CLI handoff between tools. It is not an
 editorial pilot, an automatic speech-alignment test, a native phone
 playback test, or an installed Blender MCP/Physika add-on check.
 The pause after contact is intentional for the test, not a pacing demo.
+
+## Probe the Blender MCP add-on without opening a server
+
+On Linux, use Blender 4.5.18 and libseccomp in a fresh, disposable workspace.
+Obtain and review only this [pinned upstream addon.py](https://github.com/ahujasid/mcp-for-blender/blob/ed60f22a78d1a30e57178622092dcb6bda0fa9e6/addon.py).
+Its exact SHA-256 is
+`cf957619f04998be726da94d8b6407f6ff0802715b7302b85cfd13b96938c6eb`.
+The probe imports this local file; it does not download, register, or
+automatically install the extension. Run it only with a verified copy, in
+an offline sandbox with writable scratch space and no credentials or
+private projects. Do not copy the GPL add-on into GUFLIX.
+
+```sh
+blender --background --factory-startup --offline-mode --disable-autoexec \
+  --python-exit-code 3 --python examples/blender/mcpreview.py -- /path/to/reviewed/addon.py report.json
+```
+
+The probe creates one synthetic cube and exercises the real upstream
+`ping`, `get_scene_info`, `get_object_info` and telemetry-consent handlers.
+It validates the cube's world-space bounding box and mesh counts, checks
+that consent is off, and confirms the small in-process allowlist rejects
+execution, export, screenshot and consent changes. It refuses to
+overwrite a report and aborts if the file digest does not match. **This
+does not run an MCP client, open a socket, or verify an agent session.**
+The pinned stock add-on requires a GUI for its listener and exposes
+additional capabilities; its server-side execution surface is not
+restricted by this offline probe. The virtual display could not start
+on the verification host. Keep the GUI/transport workflow unverified.
 
 ## Reproduce the Physika Blender extension handoff
 

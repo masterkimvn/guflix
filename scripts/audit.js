@@ -27,7 +27,7 @@ for (const f of files) {
   assert(
     /^docs\/skills\/(README\.md|narrator-first\/(brief|cues)\.json|(narrator-first|character-contact|camera-continuity|asset-research|sound-mix|delivery-review)\/SKILL\.md)$/.test(f) ||
     f === "docs/integrations/blender.md" || f === "docs/integrations/media-upgrades.md" ||
-    animationExample || animationMedia || ["examples/blender/cup.py", "examples/blender/rigiddrop.py", "examples/blender/rigidreview.py"].includes(f) || f === ".github/workflows/release.yml" ||
+    animationExample || animationMedia || ["examples/blender/cup.py", "examples/blender/rigiddrop.py", "examples/blender/rigidreview.py", "examples/blender/mcpreview.py"].includes(f) || f === ".github/workflows/release.yml" ||
     /^(scripts\/(?:assets|sfxpack)\.py|LICENSE|\.github\/ISSUE_TEMPLATE\/bug.md|docs\/(video\/(README|science|space|history|travel|compare|nature|data|process|culture|evidence)\.md|showcase\.png|media\/(demo\.gif|guflix\.svg|hero\.png|(frames|gallery|sampler|workflow)\.webp))|examples\/(demo.json|template.json|dome.svg|dome.png|starter.json|encore.json|showcase.json|templates\/[a-z-]+\.json)|src\/[a-z]+\.(html|js)|scripts\/[a-z]+\.js|licenses\/[\w.-]+\.txt|[\w-]+\.(md|json)|\.gitignore)$/.test(
       f,
     ),

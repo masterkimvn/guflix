@@ -25,6 +25,8 @@
 
 - Capture a reviewed local Three.js prop bundle as a silent turntable plate. The procedural fixture reaches both scene aspect ratios; upstream material validation is still limited.
 
+- Probe the pinned Blender MCP add-on’s read-only handlers on an original test cube without opening a network listener. Live MCP transport is not verified.
+
 ### Editor workflow and safeguards
 
 - Explicitly reuse unchanged picture plates from a completed build in the same project; rebuild audio and subtitles each time.
