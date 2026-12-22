@@ -8,19 +8,17 @@
 
 **[Find assets](#find-an-asset-before-rendering) · [AI agent playbook](AGENT_PLAYBOOK.md) · [Developer guide](DEVELOPING.md) · [Demos](DEMOS.md)**
 
-**[GUFLIX 1.0.1 distribution](RELEASE.md) · [Changelog](CHANGELOG.md)**
+**[GUFLIX 1.0.2 distribution](RELEASE.md) · [Changelog](CHANGELOG.md)**
 
 **[Dated maintenance history](CHANGELOG.md#maintenance-history) · [Build the 27-second Two Lights demo](HARBOR.md) · [Maintenance plan](MAINTENANCE.md)**
 
-### Narrated scenes in 1.0.1
+### Narrated scenes in 1.0.2
 
-**Choosing a checkout.** Use `v1.0.1` below for stable behavior. For [unreleased features](CHANGELOG.md#unreleased), substitute `--branch main` in the clone command. Both report `1.0.1`. Run `node scripts/cli.js scene help` and look for `--sounds`, `--gaps`, `--sources` and `--dimensions` on main.
-
-[Download the 1.0.1 archive and checksum](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1) or use the tagged source below. This version adds `scene`, `cues` and `qa` to the 1.0.0 CLI. With Node.js 22+ and a POSIX shell, check for the specific render options before running the [scene walkthrough](SCENES.md).
+**Use the tagged release for reproducible builds.** [Download the 1.0.2 archive and checksum](https://github.com/masterkimvn/guflix/releases/tag/v1.0.2) or clone the tag below. New in this version: selectable caption tracks without re-encoding, offline audio review and SFX search, tested 3D camera and motion helpers, and OpenTimelineIO cut export. Live Blender MCP and end-to-end image-to-3D remain experimental; [see details](CHANGELOG.md#102).
 
 ```sh
-git clone --branch v1.0.1 https://github.com/masterkimvn/guflix.git guflix-101
-cd guflix-101
+git clone --branch v1.0.2 https://github.com/masterkimvn/guflix.git guflix-102
+cd guflix-102
 help_text=$(node scripts/cli.js scene help) &&
   printf '%s\n' "$help_text" | grep -F -- 'render DIR [--scene ID] [--portrait]'
 ```

@@ -1,4 +1,4 @@
-name: Publish GUFLIX 1.0.1
+name: Publish GUFLIX 1.0.2
 on:
   workflow_dispatch:
   push:
@@ -6,16 +6,16 @@ on:
     paths:
       - '.github/workflows/release.yml'
 concurrency:
-  group: guflix-release-1-0-1
+  group: guflix-release-1-0-2
   cancel-in-progress: false
 permissions:
   contents: read
 env:
-  ARCHIVE: masterkimvn-guflix-1.0.1.tgz
-  EXPECTED: f391e99c768a7f4edae2280d87a56136e7989b66807c2b32efd6233e317bfb6a
+  ARCHIVE: masterkimvn-guflix-1.0.2.tgz
+  EXPECTED: 651da7bea275b4440602b62aa37dbf4ad5cd455a9ae6f2a615bdd8e46725ec54
 jobs:
   build:
-    if: github.repository == 'masterkimvn/guflix' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Release GUFLIX 1.0.1')
+    if: github.repository == 'masterkimvn/guflix' && github.ref == 'refs/heads/main' && (github.event_name == 'workflow_dispatch' || github.event.head_commit.message == 'Release GUFLIX 1.0.2')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -26,7 +26,7 @@ jobs:
           node-version: '22.24.0'
       - name: Validate and pack
         run: |
-          test "$(node -p 'require("./package.json").version')" = "1.0.1"
+          test "$(node -p 'require("./package.json").version')" = "1.0.2"
           npm test
           npm run audit:staged
           mkdir release
@@ -37,7 +37,7 @@ jobs:
           node scripts/packtest.js "release/$ARCHIVE"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: guflix-101-distribution
+          name: guflix-102-distribution
           path: release/
           if-no-files-found: error
   github-release:
@@ -51,21 +51,21 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: guflix-101-distribution
+          name: guflix-102-distribution
           path: release
       - name: Publish public release without replacing existing assets
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           (cd release && echo "$EXPECTED  $ARCHIVE" | sha256sum --check - && sha256sum --check SHA256SUMS.txt)
-          if gh release view v1.0.1 >/dev/null 2>&1; then
+          if gh release view v1.0.2 >/dev/null 2>&1; then
             echo 'Release already exists; no existing release or assets were changed.'
           else
-            test -z "$(git ls-remote --tags origin refs/tags/v1.0.1)"
-            sed -n '/^## 1.0.1$/,/^## 1.0.0$/p' CHANGELOG.md | sed '$d' > "$RUNNER_TEMP/notes.md"
-            gh release create v1.0.1 release/masterkimvn-guflix-1.0.1.tgz release/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'GUFLIX 1.0.1' --notes-file "$RUNNER_TEMP/notes.md"
+            test -z "$(git ls-remote --tags origin refs/tags/v1.0.2)"
+            sed -n '/^## 1.0.2$/,/^## 1.0.1$/p' CHANGELOG.md | sed '$d' > "$RUNNER_TEMP/notes.md"
+            gh release create v1.0.2 release/masterkimvn-guflix-1.0.2.tgz release/SHA256SUMS.txt --target "$GITHUB_SHA" --title 'GUFLIX 1.0.2' --notes-file "$RUNNER_TEMP/notes.md"
           fi
-          gh release download v1.0.1 --dir "$RUNNER_TEMP/check" --pattern "$ARCHIVE" --pattern SHA256SUMS.txt
+          gh release download v1.0.2 --dir "$RUNNER_TEMP/check" --pattern "$ARCHIVE" --pattern SHA256SUMS.txt
           (cd "$RUNNER_TEMP/check" && echo "$EXPECTED  $ARCHIVE" | sha256sum --check - && sha256sum --check SHA256SUMS.txt)
   github-package:
     needs: build
@@ -81,7 +81,7 @@ jobs:
           scope: '@masterkimvn'
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
-          name: guflix-101-distribution
+          name: guflix-102-distribution
           path: release
       - name: Publish scoped npm package on GitHub Packages
         env:
@@ -91,12 +91,12 @@ jobs:
           registry=https://npm.pkg.github.com
           pkg=@masterkimvn/guflix
           versions=$(npm view "$pkg" versions --json --registry="$registry")
-          if echo "$versions" | jq -e 'index("1.0.1") != null' >/dev/null; then
+          if echo "$versions" | jq -e 'index("1.0.2") != null' >/dev/null; then
             echo 'Version exists. Verifying without publishing.'
           else
             npm publish "./release/$ARCHIVE" --ignore-scripts --registry="$registry"
           fi
           expected="sha512-$(openssl dgst -sha512 -binary "release/$ARCHIVE" | openssl base64 -A)"
-          test "$(npm view "$pkg@1.0.1" dist.integrity --registry="$registry")" = "$expected"
-          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund "$pkg@1.0.1"
-          test "$("$RUNNER_TEMP/check/node_modules/.bin/guflix" --version)" = "1.0.1"
+          test "$(npm view "$pkg@1.0.2" dist.integrity --registry="$registry")" = "$expected"
+          npm install --prefix "$RUNNER_TEMP/check" --ignore-scripts --no-audit --no-fund "$pkg@1.0.2"
+          test "$("$RUNNER_TEMP/check/node_modules/.bin/guflix" --version)" = "1.0.2"

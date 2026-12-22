@@ -1,6 +1,6 @@
 # GUFLIX changelog
 
-## Unreleased
+## 1.0.2
 
 ### Caption and audio review
 
@@ -23,7 +23,9 @@
 - Composite reviewed transparent image sequences onto rendered MP4s at exact 30 fps frame offsets while preserving supported audio and subtitle streams. An optional Chromium lab exports reviewed shape-only dotLottie input; no runtime is bundled.
 - Reproduce a [rigid-body Blender handoff](docs/integrations/blender.md) with Bullet or the optional Physika 0.3.0 extension, including frame-locked Foley in both aspect ratios. A separate standalone Physika GLB bake verifies animation playback; no add-on is bundled.
 
-- Capture a reviewed local Three.js prop bundle as a silent turntable plate. The procedural fixture reaches both scene aspect ratios; upstream material validation is still limited.
+### Experimental local integrations
+
+- Capture a reviewed local Three.js prop bundle as a silent turntable plate. The procedural fixture reaches both scene aspect ratios; this is not a complete image-to-3D material pipeline. AssetFurnace GPU generation was not verified.
 
 - Probe the pinned Blender MCP add-on’s read-only handlers on an original test cube without opening a network listener. Live MCP transport is not verified.
 
@@ -36,7 +38,7 @@
 - Shortlist Commons JPEG/PNG candidates with reported dimensions; review the image and reuse rights separately.
 - Reproduce Two Lights using the installed CLI from a separate working directory. Failed renders attempt to remove only their own incomplete output directory.
 
-See the [media upgrade backlog](docs/integrations/media-upgrades.md) for work still planned or in a lab. This section lists changes in development, not a published package.
+See the [media upgrade backlog](docs/integrations/media-upgrades.md) for work still planned or in a lab. Experimental workflows are opt-in, not production-ready integrations.
 
 ## 1.0.1
 
@@ -64,7 +66,7 @@ The landscape animated shorts in the showcase use custom scenes. The default ver
 
 ## Maintenance history
 
-Selected changes by Git commit date. Links identify the implementation, not historical test runs. The [1.0.0 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.0) was published on 2026-12-17 UTC. The [1.0.1 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1) includes the changes marked In 1.0.1. Unreleased rows track later work on `main`. See [Two Lights](HARBOR.md) for a current reproducibility check.
+Selected changes by Git commit date. Links identify the implementation, not historical test runs. The [1.0.0 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.0) was published on 2026-12-17 UTC. The [1.0.1 release](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1) includes the changes marked In 1.0.1. In 1.0.2 rows track work following 1.0.1. See [Two Lights](HARBOR.md) for a current reproducibility check.
 
 | Date | Track | Change and user benefit | Commit |
 | --- | --- | --- | --- |
@@ -96,9 +98,9 @@ Selected changes by Git commit date. Links identify the implementation, not hist
 | 2026-12-18 | In 1.0.1 | Review subtitle length and density over rounded SRT display windows. | [ce97e59](https://github.com/masterkimvn/guflix/commit/ce97e596cce5676b60fe09f17233945e2c5d93b6) |
 | 2026-12-18 | In 1.0.1 | Export local Two Lights JSON build receipts. | [a7b1331](https://github.com/masterkimvn/guflix/commit/a7b1331d39b576bfa78029c141acb2adee54b796) |
 | 2026-12-18 | In 1.0.1 | Inspect later frames at scene-local output indices. | [5b40b90](https://github.com/masterkimvn/guflix/commit/5b40b90a0cbef9c32a3144c9fefe66980d74e8fb) |
-| 2026-12-18 | Unreleased | Clean up incomplete film and preview folders after an encoding error. | [9a92905](https://github.com/masterkimvn/guflix/commit/9a92905ca2098b579fd49bf1a6289d05b52b0771) |
-| 2026-12-18 | Unreleased | Show scheduled cue positions and source offsets across cuts. | [cbecd6d](https://github.com/masterkimvn/guflix/commit/cbecd6d9d667e7de61da10c06f9691bd23158d3b) |
-| 2026-12-18 | Unreleased | Guide short and long scripts toward unique local evidence passages. | [72f720f](https://github.com/masterkimvn/guflix/commit/72f720ff98a128988b534264c5dc37926fdca2ec) |
-| 2026-12-18 | Unreleased | Show optional dimensions and orientation in Commons search and offline fixtures. | [6402823](https://github.com/masterkimvn/guflix/commit/64028233915cf666c1604dddd9d9787980a9ceb7) |
-| 2026-12-18 | Unreleased | Locate the longest internal low-signal interval in each approved take. | [397128d](https://github.com/masterkimvn/guflix/commit/397128d1632f02e805a2e8cd678290f84270aa2c) |
-| 2026-12-18 | Unreleased | Display only anchored excerpts on request and flag scenes without anchors. | [646c24b](https://github.com/masterkimvn/guflix/commit/646c24bde0205038fdcf6c012b8c5cb358ec8f39) |
+| 2026-12-18 | In 1.0.2 | Clean up incomplete film and preview folders after an encoding error. | [9a92905](https://github.com/masterkimvn/guflix/commit/9a92905ca2098b579fd49bf1a6289d05b52b0771) |
+| 2026-12-18 | In 1.0.2 | Show scheduled cue positions and source offsets across cuts. | [cbecd6d](https://github.com/masterkimvn/guflix/commit/cbecd6d9d667e7de61da10c06f9691bd23158d3b) |
+| 2026-12-18 | In 1.0.2 | Guide short and long scripts toward unique local evidence passages. | [72f720f](https://github.com/masterkimvn/guflix/commit/72f720ff98a128988b534264c5dc37926fdca2ec) |
+| 2026-12-18 | In 1.0.2 | Show optional dimensions and orientation in Commons search and offline fixtures. | [6402823](https://github.com/masterkimvn/guflix/commit/64028233915cf666c1604dddd9d9787980a9ceb7) |
+| 2026-12-18 | In 1.0.2 | Locate the longest internal low-signal interval in each approved take. | [397128d](https://github.com/masterkimvn/guflix/commit/397128d1632f02e805a2e8cd678290f84270aa2c) |
+| 2026-12-18 | In 1.0.2 | Display only anchored excerpts on request and flag scenes without anchors. | [646c24b](https://github.com/masterkimvn/guflix/commit/646c24bde0205038fdcf6c012b8c5cb358ec8f39) |

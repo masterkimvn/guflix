@@ -1,6 +1,6 @@
 # Maintenance and reproducibility
 
-Use the [dated implementation history](CHANGELOG.md#maintenance-history) to inspect changes and [Two Lights](HARBOR.md) to exercise a current checkout. Use [v1.0.1](https://github.com/masterkimvn/guflix/releases/tag/v1.0.1) for the versioned scene workflow. Commit dates describe repository activity, not adoption, usage or independent evaluation.
+Use the [dated implementation history](CHANGELOG.md#maintenance-history) to inspect changes and [Two Lights](HARBOR.md) to exercise a current checkout. Use [v1.0.2](https://github.com/masterkimvn/guflix/releases/tag/v1.0.2) for the versioned scene workflow. Commit dates describe repository activity, not adoption, usage or independent evaluation.
 
 ## Proposed public deliverables · January–June 2027
 
