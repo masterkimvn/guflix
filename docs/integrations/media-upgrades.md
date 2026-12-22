@@ -246,7 +246,7 @@ is bundled with GUFLIX.
 | B2 | Reusable orbit sampler; optional Three.js demo tested | Continuous follow path in the optional [lantern example](../../REVIEW.md#review-a-follow-camera-in-both-aspect-ratios). Import `orbitPath` from `src/camerapath.js` with ordered time/value keys for angle (radians), positive distance and height; call it with absolute time and the current world-space subject position. Not a default renderer feature. | The prop and both hand meshes stay within the tested margin at every 24 fps frame of the follow arc in 9:16 and 16:9; the first still must replay after a seek. |
 | B3 | GLB preflight, lossless local repack and rigid fixture playback tested; general optimizer planned | GLB intake and lightweight derivative using [glTF Transform](https://github.com/donmccurdy/glTF-Transform): bounds, clips, skeleton, orientation, textures and extensions. | Keep the source; compare supported animation playback before and after optimization; show which asset version is rendered. |
 | B4 | One searchable, verified Fox action card; visual cards planned | Animated asset cards with thumbnail or turntable, actions, rig compatibility, size and license. | Search by a real action and identify static versus animated assets before downloading. |
-| B5 | Lab | [AssetFurnace 0.7.0](https://github.com/Bingeljell/image-to-3dlab/releases/tag/v0.7.0) for one reference-based GLB; [img2threejs](https://github.com/img2threejs/img2threejs/releases/tag/v2.5.0) for an editable procedural prop. | Use original generic reference art. Inspect generated asset license and embedded reference data. No promise of a production-grade character rig. |
+| B5 | Procedural form-refinement preview reached the scene workflow; material and AssetFurnace gates remain open | [AssetFurnace 0.7.0](https://github.com/Bingeljell/image-to-3dlab/releases/tag/v0.7.0) for one reference-based GLB; [img2threejs](https://github.com/img2threejs/img2threejs/releases/tag/v2.5.0) for an editable procedural prop. | Use original generic reference art. Inspect generated asset license and embedded reference data. No promise of a production-grade character rig. |
 | B6 | Built-in Blender, standalone Physika and the rigid extension handoff verified; MCP untested | [Blender rigid-body MP4 handoff](blender.md#reproduce-the-reference-handoff) and [Physika rigid GLB handoff](blender.md#reproduce-the-independent-physika-glb-handoff). | The [Physika extension handoff](blender.md#reproduce-the-physika-blender-extension-handoff) checks contact and both aspect ratios. Validate Blender MCP separately. |
 
 ### Blend two clips on one Three.js rig
@@ -364,6 +364,46 @@ crop or contain, normalized from zero to one. Boundaries round to output
 pixels; left/top are included and right/bottom are excluded. This is a hard
 rectangular mask, not a feathered mask or automatic subject detection.
 
+
+## Capture an editable prop preview as a local video
+
+This workflow starts after you have reviewed a local, bundled Three.js
+preview. It is not an image-to-mesh generator. GUFLIX does not install or
+run [img2threejs v2.5.0](https://github.com/img2threejs/img2threejs/tree/v2.5.0)
+on a project automatically. Its optional procedural path lets an author
+build an editable factory from measured reference features and inferred
+geometry. Use your own licensed input and inspect the code and all views
+before making a plate.
+
+Pass a self-contained JavaScript browser bundle under 8 MiB that draws on
+a 512 × 512 canvas and exposes `window.renderProp(angleInRadians)`. Use
+absolute angles, no realtime clock, no external resources and no lazy
+asset loading. At frame zero the object should face the viewer; one
+revolution is sampled over 72 frames. Set
+`HYPERFRAMES_BROWSER_PATH` to your reviewed local Chromium executable and run:
+
+```sh
+node scripts/propturntable.js /path/to/reviewed-prop.js new-prop-plate --reviewed-local
+```
+
+Run on a disposable, offline workspace. The browser aborts page resource
+requests, but this command is not a sandbox for untrusted code. Do not
+run unknown bundles. It creates a new directory with PNG frames and one
+silent H.264 MP4; it refuses an obvious static or broken export. Keep the
+original geometry and approval evidence separate. Copy the MP4 into an
+approved scene project, set the visual to `animation` with `fit: "contain"`,
+review rights, bind the scene, then render in either aspect ratio.
+
+The original asymmetrical lantern fixture exercised img2threejs
+v2.5.0's strict spec, blockout, structure and form-refinement stages. The
+front silhouette matched the drawn reference (IoU 0.99, versus 0.57 for
+the same geometry against a mirrored reference). The form-refinement
+plate played through both 960 × 540 and 540 × 960 GUFLIX renders, each
+with 72 frames at 30 fps. The next upstream build stage required
+textured material evidence that the flat-color illustration could not
+supply; we did not force that gate or certify the factory as complete.
+This is not validation of AssetFurnace, GLB export, character likeness,
+or hidden surfaces.
 
 ## Run the local dotLottie overlay lab
 

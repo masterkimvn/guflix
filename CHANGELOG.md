@@ -23,6 +23,8 @@
 - Composite reviewed transparent image sequences onto rendered MP4s at exact 30 fps frame offsets while preserving supported audio and subtitle streams. An optional Chromium lab exports reviewed shape-only dotLottie input; no runtime is bundled.
 - Reproduce a [rigid-body Blender handoff](docs/integrations/blender.md) with Bullet or the optional Physika 0.3.0 extension, including frame-locked Foley in both aspect ratios. A separate standalone Physika GLB bake verifies animation playback; no add-on is bundled.
 
+- Capture a reviewed local Three.js prop bundle as a silent turntable plate. The procedural fixture reaches both scene aspect ratios; upstream material validation is still limited.
+
 ### Editor workflow and safeguards
 
 - Explicitly reuse unchanged picture plates from a completed build in the same project; rebuild audio and subtitles each time.
